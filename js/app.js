@@ -1,31 +1,60 @@
 import { getState } from './store.js';
-
-// Temporary names until the local Pokémon data file arrives (step 2).
-const NAMES = {
-  1: 'Bulbasaur', 4: 'Charmander', 7: 'Squirtle', 152: 'Chikorita', 155: 'Cyndaquil', 158: 'Totodile',
-  252: 'Treecko', 255: 'Torchic', 258: 'Mudkip', 387: 'Turtwig', 390: 'Chimchar', 393: 'Piplup',
-  495: 'Snivy', 498: 'Tepig', 501: 'Oshawott', 650: 'Chespin', 653: 'Fennekin', 656: 'Froakie',
-  722: 'Rowlet', 725: 'Litten', 728: 'Popplio', 810: 'Grookey', 813: 'Scorbunny', 816: 'Sobble',
-  906: 'Sprigatito', 909: 'Fuecoco', 912: 'Quaxly',
-};
+import { loadData, getPokemon } from './data.js';
+import { getPokemonCards } from './api.js';
 
 const app = document.getElementById('app');
+const titleEl = document.getElementById('title');
+const backBtn = document.getElementById('back');
+
 export const artwork = id =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function setHeader(title, back) {
+  titleEl.textContent = title;
+  backBtn.hidden = !back;
+}
 
 function renderHome() {
+  setHeader('PokeCollect', false);
   const { lists } = getState();
   app.innerHTML = lists.map(list => `
     <section class="list-card">
-      <h2>${list.name}</h2>
+      <h2>${esc(list.name)}</h2>
       <div class="poke-grid">
         ${list.pokemon.map(id => `
-          <button class="poke-tile" data-dex="${id}">
+          <a class="poke-tile" href="#/pokemon/${id}">
             <img src="${artwork(id)}" alt="" loading="lazy">
-            <div class="name">${NAMES[id] ?? '#' + id}</div>
-          </button>`).join('')}
+            <div class="name">${esc(getPokemon(id)?.name ?? '#' + id)}</div>
+          </a>`).join('')}
       </div>
     </section>`).join('');
 }
 
-renderHome();
+// Temporary text list; becomes the card grid in step 4.
+async function renderPokemon(dexId) {
+  const p = getPokemon(dexId);
+  setHeader(p?.name ?? '?', true);
+  app.innerHTML = '<p class="empty">Chargement des cartes…</p>';
+  try {
+    const cards = await getPokemonCards(dexId);
+    app.innerHTML = `<p class="section-title">${cards.length} cartes</p>
+      <ul class="card-list">${cards.map(c =>
+        `<li><b>${esc(c.name)}</b> · ${esc(c.setId)} #${esc(c.localId)} · ${c.year || '?'} · ${c.era ?? ''}</li>`).join('')}</ul>`;
+  } catch {
+    app.innerHTML = '<p class="empty">Impossible de charger les cartes. Vérifie ta connexion.</p>';
+  }
+}
+
+function route() {
+  const [, page, arg] = location.hash.split('/');
+  window.scrollTo(0, 0);
+  if (page === 'pokemon') renderPokemon(Number(arg));
+  else renderHome();
+}
+
+backBtn.addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = ''));
+window.addEventListener('hashchange', route);
+
+await loadData();
+route();
