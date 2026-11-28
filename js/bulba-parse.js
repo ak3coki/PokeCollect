@@ -152,7 +152,7 @@ const TOKENS = [
   ['staff', /\bstaff\b/i],
   ['prerelease', /pre-?release/i],
   ['league', /\bleague\b/i],
-  ['play', /play! ?pok[eé]mon|prize pack/i], // Prize Pack Series cards carry the Play! Pokémon stamp
+  ['play', /play! ?pok[eé]mon|pok[eé]mon play\b|prize pack/i], // Prize Pack Series cards carry the Play! Pokémon stamp
   ['worlds', /world championships?\b(?! deck)|\bworlds\b/i],
   ['nationals', /national championships?|\bnationals\b/i],
   ['regionals', /regional championships?|\bregionals\b/i],
@@ -237,6 +237,14 @@ export function signature(text) {
   const events = toks.filter(t => !HOLO.has(t) && t !== 'reverse');
   const sig = (events.length ? [...events, ...toks.filter(t => t === 'reverse')] : toks).sort();
   return sig.length ? sig.join('+') : null;
+}
+
+// Same stamp named with or without "Reverse Holo": Dex says "Play! Pokémon", Bulbapedia "Reverse Holo Pokémon Play stamp".
+// Only for stamps (not holo patterns: Cosmos Holo and Reverse Cosmos are different prints). 'play' -> 'play+reverse'
+export function reverseTwin(sig) {
+  if (!sig || sig.includes(':')) return null;
+  const t = sig.split('+');
+  return t.includes('reverse') || !t.some(x => !HOLO.has(x)) ? null : [...t, 'reverse'].sort().join('+');
 }
 
 export function displayName(text) {

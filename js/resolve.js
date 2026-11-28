@@ -4,7 +4,7 @@
 //  3. vague stamp ("stamp promo"): attached when TCGplayer or Dex know exactly ONE stamped version of that card;
 //  plus World Championships Deck placed by another source, and Dex/Bulbapedia disagreements settled by TCGplayer.
 // Whatever is left can be linked by hand ("C'est la même que…").
-import { normSet, normNum, signature, tokensOf, displayName } from './bulba-parse.js';
+import { normSet, normNum, signature, reverseTwin, tokensOf, displayName } from './bulba-parse.js';
 import { getState, getCardState, mergeDex, updateDex, saveExtraCard, setLink, setVariantHidden } from './store.js';
 import { getPokemon, allPokemon, eraOf } from './data.js';
 import { versionOf } from './dex-parse.js';
@@ -134,7 +134,8 @@ export function buildToCheck({ cat, tcg, cards, versionsOf, done }) {
     for (const x of getCardState(c.id)?.custom ?? []) {
       // Holo patterns (Cosmos, Tinsel…) exist on many prints: only stamps/events can be "on the wrong card".
       const sig = x.key.startsWith('b:') || tokensOf(x.name).every(t => HOLO_PATTERN.has(t)) ? null : signature(x.name);
-      const elsewhere = sig && !(c.bulba ?? []).some(v => v.sig === sig) && where.get(sig)?.filter(o => o.id !== c.id);
+      const twin = reverseTwin(sig), same = v => v.sig === sig || (twin && v.sig === twin);
+      const elsewhere = sig && !(c.bulba ?? []).some(same) && [...(where.get(sig) ?? []), ...(where.get(twin) ?? [])].filter(o => o.id !== c.id);
       if (!elsewhere?.length) continue;
       if ((c.tcg?.versions ?? []).some(v => v.sig === sig)) continue; // TCGplayer sells it on this card too: Dex is right
       // TCGplayer agrees with Bulbapedia, and you don't own Dex's copy: Dex's version is a mistake, hidden.

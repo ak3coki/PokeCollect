@@ -2,7 +2,7 @@
 import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, getCard, variantPrice, tcgplayerPrice, VARIANTS } from './api.js';
 import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
 import { loadBulba } from './bulba.js';
-import { signature, tierOf, setVersionAliases } from './bulba-parse.js';
+import { signature, reverseTwin, tierOf, setVersionAliases } from './bulba-parse.js';
 import { crossConfirm, buildToCheck, setSetNames } from './resolve.js';
 
 // Version name dictionary (data/version-aliases.json), needed before any version is read.
@@ -131,15 +131,28 @@ export function versionsOf(card) {
   const bulba = new Map((card.bulba ?? []).map(v => [v.sig, v]));
   const tcg = new Map(), wcd = [];
   for (const t of card.tcg?.versions ?? []) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
-  for (const c of st?.custom ?? []) {
-    const sig = c.key.startsWith('b:') ? c.key.slice(2) : signature(c.name);
-    const b = sig && bulba.get(sig), t = sig && tcg.get(sig);
-    if (b) bulba.delete(sig);
-    if (t) tcg.delete(sig);
+  const customs = (st?.custom ?? []).map(c => ({ c, sig: c.key.startsWith('b:') ? c.key.slice(2) : signature(c.name) }));
+  const sigs = new Set(customs.map(x => x.sig));
+  // Exact signature first, else its "Reverse Holo" twin when no one else claims it (see reverseTwin).
+  const take = (map, sig, twinOk) => {
+    let k = sig && map.has(sig) ? sig : null;
+    const twin = !k && twinOk && reverseTwin(sig);
+    if (twin && map.has(twin) && !sigs.has(twin)) k = twin;
+    const hit = k ? map.get(k) : null;
+    if (k) map.delete(k);
+    return hit;
+  };
+  for (const { c, sig } of customs) {
+    const twinOk = !/holo/i.test(c.name); // "Play! Pokémon (Cosmos Holo)" is not the reverse one
+    const b = take(bulba, sig, twinOk), t = take(tcg, sig, twinOk);
     out.push({ key: c.key, label: c.name, custom: true, bulba: b || null, tcg: t || null });
   }
   for (const [sig, b] of bulba) {
-    const t = tcg.get(sig);
+    let t = tcg.get(sig);
+    if (!t) { // TCGplayer "Play! Pokemon Stamp" = Bulbapedia "Reverse Holo Pokémon Play stamp"
+      const base = sig.split('+').filter(x => x !== 'reverse').join('+');
+      if (base !== sig && reverseTwin(base) === sig && !bulba.has(base)) { t = tcg.get(base); if (t) tcg.delete(base); }
+    }
     if (t) tcg.delete(sig);
     out.push({ key: 'b:' + sig, label: b.name, custom: true, bulba: b, tcg: t || null, fromBulba: true });
   }
