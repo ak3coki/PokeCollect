@@ -2,7 +2,7 @@
 // code runs in tools/bulba.mjs (Node) and in the app (refresh button).
 //   bulba(params, cacheKey) -> MediaWiki API JSON      tcgdex(path) -> TCGdex API JSON
 //   tdSets: [{ id, name }] (TCGdex sets kept by the app)   aliases: { bulbaSetName: tcgdexSetId }
-import { parsePokemonPage, parseSetSpecials, deckLinks, normSet, normNum, signature, displayName, tierOf } from './bulba-parse.js';
+import { parsePokemonPage, parseSetSpecials, parseCardImages, deckLinks, normSet, normNum, signature, displayName, tierOf } from './bulba-parse.js';
 
 export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, aliases = {}, onProgress }) {
   const wikitext = async title => (await bulba({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 }, 'page ' + title)).parse?.wikitext ?? null;
@@ -25,7 +25,7 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
   const text = await wikitext(`${name} (TCG)`);
   if (!text) throw new Error(`Page « ${name} (TCG) » introuvable sur Bulbapedia.`);
   const blocks = parsePokemonPage(text);
-  const cards = [], toCheck = [];
+  const cards = [], toCheck = [], cardPages = {};
   const total = blocks.reduce((n, b) => n + b.prints.length, 0);
   let done = 0;
 
@@ -60,10 +60,29 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
         entry.versions.push({ name, sig: d.kind === 'wcd' ? signature(name) : 'deck:' + d.deck.toLowerCase(), note: name, tier: b.star ? 'rare' : 'core' });
       }
       entry.versions = [...new Map(entry.versions.map(v => [v.sig, v])).values()];
+      // No TCGdex image: picture from the card page, only if its caption names this exact set.
+      if (!entry.card?.image) {
+        cardPages[b.title] ??= parseCardImages(await wikitext(b.title) ?? '');
+        const files = [...new Set(cardPages[b.title]
+          .filter(i => i.main ? b.prints.length === 1 : i.set === normSet(p.set) || (p.setLink && i.set === normSet(p.setLink)))
+          .map(i => i.file))];
+        if (files.length === 1) entry.imageFile = files[0];
+      }
       if (!setId) toCheck.push({ card: label, what: 'carte', reason: `Set « ${p.setLink || p.set} » introuvable dans TCGdex (deck ou set absent)` });
       else if (!card) toCheck.push({ card: label, what: 'carte', reason: `Numéro ${p.num} introuvable dans le set TCGdex ${setId}` });
       cards.push(entry);
     }
+  }
+  // Image files -> Bulbagarden Archives URLs (50 per request).
+  const want = [...new Set(cards.map(c => c.imageFile).filter(Boolean))], urls = {};
+  for (let i = 0; i < want.length; i += 50) {
+    const part = want.slice(i, i + 50);
+    const r = await bulba({ action: 'query', prop: 'imageinfo', iiprop: 'url', titles: part.map(f => 'File:' + f).join('|') }, 'files ' + part.join(' '));
+    for (const pg of r.query?.pages ?? []) if (pg.imageinfo?.[0]?.url) urls[pg.title.replace(/^File:/, '').replace(/ /g, '_')] = pg.imageinfo[0].url;
+  }
+  for (const c of cards) {
+    if (c.imageFile) c.image = urls[c.imageFile.replace(/ /g, '_')] ?? null;
+    delete c.imageFile;
   }
   return { dexId, name, source: 'Bulbapedia', page: `${name} (TCG)`, fetchedAt: new Date().toISOString(), cards, toCheck };
 }

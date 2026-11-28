@@ -1,5 +1,5 @@
 // Cards of a Pokémon with their versions (variants), progress and master set counting.
-import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, VARIANTS } from './api.js';
+import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, getCard, variantPrice, tcgplayerPrice, VARIANTS } from './api.js';
 import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
 import { loadBulba } from './bulba.js';
 import { signature, tierOf } from './bulba-parse.js';
@@ -14,9 +14,28 @@ function attachBaseVersions(cards, tdv, ptcg) {
     const pk = ptcg && ptcgKey(c);
     const prices = pk && ptcg[pk];
     c.baseVersions = prices ? Object.keys(prices) : (tdv[c.id]?.length ? tdv[c.id] : ['normal']);
-    c.prices = prices || {};
+    c.prices = { ...(prices || {}) };
+    for (const k in c.prices) if (c.prices[k] == null) delete c.prices[k];
   }
   return cards;
+}
+
+// Standard versions with no pokemontcg.io price: TCGplayer price from the TCGdex card detail
+// (cached one day). Returns true if a price was added.
+async function addTcgdexPrices(cards) {
+  const queue = cards.filter(c => c.baseVersions.some(k => c.prices[k] == null));
+  let added = false;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let c; (c = queue.shift());) {
+      const d = await getCard(c.id).catch(() => null);
+      if (!d) continue;
+      for (const k of Object.keys(VARIANTS)) {
+        const p = variantPrice(d, k) ?? (c.baseVersions.length === 1 && c.baseVersions[0] === k ? tcgplayerPrice(d) : null);
+        if (p != null && c.prices[k] == null) { c.prices[k] = p; added = true; }
+      }
+    }
+  }));
+  return added;
 }
 
 // Bulbapedia catalogue: special versions on known cards, and cards the Pokémon list missed.
@@ -34,6 +53,7 @@ async function attachBulba(dexId, cards) {
     }
     if (!c) continue;
     c.bulba = e.versions; c.star = e.star;
+    if (!c.image && e.image) c.bulbaImage = e.image;
   }
   const num = s => parseInt(s, 10) || 0;
   return cards.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')
@@ -50,10 +70,21 @@ export async function getEntries(dexId, onUpgrade) {
   const cards = await attachBulba(dexId, base);
   const ptcgPromise = getPtcgVariants(dexId).catch(() => null);
   const ptcg = await Promise.race([ptcgPromise, sleep(400).then(() => undefined)]);
-  if (ptcg === undefined) {
-    ptcgPromise.then(p => { if (p && onUpgrade) onUpgrade(attachBaseVersions(cards.map(c => ({ ...c })), tdv, p)); });
-  }
-  return attachBaseVersions(cards, tdv, ptcg);
+  const copy = list => list.map(c => ({ ...c, prices: { ...c.prices } }));
+  // Later: pokemontcg.io versions/prices if it was slow, then TCGdex prices for what is still missing.
+  const later = async () => {
+    let list = cards;
+    if (ptcg === undefined) {
+      const p = await ptcgPromise;
+      list = attachBaseVersions(copy(cards), tdv, p);
+      if (p) onUpgrade?.(list);
+    }
+    const more = copy(list);
+    if (await addTcgdexPrices(more)) onUpgrade?.(more);
+  };
+  attachBaseVersions(cards, tdv, ptcg);
+  later().catch(() => {});
+  return cards;
 }
 
 // Versions of a card right now: base ones + owned/known standard ones + custom ones (Dex, by hand)
@@ -102,8 +133,20 @@ export const isFamilyHidden = v => v.custom && getState().settings.hiddenFamilie
 export const visibleVersions = card =>
   isHidden(card.id) ? [] : versionsOf(card).filter(v => !isVariantHidden(card.id, v.key) && !isFamilyHidden(v));
 
+// ---- Prices: TCGplayer (pokemontcg.io, else TCGdex) > typed by hand > Dex export ----
+// { usd, source: 'TCGplayer' | 'manuel' | 'Dex', at? } or null.
+export function priceInfo(card, v) {
+  const tp = v.custom ? null : card.prices?.[v.key];
+  if (tp != null) return { usd: tp, source: 'TCGplayer' };
+  const m = getCardState(card.id)?.prices?.[v.key];
+  if (m != null) return { usd: m, source: 'manuel' };
+  const st = getState(), d = st.dexPrices?.[card.id]?.[v.key];
+  if (d != null) return { usd: d, source: 'Dex', at: st.dex.pricesAt };
+  return null;
+}
+export const priceUSD = (card, v) => priceInfo(card, v)?.usd ?? null;
+
 // ---- Master set: tiers and missing value ----
-export const priceUSD = (card, v) => v.custom ? null : (card.prices?.[v.key] ?? null);
 
 // "core" or "rare": rare stamps/events (Staff, Championships…), Gold Star cards, or a price above the threshold.
 export function tierOfVersion(card, v) {

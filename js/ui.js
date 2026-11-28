@@ -1,5 +1,5 @@
 // Shared UI helpers.
-import { imageUrls } from './api.js';
+import { imageUrls, setBrief } from './api.js';
 import { getState } from './store.js';
 
 export const app = document.getElementById('app');
@@ -26,7 +26,7 @@ export function money(usd) {
   return prefix + (v < 100 ? v.toFixed(2) : Math.round(v));
 }
 
-// ---- Card images with fallback (TCGdex -> pokemontcg.io -> placeholder) ----
+// ---- Card images with fallback (TCGdex -> pokemontcg.io -> Bulbagarden -> Limitless -> set tile) ----
 // Image URLs that failed are remembered for 14 days so they are not retried on every visit.
 const BAD_KEY = 'pokecollect:badimg';
 const BAD_TTL = 14 * 86400000;
@@ -41,12 +41,18 @@ const rememberBad = url => {
   try { localStorage.setItem(BAD_KEY, JSON.stringify(Object.fromEntries([...bad].slice(-3000)))); } catch { /* full */ }
 };
 
-const placeholder = label => `<div class="card-ph">Pas d’image${label ? `<small>${esc(label)}</small>` : ''}</div>`;
+// Last resort: set logo, set name and number (e.g. "Furious Fists · 12/111").
+function placeholder(card) {
+  const s = setBrief(card.setId) ?? {};
+  const num = /^\d+$/.test(card.localId) && s.official ? `${card.localId}/${s.official}` : card.localId;
+  return `<div class="card-ph">${s.logo ? `<img class="set-logo" src="${esc(s.logo)}" alt="" draggable="false">` : ''}
+    <b>${esc(s.name ?? card.setId)}</b><span>${esc(num)}</span><small>${esc(card.name ?? '')}</small></div>`;
+}
 export function cardImg(card, quality = 'low') {
-  const label = `${card.name ?? ''} · ${card.setId} #${card.localId}`;
   const [src, ...rest] = imageUrls(card, quality).filter(u => !bad.has(u));
-  if (!src) return placeholder(label);
-  return `<img class="card-img" src="${src}" data-alt="${rest.join(' ')}" data-ph="${esc(label)}" alt="" loading="lazy" draggable="false">`;
+  if (!src) return placeholder(card);
+  const ph = JSON.stringify({ name: card.name, setId: card.setId, localId: card.localId });
+  return `<img class="card-img" src="${src}" data-alt="${rest.join(' ')}" data-ph="${esc(ph)}" alt="" loading="lazy" draggable="false">`;
 }
 
 // Image failed: try the next source, or show the placeholder.
@@ -54,10 +60,11 @@ function nextImage(img) {
   rememberBad(img.getAttribute('src'));
   const [next, ...rest] = (img.dataset.alt || '').split(' ').filter(Boolean);
   if (next) { img.dataset.alt = rest.join(' '); img.src = next; }
-  else img.outerHTML = placeholder(img.dataset.ph);
+  else img.outerHTML = placeholder(JSON.parse(img.dataset.ph));
 }
 document.addEventListener('error', e => {
   if (e.target.matches?.('img.card-img')) nextImage(e.target);
+  else if (e.target.matches?.('img.set-logo')) e.target.remove();
 }, true);
 // pokemontcg.io answers missing cards with a card-back picture (640×892) instead of an error.
 document.addEventListener('load', e => {

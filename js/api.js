@@ -89,15 +89,19 @@ export const getSetCards = setId => getJSON(`${API}/sets/${encodeURIComponent(se
 // Full card detail (set name, variants, prices). Prices refresh daily.
 export const getCard = id => getJSON(`${API}/cards/${encodeURIComponent(id)}`, DAY);
 
-// Set names (one cached call for all sets).
+// Set names (one cached call for all sets). Also keeps logo and card count for image placeholders.
 let setNames = null;
+const setBriefs = new Map();
 export async function getSetNames() {
   if (!setNames) {
     const list = await getJSON(`${API}/sets`, 7 * DAY);
     setNames = Object.fromEntries(list.map(s => [s.id, s.name]));
+    for (const s of list) setBriefs.set(s.id, { name: s.name, logo: s.logo ? s.logo + '.png' : null, official: s.cardCount?.official ?? null });
   }
   return setNames;
 }
+// { name, logo, official } of a set, once getSetNames() has run (else undefined).
+export const setBrief = setId => setBriefs.get(setId);
 
 // Variants a card exists in, from its detail (flags + priced variants).
 export const VARIANTS = { normal: 'Normale', reverse: 'Reverse holo', holo: 'Holo', firstEdition: '1st edition', wPromo: 'W Promo' };
@@ -129,7 +133,7 @@ export function tcgplayerPrice(detail) {
   return null;
 }
 
-// Image candidates: TCGdex first, then pokemontcg.io (same set name + number).
+// Image candidates: TCGdex first, then pokemontcg.io (same set name + number), Bulbagarden, Limitless.
 export function imageUrls(card, quality = 'low') {
   const urls = [];
   if (card.image) urls.push(`${card.image}/${quality}.webp`);
@@ -138,6 +142,8 @@ export function imageUrls(card, quality = 'low') {
     const num = /^\d+$/.test(card.localId) ? String(Number(card.localId)) : card.localId;
     urls.push(`https://images.pokemontcg.io/${ps}/${encodeURIComponent(num)}${quality === 'high' ? '_hires' : ''}.png`);
   }
+  // Bulbagarden Archives: picture from the card's Bulbapedia page (same set + number, see bulba-build.js).
+  if (card.bulbaImage) urls.push(card.bulbaImage);
   // Limitless TCG: recent sets and promos (e.g. MEGA promos that TCGdex has no image for).
   const abbr = getSet(card.setId)?.[2];
   if (abbr && /^\d+$/.test(card.localId)) {

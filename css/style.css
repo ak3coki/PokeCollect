@@ -294,8 +294,12 @@ input[type=search], .field input {
 .card-caption { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--muted); padding: 4px 2px 0; }
 .card-caption .card-price { color: var(--ok); font-weight: 600; }
 .card-tile:not(.owned) .card-caption { opacity: .6; }
-.card-ph small { display: block; margin-top: 4px; font-size: 9px; opacity: .8; padding: 0 4px; }
-.card-ph { flex-direction: column; justify-content: flex-start; padding-top: 18%; }
+.card-ph { flex-direction: column; justify-content: center; gap: 4px; padding: 6px; }
+.card-ph .set-logo { width: 80%; max-height: 30%; object-fit: contain; }
+.card-ph b { color: var(--text); font-size: 11px; line-height: 1.2; }
+.card-ph span { font-size: 12px; font-weight: 600; }
+.card-ph small { display: block; font-size: 9px; opacity: .8; }
+.sheet-img .card-ph b { font-size: 18px; } .sheet-img .card-ph span { font-size: 20px; }
 
 /* Long-press menu: check versions */
 .quick-menu {
@@ -326,3 +330,19 @@ input[type=search], .field input {
 .tag.rare { background: #4a2c0a; color: #ffb85c; }
 .bulba-note { margin: 2px 0 4px 30px; }
 .bulba-box h2 { margin-top: 0; }
+
+/* Prices: source under the price, manual price, bubble on long press */
+.variant .price { text-align: right; }
+.variant .price small { display: block; font-size: 10px; font-weight: 400; color: var(--muted); }
+.variant-row label, .quick-v { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.manual-price { display: flex; align-items: center; gap: 8px; margin: 6px 0 0 32px; }
+.manual-price input { width: 90px; padding: 4px 8px; border-radius: 8px; border: 1px solid #3a3f50; background: var(--surface-2); color: var(--text); font-size: 14px; }
+.price-bubble {
+  position: fixed; z-index: 70; padding: 10px 12px; border-radius: 12px; background: #1b1f2b; border: 1px solid #3a3f50;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 2px; text-align: center;
+  opacity: 0; transform: scale(.92); transition: opacity .15s, transform .15s; pointer-events: none;
+}
+.price-bubble.open { opacity: 1; transform: none; }
+.price-bubble b { font-size: 13px; }
+.price-bubble .pb-price { font-size: 18px; font-weight: 700; color: var(--ok); }
+.price-bubble small { font-size: 11px; color: var(--muted); }

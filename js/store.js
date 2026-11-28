@@ -10,7 +10,8 @@
 //       hidden: bool,              // whole card wrongly matched: excluded from grid and progress
 //       hiddenVariants: [key],     // single versions that don't really exist
 //       custom: [{ key, name }],   // versions created by hand or by the Dex import (stamped, cosmos holo…)
-//       known: [key]               // standard versions known to exist (Dex import), even if not owned
+//       known: [key],              // standard versions known to exist (Dex import), even if not owned
+//       prices: { [key]: usd }     // prices typed by hand
 //     }
 //   },
 //   settings: {
@@ -20,7 +21,8 @@
 //     hiddenFamilies: [family]           // custom version types not shown (see collection.js FAMILIES)
 //   },
 //   meta: { lastExportAt, unsavedSince },
-//   dex: { importedAt, unmatched: [row], japanese: [row], manual: { dexId: cardId }, ignored: { dexId: true } }
+//   dex: { importedAt, pricesAt, unmatched: [row], japanese: [row], manual: { dexId: cardId }, ignored: { dexId: true } },
+//   dexPrices: { [cardId]: { [variantKey]: usd } }   // Price column of the last Dex export
 // }
 // variantKey: "normal" | "reverse" | "holo" | "firstEdition" | "wPromo" (TCGdex names) or a custom key "c…".
 // Later: Dex CSV import, collection value, sync, badges all read/write this same object.
@@ -62,7 +64,8 @@ function withDefaults(s) {
   s.cards ??= {};
   // Backup tracking: last export, and since when cards changed without export.
   s.meta = { lastExportAt: null, unsavedSince: null, ...s.meta };
-  s.dex = { importedAt: null, unmatched: [], japanese: [], manual: {}, ignored: {}, ...s.dex };
+  s.dex = { importedAt: null, pricesAt: null, unmatched: [], japanese: [], manual: {}, ignored: {}, ...s.dex };
+  s.dexPrices ??= {};
   return s;
 }
 
@@ -104,7 +107,8 @@ function cardEntry(cardId) {
 // Drop entries that hold nothing anymore.
 function cleanup(cardId) {
   const c = state.cards[cardId];
-  if (c && !c.hidden && !Object.keys(c.variants).length && !c.hiddenVariants?.length && !c.custom?.length && !c.known?.length) {
+  if (c && !c.hidden && !Object.keys(c.variants).length && !c.hiddenVariants?.length && !c.custom?.length && !c.known?.length
+    && !Object.keys(c.prices ?? {}).length) {
     delete state.cards[cardId];
   }
 }
@@ -177,13 +181,17 @@ export function dexKey(cardId, v) {
     ?? (sig && cs.find(x => x.key === 'b:' + sig)))?.key ?? null;
 }
 
-// Merges matched Dex lines without removing anything. lines: [{ cardId, v: {key}|{custom}, qty }]
+// Merges matched Dex lines without removing anything. lines: [{ cardId, v: {key}|{custom}, qty, price }]
+// A full import (dexInfo.importedAt) replaces all Dex prices with the new ones (USD, dated).
 export function mergeDex(lines, dexInfo) {
-  for (const { cardId, v, qty } of lines) {
+  if (dexInfo.importedAt) { state.dexPrices = {}; dexInfo.pricesAt = dexInfo.importedAt; }
+  state.dexPrices ??= {};
+  for (const { cardId, v, qty, price } of lines) {
     const c = cardEntry(cardId);
     let key = dexKey(cardId, v);
     if (!key) { key = newKey(); c.custom.push({ key, name: v.custom }); }
     else if (v.key && !c.known.includes(key)) c.known.push(key);
+    if (price != null) (state.dexPrices[cardId] ??= {})[key] = price;
     if (qty > 0) {
       const cur = c.variants[key] ??= newVariant();
       cur.qty = Math.max(cur.qty ?? 1, qty);
@@ -191,6 +199,14 @@ export function mergeDex(lines, dexInfo) {
   }
   Object.assign(state.dex, dexInfo);
   saveCards();
+}
+
+// Price typed by hand (USD), null to remove it.
+export function setManualPrice(cardId, key, usd) {
+  const c = cardEntry(cardId);
+  c.prices ??= {};
+  if (usd == null) delete c.prices[key]; else c.prices[key] = usd;
+  cleanup(cardId); saveCards();
 }
 
 export function updateDex(changes) {

@@ -65,6 +65,25 @@ function cardTitle(s) {
   return null;
 }
 
+// Card images of a card page: [{ file, set }] from the infobox (image/caption, reprintN/recaptionN)
+// and the gallery (imageN/captionN). Only captions naming exactly one set are kept, plus the main
+// image without a set (it is the card of the page title: certain when the page has a single print).
+export function parseCardImages(wikitext) {
+  const val = {};
+  for (const m of String(wikitext).matchAll(/^\|\s*((?:re)?caption\d*|image\d*|reprint\d+)\s*=\s*(.*)$/gm)) val[m[1]] ??= m[2].trim();
+  const out = [];
+  for (const [k, file] of Object.entries(val)) {
+    const cap = k === 'image' ? val.caption : k.startsWith('reprint') ? val['recaption' + k.slice(7)]
+      : k.startsWith('image') ? val['caption' + k.slice(5)] : undefined;
+    if (cap === undefined || !/\.(jpe?g|png)$/i.test(file)) continue;
+    const sets = [...new Set([...cap.matchAll(/\{\{TCG\|([^|}]+)/g)].map(m => normSet(m[1])))];
+    const f = file.replace(/^(File|Image):/i, '');
+    if (sets.length === 1) out.push({ file: f, set: sets[0] });
+    else if (!sets.length && k === 'image') out.push({ file: f, set: null, main: true }); // page of a single print
+  }
+  return out;
+}
+
 export const normSet = s => plain(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/&/g, ' ').replace(/^ex\s+/, '').replace(/[^a-z0-9]/g, '');
 export const normNum = s => String(s ?? '').split('/')[0].toUpperCase().replace(/\d+/g, d => String(Number(d)));

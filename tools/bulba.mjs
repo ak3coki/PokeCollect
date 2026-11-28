@@ -2,6 +2,7 @@
 // Usage: node tools/bulba.mjs 255 [258 …]   (add --fresh to ignore the local page cache)
 // Polite: one Bulbapedia request per second, pages cached in tools/.cache/.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { BULBA_API } from '../js/bulba-parse.js';
 import { buildCatalogue } from '../js/bulba-build.js';
 
@@ -15,7 +16,9 @@ await mkdir('data/bulba', { recursive: true });
 
 let last = 0;
 async function bulba(params, cacheKey) {
-  const file = `tools/.cache/${cacheKey.replace(/[^a-z0-9]+/gi, '_')}.json`;
+  let key = cacheKey.replace(/[^a-z0-9]+/gi, '_');
+  if (key.length > 120) key = key.slice(0, 100) + '_' + createHash('sha1').update(cacheKey).digest('hex').slice(0, 12);
+  const file = `tools/.cache/${key}.json`;
   if (!fresh) try { return await json(file); } catch {}
   for (let i = 0; ; i++) {
     await sleep(Math.max(0, last + 1000 - Date.now())); last = Date.now();

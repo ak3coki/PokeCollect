@@ -41,7 +41,17 @@ export function parseCsv(text) {
   return rows;
 }
 
-// -> [{ line, locale, series, set, id, prefix, num, number, name, variant, qty }]
+// "357,74 $US" -> 357.74 (USD only; "—" or another currency -> null)
+export function parsePrice(s) {
+  const t = String(s ?? '').replace(/[\s\u00a0\u202f]/g, '');
+  const m = t.match(/^([\d.,]+)\$US$/);
+  if (!m) return null;
+  const n = m[1].includes(',') ? m[1].replace(/\./g, '').replace(',', '.') : m[1];
+  const v = parseFloat(n);
+  return Number.isFinite(v) ? v : null;
+}
+
+// -> [{ line, locale, series, set, id, prefix, num, number, name, variant, qty, price }]
 export function parseDex(buf) {
   const [header, ...data] = parseCsv(decodeText(buf));
   const col = n => header.indexOf(n);
@@ -56,6 +66,7 @@ export function parseDex(buf) {
       prefix: cut > 0 ? id.slice(0, cut) : id, num: cut > 0 ? id.slice(cut + 1) : '',
       number: r[col('Number')], name: r[col('Name')], variant: r[col('Variant')].trim(),
       qty: parseInt(r[col('Quantity')], 10) || 0,
+      price: col('Price') >= 0 ? parsePrice(r[col('Price')]) : null,
     };
   });
 }

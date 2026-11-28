@@ -10,7 +10,7 @@ let pending = null; // { matched, unmatched, japanese } waiting for confirmation
 
 const fmtDate = t => new Date(t).toLocaleString('fr-CA', { dateStyle: 'long', timeStyle: 'short' });
 const lineText = r => `${r.name} · ${r.set} #${r.num} · ${r.variant}${r.qty > 1 ? ' ×' + r.qty : ''}`;
-const toLine = r => ({ cardId: r.cardId, v: versionOf(r.variant), qty: r.qty });
+const toLine = r => ({ cardId: r.cardId, v: versionOf(r.variant), qty: r.qty, price: r.price });
 
 export function renderDex() {
   setHeader('Import Dex', true);

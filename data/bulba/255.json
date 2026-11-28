@@ -3,7 +3,7 @@
  "name": "Torchic",
  "source": "Bulbapedia",
  "page": "Torchic (TCG)",
- "fetchedAt": "2026-11-28T06:44:17.972Z",
+ "fetchedAt": "2026-11-28T15:11:25.034Z",
  "cards": [
   {
    "title": "Torchic (EX Ruby & Sapphire 73)",
@@ -167,7 +167,8 @@
     "image": null,
     "setId": "ex5.5"
    },
-   "versions": []
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/5/57/TorchicCreatorContest3.png"
   },
   {
    "title": "Torchic (EX Emerald 69)",
@@ -587,7 +588,8 @@
      "note": "Deck : Blazing Volcano",
      "tier": "core"
     }
-   ]
+   ],
+   "image": "https://archives.bulbagarden.net/media/upload/b/b5/TorchicDragonMajesty4.jpg"
   },
   {
    "title": "Torchic (Darkness Ablaze 22)",
@@ -659,7 +661,8 @@
     "image": null,
     "setId": "mep"
    },
-   "versions": []
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/a/a8/TorchicMEPPromo56.jpg"
   },
   {
    "title": "Torchic ☆ (EX Team Rocket Returns 108)",
