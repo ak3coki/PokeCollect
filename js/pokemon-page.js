@@ -167,14 +167,14 @@ function drawFilters() {
 const BADGE = { reverse: 'R✦', holo: 'H', firstEdition: '1st', wPromo: 'W' };
 
 // Lowest known USD price among the standard versions (else any version), or null.
-function cardPrice(c, vs) {
+export function cardPrice(c, vs) {
   const known = list => list.map(v => priceUSD(c, v)).filter(p => p != null);
   const ps = known(vs.filter(v => !v.custom));
   const all = ps.length ? ps : known(vs);
   return all.length ? Math.min(...all) : null;
 }
 
-function cardStatus(c, vs) {
+export function cardStatus(c, vs) {
   const owned = vs.filter(v => isOwned(c.id, v.key));
   const qty = owned.reduce((s, v) => s + (getCardState(c.id).variants[v.key].qty ?? 1), 0);
   return { n: owned.length, total: vs.length, owned, qty };
@@ -216,7 +216,7 @@ function drawGrid() {
   drawProgress();
 }
 
-function badges(c, vs) {
+export function badges(c, vs) {
   const { n, total, owned, qty } = cardStatus(c, vs);
   const out = [];
   if (qty > 1) out.push(`<span class="badge qty">${qty}</span>`);
@@ -229,7 +229,7 @@ function badges(c, vs) {
   return `<span class="badges">${out.join('')}</span>${missing}`;
 }
 
-function tile(c, vs) {
+export function tile(c, vs) {
   const p = cardPrice(c, vs);
   const { n } = cardStatus(c, vs);
   return `
@@ -323,7 +323,11 @@ function bindGrid() {
 function quickCheck(t) {
   const card = cards.find(c => c.id === t.dataset.id), vs = shownVersions(card);
   if (vs.length === 1) { toggleVersion(card, vs[0]); refreshTile(t, true); return; }
+  openQuickMenu(card, vs, t, on => refreshTile(t, on));
+}
 
+// Small menu of a card's versions to check (long press on a tile, here and in the Collection tab).
+export function openQuickMenu(card, vs, t, onChange) {
   document.querySelector('.quick-menu')?.remove();
   const menu = document.createElement('div');
   menu.className = 'quick-menu';
@@ -361,7 +365,7 @@ function quickCheck(t) {
     draw();
     const on = isOwned(card.id, b.dataset.v);
     if (on) replay(menu.querySelector(`[data-v="${CSS.escape(b.dataset.v)}"]`), 'pop');
-    refreshTile(t, on);
+    onChange?.(on);
   };
 }
 
@@ -421,8 +425,12 @@ function buySection(card) {
 }
 
 // ---------- Detail sheet ----------
-async function openDetail(id) {
-  const card = cards.find(c => c.id === id);
+const openDetail = id => openCardSheet(cards.find(c => c.id === id), () => { drawFilters(); drawGrid(); });
+
+// Card sheet, from any tab. onClose: redraw what the sheet may have changed.
+export async function openCardSheet(card, onClose) {
+  const id = card.id;
+  if (!Object.keys(setNames).length) setNames = await getSetNames().catch(() => ({}));
   const sheet = document.createElement('div');
   sheet.className = 'sheet-backdrop';
   sheet.innerHTML = `<div class="sheet"><button class="sheet-close" aria-label="Fermer">×</button>
@@ -435,7 +443,7 @@ async function openDetail(id) {
     sheet.classList.remove('open');
     document.body.classList.remove('no-scroll');
     setTimeout(() => sheet.remove(), 250);
-    drawFilters(); drawGrid();
+    onClose?.();
   };
   sheet.onclick = e => { if (e.target === sheet || e.target.closest('.sheet-close')) close(); };
 

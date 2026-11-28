@@ -8,15 +8,13 @@ import {
 import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
 import { app, setHeader, esc, artwork } from './ui.js';
 import { renderPokemon, masterLines } from './pokemon-page.js';
+import { listMembers } from './allcards.js';
+import { renderCollection } from './collection-tab.js';
+import { renderMissing } from './missing-tab.js';
 
 const backBtn = document.getElementById('back');
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
 
-// Pokémon shown for a list: its members, expanded to full evolution lines if enabled.
-export function listMembers(list) {
-  if (!list.includeEvolutions) return list.pokemon;
-  return [...new Set(list.pokemon.flatMap(evolutionLine))];
-}
 
 const tile = id => `
   <a class="poke-tile" href="#/pokemon/${id}" data-dex="${id}">
@@ -134,6 +132,14 @@ function renderSettings() {
       <p class="muted small">Par carte : une version possédée suffit. Par version : normale, reverse, holo… comptent chacune.</p>
     </section>
     <section class="list-card form">
+      <h2>Classeur</h2>
+      <div class="seg wide-seg">
+        <button data-slots="card" class="${s.binderSlots !== 'version' ? 'on' : ''}">Une carte par case</button>
+        <button data-slots="version" class="${s.binderSlots === 'version' ? 'on' : ''}">Une case par version</button>
+      </div>
+      <p class="muted small">Onglet Collection, vue Classeur : une case par carte, ou une case pour chaque version (normale, reverse, tampons…).</p>
+    </section>
+    <section class="list-card form">
       <h2>Périmètre du master set</h2>
       <p class="muted small">Types de versions spéciales (Dex, Bulbapedia) à inclure. Décochés : pas affichés, pas comptés dans la progression ni le master set, mais toujours enregistrés.</p>
       ${FAMILIES.map(f => `<label class="switch-row"><span>${esc(f.label)}</span>
@@ -171,6 +177,7 @@ function renderSettings() {
     if (!b) return;
     if (b.dataset.currency) updateSettings({ currency: b.dataset.currency });
     else if (b.dataset.mode) updateSettings({ progressMode: b.dataset.mode });
+    else if (b.dataset.slots) updateSettings({ binderSlots: b.dataset.slots });
     else if (b.id === 'export') downloadExport();
     else if (b.id === 'share') await shareExport();
     else return;
@@ -297,16 +304,12 @@ function setTab(tab) {
   for (const a of document.querySelectorAll('#tabbar a')) a.classList.toggle('on', a.dataset.tab === tab);
 }
 
-function renderSoon(title, text) {
-  setHeader(title, false);
-  app.innerHTML = `<section class="list-card"><p class="muted">${text}</p></section>`;
-}
 
 // ---------- Router ----------
 function route() {
   const [, page, arg] = location.hash.split('/');
   if (!page) { location.replace('#/' + currentTab); return; }
-  for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange']) app[ev] = null;
+  for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange', 'onkeydown']) app[ev] = null;
   window.scrollTo(0, 0);
   if (TABS.includes(page)) setTab(page);
   else setTab(currentTab); // keeps the tab it was opened from highlighted
@@ -314,8 +317,8 @@ function route() {
   else if (page === 'list') renderListEditor(arg);
   else if (page === 'settings') renderSettings();
   else if (page === 'dex') renderDex();
-  else if (page === 'collection') renderSoon('Collection', 'La vue Classeur et la vue Grille arrivent à la prochaine étape. En attendant, ouvre un Pokémon depuis l’onglet Listes.');
-  else if (page === 'missing') renderSoon('Manquantes', 'La liste de toutes tes cartes manquantes arrive à la prochaine étape.');
+  else if (page === 'collection') renderCollection();
+  else if (page === 'missing') renderMissing();
   else renderHome();
 }
 
