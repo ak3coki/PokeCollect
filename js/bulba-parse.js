@@ -139,7 +139,7 @@ export function deckLinks(pages) {
     const cats = p.categories ?? [];
     const deck = p.title.replace(/\s*\(TCG\)$/, '');
     if (/^List of|Online/i.test(p.title)) continue; // lists, digital game decks
-    if (cats.some(c => /World Championship Decks/i.test(c))) out.push({ kind: 'wcd', deck });
+    if (cats.some(c => /World Championship Decks/i.test(c))) out.push({ kind: 'wcd', deck, title: p.title });
     // Theme decks: reprints identical to the set card (excluded by default). Trainer Kits are listed as own prints.
     else if (cats.some(c => /Theme Decks|Battle Academy/i.test(c))) out.push({ kind: 'theme', deck });
   }
@@ -230,6 +230,8 @@ export function signature(text) {
     const m = plain(text).match(/["#]\s*(\d+)"?\s+([a-z]+)/i);
     return 'ba:' + (m ? m[1] + m[2].toLowerCase() : plain(text).toLowerCase().replace(/[^a-z0-9]/g, ''));
   }
+  const deck = String(text).match(/^Deck : (.+)$/);
+  if (deck) return 'deck:' + deck[1].toLowerCase(); // deck reprint (same as Bulbapedia's theme decks)
   if (/world championships? deck/i.test(text)) return 'wcd:' + plain(text).toLowerCase().replace(/^.*?deck(?: \d{4})?:?\s*/, '').replace(/\s+by\s+.*$/, '').replace(/[^a-z0-9]/g, '');
   const toks = tokensOf(text);
   const events = toks.filter(t => !HOLO.has(t) && t !== 'reverse');
@@ -238,7 +240,7 @@ export function signature(text) {
 }
 
 export function displayName(text) {
-  if (/^(wcd|ba):/.test(signature(text) ?? '')) return plain(text);
+  if (/^(wcd|ba|deck):/.test(signature(text) ?? '')) return plain(text);
   const toks = tokensOf(text);
   const events = toks.filter(t => !HOLO.has(t) && t !== 'staff');
   const holo = toks.filter(t => HOLO.has(t) || t === 'reverse');

@@ -3,10 +3,12 @@ import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, g
 import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
 import { loadBulba } from './bulba.js';
 import { signature, tierOf, setVersionAliases } from './bulba-parse.js';
-import { crossConfirm, buildToCheck } from './resolve.js';
+import { crossConfirm, buildToCheck, setSetNames } from './resolve.js';
 
 // Version name dictionary (data/version-aliases.json), needed before any version is read.
-setVersionAliases(await fetch(new URL('../data/version-aliases.json', import.meta.url)).then(r => r.json()).catch(() => null));
+const aliasData = await fetch(new URL('../data/version-aliases.json', import.meta.url)).then(r => r.json()).catch(() => null);
+setVersionAliases(aliasData);
+setSetNames(aliasData?.setNames);
 
 const ORDER = ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -65,7 +67,8 @@ async function attachBulba(dexId, cards) {
     if (e.dexId !== dexId || cards.some(c => c.id === e.id)) continue;
     const base = {};
     for (const [sub, p] of Object.entries(e.tcgBase ?? {})) if (SUB[sub]) base[SUB[sub]] ??= p;
-    cards.push({ ...e, tcg: Object.keys(base).length ? { base, versions: [], updated: tcg?.updated } : null });
+    const versions = e.tcgVersions ?? [];
+    cards.push({ ...e, tcg: Object.keys(base).length || versions.length ? { base, versions, updated: tcg?.updated } : null });
   }
   if (!cat) return cards;
   const byId = new Map(cards.map(c => [c.id, c]));

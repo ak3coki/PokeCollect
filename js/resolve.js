@@ -4,12 +4,19 @@
 //  3. vague stamp ("stamp promo"): attached when TCGplayer or Dex know exactly ONE stamped version of that card;
 //  plus World Championships Deck placed by another source, and Dex/Bulbapedia disagreements settled by TCGplayer.
 // Whatever is left can be linked by hand ("C'est la même que…").
-import { normSet, normNum, signature, tokensOf } from './bulba-parse.js';
-import { getState, getCardState, mergeDex, updateDex, saveExtraCard, setLink } from './store.js';
+import { normSet, normNum, signature, tokensOf, displayName } from './bulba-parse.js';
+import { getState, getCardState, mergeDex, updateDex, saveExtraCard, setLink, setVariantHidden } from './store.js';
 import { getPokemon, allPokemon, eraOf } from './data.js';
 import { versionOf } from './dex-parse.js';
 
-const strip = s => normSet(String(s ?? '').replace(/^pok[eé]mon\s+/i, ''));
+const plainKey = s => normSet(String(s ?? '').replace(/^pok[eé]mon\s+/i, ''));
+// Names meaning the same set in different sources (data/version-aliases.json "setNames").
+let sameSet = new Map();
+export function setSetNames(groups) {
+  sameSet = new Map((groups ?? []).flatMap(g => g.map(n => [plainKey(n), plainKey(g[0])])));
+}
+const strip = s => sameSet.get(plainKey(s)) ?? plainKey(s);
+const fullNum = s => String(s ?? '').toUpperCase().replace(/\d+/g, d => String(Number(d))); // "018a/147" -> "18A/147"
 const slug = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -66,6 +73,11 @@ export function crossConfirm(dexId, cat, tcg) {
       date, year: date.slice(0, 4), era: eraOf('', date), synthetic: true, sources,
       tcgBase: t?.prices ?? null, number: g.num, keys: [...g.keys],
     };
+    // Other TCGplayer products of the same number and set size (e.g. "General Mills Promo"): its versions.
+    const num = fullNum((b ?? t ?? d[0]).num);
+    const more = (tcg?.toCheck ?? []).filter(x => x.kind === 'nocard' && !g.items.some(i => i.item === x) && fullNum(x.number) === num && signature(x.extra ?? ''));
+    card.tcgVersions = more.map(x => ({ sig: signature(x.extra), name: displayName(x.extra), p: x.productId, price: Object.values(x.prices ?? {})[0] ?? null }));
+    g.items.push(...more.map(x => ({ source: 'TCGplayer', item: x })));
     const old = extras.find(e => e.id === id);
     if (old) card.sources = [...new Set([...old.sources, ...sources])];
     saveExtraCard(card);
@@ -125,6 +137,11 @@ export function buildToCheck({ cat, tcg, cards, versionsOf, done }) {
       const elsewhere = sig && !(c.bulba ?? []).some(v => v.sig === sig) && where.get(sig)?.filter(o => o.id !== c.id);
       if (!elsewhere?.length) continue;
       if ((c.tcg?.versions ?? []).some(v => v.sig === sig)) continue; // TCGplayer sells it on this card too: Dex is right
+      // TCGplayer agrees with Bulbapedia, and you don't own Dex's copy: Dex's version is a mistake, hidden.
+      if (!getCardState(c.id)?.variants?.[x.key] && elsewhere.some(o => (o.tcg?.versions ?? []).some(v => v.sig === sig))) {
+        setVariantHidden(c.id, x.key, true);
+        continue;
+      }
       items.push({ id: `d:${c.id}:${x.key}`, card: cardLabel(c), what: x.name, cardId: c.id, sources: ['Dex', 'Bulbapedia'],
         reason: `Dex la met sur cette carte, Bulbapedia sur ${elsewhere.map(o => `${o.setId} #${o.localId}`).join(', ')}` });
     }

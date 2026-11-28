@@ -43,6 +43,7 @@ const { updated, groups } = await syncTcgcsv();
 const known = await json('data/sets.json');
 const tdSets = (await tcgdex('sets')).filter(s => known[s.id]);
 const manualSets = await json('data/tcgcsv-sets.json', {});
+const manualLinks = (await json('data/manual-links.json', {})).tcgplayer ?? {};
 const SKIP_GROUP = /JP Exclusive|Southeast Asia|Japanese|Chinese|Korean/i; // non-English cards
 function groupSet(g) {
   if (g.name in manualSets) return manualSets[g.name]; // null = special group on purpose
@@ -90,13 +91,15 @@ for (const dexId of ids) {
   const add = (id, localId) => { const setId = id.slice(0, -(localId.length + 1)); if (known[setId]) cards.set(id, { id, localId, setId }); };
   for (const c of byDex) add(c.id, c.localId);
   for (const c of byName) if (matches(c.name)) add(c.id, c.localId);
-  for (const e of (await json(`data/bulba/${dexId}.json`, { cards: [] })).cards) if (e.card) add(e.card.id, e.card.localId);
+  const bcat = await json(`data/bulba/${dexId}.json`, { cards: [] });
+  for (const e of bcat.cards) if (e.card) add(e.card.id, e.card.localId);
+  const bulbaVersions = id => bcat.cards.find(e => e.tcgdexId === id)?.versions ?? [];
 
   const out = {}, toCheck = [];
   const entry = id => out[id] ??= { base: {}, versions: [] };
   const numberOf = p => p.extendedData?.find(e => e.name === 'Number')?.value ?? null;
   // To-check items keep what the app needs to resolve them (cross-confirmation, "C'est la même que…").
-  const check = (p, gid, rows, reason, extra) => toCheck.push({ product: p.name, productId: p.productId, group: groupName[gid],
+  const check = (p, gid, rows, reason, extra) => toCheck.push({ product: p.name, productId: p.productId, group: groupName[gid], extra: extraOf(p),
     number: numberOf(p), image: p.imageUrl ?? null, published: publishedOf[gid] ?? null,
     prices: Object.fromEntries(prices(rows, p.productId)), reason, ...extra });
   // Number + set size -> the cards of this Pokémon it can be ("69/106" -> EX Emerald #69).
@@ -108,11 +111,23 @@ for (const dexId of ids) {
     const { products, prices: rows } = groupData.get(gid);
     const g = groupName[gid];
     // Name outside brackets ("Ditto - 37/113 (Charmander)" is a Ditto card).
-    const mine = products.filter(p => numberOf(p) && matches(p.name.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')));
+    let mine = products.filter(p => /\d/.test(numberOf(p) ?? '') && matches(p.name.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')));
+    // Checked by hand (data/manual-links.json): straight to their card.
+    for (const p of mine.filter(p => manualLinks[p.productId] && cards.has(manualLinks[p.productId].cardId))) {
+      const m = manualLinks[p.productId], ps = prices(rows, p.productId), e = entry(m.cardId);
+      if (m.base) { for (const [sub, v] of ps) if (SUB[sub]) e.base[SUB[sub]] ??= v; continue; }
+      const v = m.wcd ? { sig: 'wcd?', name: `World Championships Deck ${m.wcd}`, player: m.wcd, p: p.productId }
+        : { sig: signature(m.label), name: m.label.startsWith('Deck : ') ? m.label : displayName(m.label), p: p.productId };
+      if (ps.length) { v.price = ps[0][1]; v.sub = ps[0][0]; }
+      e.versions.push(v);
+    }
+    mine = mine.filter(p => !(manualLinks[p.productId] && cards.has(manualLinks[p.productId].cardId)));
     // Products grouped by number AND set size ("1/73" and "001/165" are different cards).
     const byNum = new Map();
     for (const p of mine) {
-      const [n, t] = numberOf(p).split('/');
+      // The name's "93/130" wins when the Number field says something else ("093/100").
+      const inName = p.name.match(/\b([A-Z]{0,4}\d+[a-z]?)\/(\d+)\b/);
+      const [n, t] = inName && num0(inName[0]) !== num0(numberOf(p)) ? [inName[1], inName[2]] : numberOf(p).split('/');
       const k = `${num0(n)}/${t ? num0(t) : ''}`;
       (byNum.get(k) ?? byNum.set(k, []).get(k)).push(p);
     }
@@ -171,8 +186,14 @@ for (const dexId of ids) {
           e.product ??= p.productId;
           continue;
         }
-        const label = labelOf(p);
-        const sig = /world championship/i.test(g) ? 'wcd?' : signature(label);
+        let label = labelOf(p);
+        let sig = /world championship/i.test(g) ? 'wcd?' : signature(label);
+        // "… Collection" / "… Chest" product: the card's only Bulbapedia version from a collection or chest
+        // (e.g. "Unova Poster Collection" = Tinsel Holo "Black Bolt & White Flare Poster Collection exclusive").
+        if (!sig && /collection|chest/i.test(label)) {
+          const bv = bulbaVersions(cardId).filter(v => /collection|chest/i.test(v.note));
+          if (bv.length === 1) { sig = bv[0].sig; label = bv[0].note; }
+        }
         if (!sig) { check(p, gid, rows, `Version pas claire (« ${label} ») pour ${cardId}`, { kind: 'version', cardId, label }); continue; }
         const v = { sig, name: sig === 'wcd?' ? label : displayName(label), p: p.productId };
         if (ps.length) { v.price = ps[0][1]; v.sub = ps[0][0]; if (ps.length > 1) v.subs = Object.fromEntries(ps); }

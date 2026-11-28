@@ -3,7 +3,7 @@
  "name": "Rowlet",
  "source": "Bulbapedia",
  "page": "Rowlet (TCG)",
- "fetchedAt": "2026-11-28T17:56:59.378Z",
+ "fetchedAt": "2026-11-28T18:57:04.332Z",
  "cards": [
   {
    "title": "Rowlet (SM Promo 1)",
@@ -50,6 +50,12 @@
      "name": "Cosmos Holo",
      "sig": "cosmos",
      "note": "Cosmos Holo Decidueye-GX Premium Collection exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "World Championships Deck: Samurai Sniper",
+     "sig": "wcd:samuraisniper",
+     "note": "World Championships Deck: Samurai Sniper",
      "tier": "core"
     }
    ]
@@ -473,46 +479,5 @@
    "versions": []
   }
  ],
- "toCheck": [
-  {
-   "card": "Rowlet · Sun & Moon #9/149",
-   "what": "World Championships Deck: Samurai Sniper",
-   "kind": "wcd",
-   "cardId": "sm1-9",
-   "prints": 5,
-   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
-  },
-  {
-   "card": "Rowlet · SM Black Star Promos #SM22",
-   "what": "World Championships Deck: Samurai Sniper",
-   "kind": "wcd",
-   "cardId": "smp-SM22",
-   "prints": 5,
-   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
-  },
-  {
-   "card": "Rowlet · McDonald's Collection 2017 #1/12",
-   "what": "World Championships Deck: Samurai Sniper",
-   "kind": "wcd",
-   "cardId": "2017sm-1",
-   "prints": 5,
-   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
-  },
-  {
-   "card": "Rowlet · Hidden Fates #SV2/SV94",
-   "what": "World Championships Deck: Samurai Sniper",
-   "kind": "wcd",
-   "cardId": "sma-SV2",
-   "prints": 5,
-   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
-  },
-  {
-   "card": "Rowlet · McDonald's Collection 2021 #7/25",
-   "what": "World Championships Deck: Samurai Sniper",
-   "kind": "wcd",
-   "cardId": "2021swsh-7",
-   "prints": 5,
-   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
-  }
- ]
+ "toCheck": []
 }

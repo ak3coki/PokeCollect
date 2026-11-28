@@ -1,0 +1,46 @@
+{
+ "_help": [
+  "Links checked by hand, each with its source. Used by tools/tcgcsv.mjs (TCGplayer products) and tools/bulba.mjs (Bulbapedia notes).",
+  "tcgplayer: productId -> card (TCGdex id) + version name (read with the usual keywords) or base: true (the card itself).",
+  "bulbapedia: card page -> { note as written on Bulbapedia : version name to use instead }."
+ ],
+ "tcgplayer": {
+  "125110": {
+   "cardId": "ex1-73",
+   "label": "No e-Reader Code (EX Battle Stadium)",
+   "source": "Bulbapedia, EX Battle Stadium (TCG): Torchic EX Ruby & Sapphire 73 [No e-Reader Code]"
+  },
+  "125130": {
+   "cardId": "ex5-59",
+   "label": "Deck : EX Battle Stadium",
+   "source": "Bulbapedia, EX Battle Stadium (TCG): Cyndaquil EX Hidden Legends 59 (reprint)"
+  },
+  "479803": {
+   "cardId": "pop6-15",
+   "wcd": "Dylan Lefavour",
+   "source": "Bulbapedia, Empotech (TCG): Piplup POP Series 6 #15"
+  },
+  "523955": {
+   "cardId": "sv03-026",
+   "label": "Mirage Holo Charizard ex Premium Collection",
+   "source": "TCGplayer image: Mirage Holo; Bulbapedia: only special print of this card"
+  },
+  "602873": {
+   "cardId": "sv08-029",
+   "label": "Pokémon Horizons Logo Best Buy exclusive",
+   "source": "TCGplayer image: Pokémon Horizons logo; Bulbapedia: Pokémon Horizons Logo Best Buy exclusive"
+  },
+  "602876": {
+   "cardId": "sv08-050",
+   "label": "Pokémon Horizons Logo Pokémon Center exclusive",
+   "source": "TCGplayer image: Pokémon Horizons logo; Bulbapedia: Pokémon Horizons Logo Pokémon Center exclusive"
+  }
+ },
+ "bulbapedia": {
+  "Piplup (Ultra Prism 32)": {
+   "stamp promo": "Toys R Us",
+   "Cosmos Holo stamp exclusive": "Toys R Us",
+   "_source": "Bulbapedia, Piplup (Ultra Prism 32): Holofoil variant given at Toys \"R\" Us stores on February 3, 2018, store logo in the artwork"
+  }
+ }
+}

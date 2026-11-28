@@ -45,13 +45,14 @@ async function tcgdex(path) {
 setVersionAliases(await json('data/version-aliases.json'));
 const known = await json('data/sets.json');
 const aliases = await json('data/bulba-sets.json').catch(() => ({}));
+const manual = await json('data/manual-links.json').catch(() => ({}));
 const tdSets = (await tcgdex('sets')).filter(s => known[s.id]);
 const pokemon = await json('data/pokemon.json');
 
 for (const dexId of ids) {
   const name = pokemon.find(p => p[0] === dexId)[1];
   try {
-    const out = await buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, aliases });
+    const out = await buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, aliases, manual });
     await writeFile(`data/bulba/${dexId}.json`, JSON.stringify(out, null, 1));
     const c = out.cards;
     console.log(`${name}: ${c.length} impressions anglaises, ${c.filter(x => x.tcgdexId).length} trouvées dans TCGdex, `

@@ -4,23 +4,75 @@
   "synonyms: text found in a version name -> text it means (then read with the usual keywords: Staff, Prerelease, League…).",
   "stamps: new stamped versions. id = short code, match = text to look for (regex), label = name shown, rare = true for 'Rare / long terme'.",
   "promoBase: on a Black Star Promo card (SM, SWSH, SV, XY, BW, HGSS, DP, Nintendo, Wizards, MEP), these words say where the promo came from, not a different version: the product is the promo itself.",
-  "Also built in (no need to list): '<set name> Stamp(ed)' or '\"<set name>\" Stamp' on a card of that set = Expansion Stamp."
+  "Also built in (no need to list): '<set name> Stamp(ed)' or '\"<set name>\" Stamp' on a card of that set = Expansion Stamp.",
+  "setNames: groups of names that mean the same set in different sources (used to confirm a card missing from the APIs)."
  ],
  "synonyms": [
-  { "match": "cosmo holo", "as": "Cosmos Holo" },
-  { "match": "first partner pack", "as": "Jumbo (25th Anniversary)" },
-  { "match": "\\bset stamp\\b", "as": "Expansion Stamp" },
-  { "match": "staff pre-?release", "as": "Prerelease Staff" },
-  { "match": "league staff", "as": "League Staff" },
-  { "match": "pok[eé]mon cent(?:er|re)", "as": "Pokémon Center" },
-  { "match": "game ?stop", "as": "GameStop" },
-  { "match": "toys ?r'? ?us", "as": "Toys R Us" }
+  {
+   "match": "cosmo holo",
+   "as": "Cosmos Holo"
+  },
+  {
+   "match": "first partner pack",
+   "as": "Jumbo (25th Anniversary)"
+  },
+  {
+   "match": "\\bset stamp\\b",
+   "as": "Expansion Stamp"
+  },
+  {
+   "match": "staff pre-?release",
+   "as": "Prerelease Staff"
+  },
+  {
+   "match": "league staff",
+   "as": "League Staff"
+  },
+  {
+   "match": "pok[eé]mon cent(?:er|re)",
+   "as": "Pokémon Center"
+  },
+  {
+   "match": "game ?stop",
+   "as": "GameStop"
+  },
+  {
+   "match": "toys ?r'? ?us",
+   "as": "Toys R Us"
+  }
  ],
  "stamps": [
-  { "id": "generalmills", "match": "general mills", "label": "General Mills" },
-  { "id": "bestbuy", "match": "best ?buy", "label": "Best Buy" },
-  { "id": "horizons", "match": "pok[eé]mon horizons", "label": "Pokémon Horizons" },
-  { "id": "lineholo", "match": "line holo", "label": "Line Holo", "holo": true }
+  {
+   "id": "generalmills",
+   "match": "general mills",
+   "label": "General Mills"
+  },
+  {
+   "id": "bestbuy",
+   "match": "best ?buy",
+   "label": "Best Buy"
+  },
+  {
+   "id": "horizons",
+   "match": "pok[eé]mon horizons",
+   "label": "Pokémon Horizons"
+  },
+  {
+   "id": "lineholo",
+   "match": "line holo",
+   "label": "Line Holo",
+   "holo": true
+  },
+  {
+   "id": "library",
+   "match": "library",
+   "label": "Library"
+  },
+  {
+   "id": "detectivepikachu",
+   "match": "detective pikachu stamp",
+   "label": "Detective Pikachu Stamp"
+  }
  ],
  "promoBase": [
   "in-?store event",
@@ -31,5 +83,11 @@
   "adventure chest",
   "collector chest",
   "tin promo"
+ ],
+ "setNames": [
+  [
+   "Yellow A Alternate cards",
+   "Alternate Art Promos"
+  ]
  ]
 }

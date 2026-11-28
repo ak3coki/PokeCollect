@@ -4,7 +4,8 @@
 //   tdSets: [{ id, name }] (TCGdex sets kept by the app)   aliases: { bulbaSetName: tcgdexSetId }
 import { parsePokemonPage, parseSetSpecials, parseCardImages, isPromoOrigin, isPromoSet, ownSetStamp, deckLinks, normSet, normNum, signature, displayName, tierOf } from './bulba-parse.js';
 
-export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, aliases = {}, onProgress }) {
+// manual: data/manual-links.json (notes checked by hand: { bulbapedia: { cardPage: { note: version } } }).
+export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, aliases = {}, manual = {}, onProgress }) {
   const wikitext = async title => (await bulba({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 }, 'page ' + title)).parse?.wikitext ?? null;
   const linking = async title => (await bulba({ action: 'query', generator: 'backlinks', gbltitle: title, gbllimit: 'max',
     gblnamespace: 0, prop: 'categories', cllimit: 'max', redirects: 1 }, 'links ' + title)).query?.pages
@@ -63,6 +64,7 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
       const setPage = await wikitext(`${p.setLink || p.set} (TCG)`);
       for (const s of setPage ? parseSetSpecials(setPage, p.set, p.num, b.name) : []) {
         let t = [s.marker, s.note].filter(Boolean).join(' ');
+        t = manual.bulbapedia?.[b.title]?.[t] ?? t; // checked by hand (see data/manual-links.json)
         if (ownSetStamp(t, setName ?? p.set)) t = `Expansion Stamp (${t})`;
         const sig = signature(t);
         if (!sig && isPromoOrigin(t) && isPromoSet(setId)) continue; // e.g. "Premium Collection" on a promo: the promo itself
@@ -73,9 +75,18 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
         }
         entry.versions.push({ name: displayName(t), sig, note: t, tier: tierOf(t, b) });
       }
-      // Decks linking to this card page: only certain when the card has a single English print.
+      // Decks linking to this card page: certain when the card has a single English print, or when the
+      // World Championships Deck list names the exact print ({{TCG ID|POP Series 6|Piplup|15}}).
       for (const d of decks) {
         const name = d.kind === 'wcd' ? `World Championships Deck: ${d.deck}` : `Deck : ${d.deck}`;
+        if (b.prints.length > 1 && d.kind === 'wcd') {
+          const list = [...(await wikitext(d.title) ?? '').matchAll(/\{\{TCG ID\|([^|}]*)\|([^|}]*)\|([^|}]*)\}\}/g)]
+            .filter(m => m[2].trim() === b.name);
+          const isThis = pr => list.some(m => normNum(m[3]) === normNum(pr.num)
+            && [pr.set, pr.setLink].filter(Boolean).some(x => normSet(x) === normSet(m[1])));
+          if (isThis(p)) { entry.versions.push({ name, sig: signature(name), note: name, tier: b.star ? 'rare' : 'core' }); continue; }
+          if (b.prints.some(isThis)) continue; // the deck has another print of this card
+        }
         if (b.prints.length > 1) {
           if (d.kind === 'wcd') toCheck.push({ card: label, what: name, kind: 'wcd', cardId: card?.id ?? null, prints: b.prints.length, reason: `La page de carte couvre ${b.prints.length} impressions : impossible de savoir laquelle est dans ce deck` });
           continue; // theme deck reprints are identical to the set card and excluded by default anyway

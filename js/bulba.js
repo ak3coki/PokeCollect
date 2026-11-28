@@ -49,13 +49,14 @@ async function tcgdex(path) {
 
 // Rebuilds the catalogue from Bulbapedia (about one minute) and keeps it on this device.
 export async function refreshBulba(dexId, onProgress) {
-  const [sets, aliases, known] = await Promise.all([
+  const [sets, aliases, known, manual] = await Promise.all([
     tcgdex('sets'),
     fetch(new URL('../data/bulba-sets.json', import.meta.url)).then(r => r.json()).catch(() => ({})),
     fetch(new URL('../data/sets.json', import.meta.url)).then(r => r.json()),
+    fetch(new URL('../data/manual-links.json', import.meta.url)).then(r => r.json()).catch(() => ({})),
   ]);
   const data = await buildCatalogue({
-    dexId, name: getPokemon(dexId).name, bulba, tcgdex, aliases, onProgress,
+    dexId, name: getPokemon(dexId).name, bulba, tcgdex, aliases, manual, onProgress,
     tdSets: sets.filter(s => known[s.id]),
   });
   await (await caches.open(CACHE)).put(localUrl(dexId), new Response(JSON.stringify(data)));
