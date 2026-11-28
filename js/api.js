@@ -1,5 +1,5 @@
 // TCGdex API access with a browser cache (Cache Storage).
-import { getPokemon, allPokemon, getSet, addSet, eraOf } from './data.js';
+import { getPokemon, allPokemon, getSet, addSet, eraOf, getPtcgSet } from './data.js';
 
 const API = 'https://api.tcgdex.net/v2/en';
 const CACHE = 'tcgdex-v1';
@@ -84,17 +84,54 @@ export async function getPokemonCards(dexId) {
 // Full card detail (set name, variants, prices). Prices refresh daily.
 export const getCard = id => getJSON(`${API}/cards/${encodeURIComponent(id)}`, DAY);
 
-// Best TCGplayer market price (USD) of a card detail, or null.
+// Set names (one cached call for all sets).
+let setNames = null;
+export async function getSetNames() {
+  if (!setNames) {
+    const list = await getJSON(`${API}/sets`, 7 * DAY);
+    setNames = Object.fromEntries(list.map(s => [s.id, s.name]));
+  }
+  return setNames;
+}
+
+// Variants a card exists in, from its detail (flags + priced variants).
+export const VARIANTS = { normal: 'Normale', reverse: 'Reverse holo', holo: 'Holo', firstEdition: '1st edition', wPromo: 'W Promo' };
+const PRICE_KEYS = {
+  normal: ['normal'], reverse: ['reverse-holofoil'], holo: ['holofoil'],
+  firstEdition: ['1st-edition-holofoil', '1st-edition-normal', '1st-edition'], wPromo: [],
+};
+export function variantPrice(detail, variant) {
+  const tp = detail?.pricing?.tcgplayer;
+  for (const k of PRICE_KEYS[variant] ?? []) {
+    const p = tp?.[k]?.marketPrice ?? tp?.[k]?.midPrice;
+    if (p != null) return p;
+  }
+  return null;
+}
+export function cardVariants(detail) {
+  const out = Object.keys(VARIANTS).filter(v => detail?.variants?.[v] || variantPrice(detail, v) != null);
+  return out.length ? out : ['normal'];
+}
+// Variant checked by a quick tap: the first one the card exists in.
+export const baseVariant = detail => cardVariants(detail)[0];
+
+// Grid price: base variant, else any TCGplayer price (USD), or null.
 export function tcgplayerPrice(detail) {
-  for (const v of detail.variants_detailed ?? []) {
-    const tp = v.pricing?.tcgplayer;
-    if (!tp) continue;
-    for (const k of ['normal', 'holofoil', 'reverse-holofoil', '1st-edition-holofoil', '1st-edition-normal']) {
-      const p = tp[k]?.marketPrice ?? tp[k]?.midPrice;
-      if (p != null) return p;
-    }
+  for (const v of cardVariants(detail)) {
+    const p = variantPrice(detail, v);
+    if (p != null) return p;
   }
   return null;
 }
 
-export const imageUrl = (card, quality = 'low') => card.image ? `${card.image}/${quality}.webp` : null;
+// Image candidates: TCGdex first, then pokemontcg.io (same set name + number).
+export function imageUrls(card, quality = 'low') {
+  const urls = [];
+  if (card.image) urls.push(`${card.image}/${quality}.webp`);
+  const ps = getPtcgSet(card.setId);
+  if (ps) {
+    const num = /^\d+$/.test(card.localId) ? String(Number(card.localId)) : card.localId;
+    urls.push(`https://images.pokemontcg.io/${ps}/${encodeURIComponent(num)}${quality === 'high' ? '_hires' : ''}.png`);
+  }
+  return urls;
+}

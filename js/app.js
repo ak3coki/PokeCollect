@@ -1,20 +1,10 @@
 import { getState, getList, createList, updateList, deleteList, addToList, removeFromList } from './store.js';
 import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
-import { getPokemonCards, imageUrl } from './api.js';
+import { app, setHeader, esc, artwork } from './ui.js';
+import { renderPokemon } from './pokemon-page.js';
 
-const app = document.getElementById('app');
-const titleEl = document.getElementById('title');
 const backBtn = document.getElementById('back');
-
-export const artwork = id =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
-
-function setHeader(title, back) {
-  titleEl.textContent = title;
-  backBtn.hidden = !back;
-}
 
 // Pokémon shown for a list: its members, expanded to full evolution lines if enabled.
 export function listMembers(list) {
@@ -126,33 +116,10 @@ function renderListEditor(id) {
   drawMembers();
 }
 
-// ---------- Pokémon page (provisional list; card grid in step 4) ----------
-const PLACEHOLDER = '<div class="card-ph">Pas d’image</div>';
-function thumb(card) {
-  const url = imageUrl(card, 'low');
-  return url ? `<img class="card-thumb" src="${url}" alt="" loading="lazy">` : PLACEHOLDER;
-}
-document.addEventListener('error', e => {
-  if (e.target.matches?.('img.card-thumb')) e.target.outerHTML = PLACEHOLDER;
-}, true);
-
-async function renderPokemon(dexId) {
-  setHeader(pokeName(dexId), true);
-  app.innerHTML = '<p class="empty">Chargement des cartes…</p>';
-  try {
-    const cards = await getPokemonCards(dexId);
-    app.innerHTML = `<p class="section-title">${cards.length} cartes</p>
-      <ul class="card-list">${cards.map(c => `<li>${thumb(c)}
-        <span><b>${esc(c.name)}</b><br>${esc(c.setId)} #${esc(c.localId)} · ${c.year || '?'} · ${c.era ?? ''}</span></li>`).join('')}</ul>`;
-  } catch {
-    app.innerHTML = '<p class="empty">Impossible de charger les cartes. Vérifie ta connexion.</p>';
-  }
-}
-
 // ---------- Router ----------
 function route() {
   const [, page, arg] = location.hash.split('/');
-  app.onclick = null;
+  for (const ev of ['onclick', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu']) app[ev] = null;
   window.scrollTo(0, 0);
   if (page === 'pokemon') renderPokemon(Number(arg));
   else if (page === 'list') renderListEditor(arg);

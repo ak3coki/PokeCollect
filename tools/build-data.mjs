@@ -1,11 +1,12 @@
 // Regenerates data/pokemon.json and data/sets.json. Run: node tools/build-data.mjs
 // pokemon.json: [[dexId, "English name", evolutionChainId], ...]
 // sets.json:    { setId: [releaseDate, serieId], ... }  (TCG Pocket excluded)
-import { writeFile, mkdir } from 'node:fs/promises';
+// ptcg-sets.json: { tcgdexSetId: pokemontcgIoSetId }  (fallback images)
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
 
 const get = async url => {
-  for (let i = 0; i < 4; i++) {
-    const r = await fetch(url);
+  for (let i = 0; i < 6; i++) {
+    const r = await fetch(url, { signal: AbortSignal.timeout(60000) }).catch(() => ({ ok: false }));
     if (r.ok) return r.json();
     await new Promise(res => setTimeout(res, 1000 * (i + 1)));
   }
@@ -44,8 +45,38 @@ async function buildSets() {
   return out;
 }
 
+// Fallback images: TCGdex set id -> pokemontcg.io set id, matched by set name.
+// Sets whose names differ too much between the two APIs are mapped by hand.
+const PTCG_OVERRIDES = { hgss1: 'hgss1', svp: 'svp', sve: 'sve', rc: 'bw11', '30th': 'me55', '30th-c': 'me55c' };
+const normName = s => s.toLowerCase().replace(/&/g, 'and')
+  .replace(/pokémon|pokemon|\bset\b|black star|promos?|[^a-z0-9]/g, '');
+
+async function buildPtcgMap(kept) {
+  const [td, pt] = await Promise.all([
+    get('https://api.tcgdex.net/v2/en/sets'),
+    get('https://api.pokemontcg.io/v2/sets?pageSize=250').then(r => r.data),
+  ]);
+  const map = {};
+  for (const s of td) {
+    if (!kept[s.id]) continue;
+    const m = pt.filter(p => normName(p.name) === normName(s.name));
+    if (m.length === 1) map[s.id] = m[0].id;
+  }
+  return Object.assign(map, PTCG_OVERRIDES);
+}
+
+// `node tools/build-data.mjs ptcg` rebuilds only ptcg-sets.json.
 await mkdir('data', { recursive: true });
-const [pokemon, sets] = await Promise.all([buildPokemon(), buildSets()]);
-await writeFile('data/pokemon.json', JSON.stringify(pokemon));
-await writeFile('data/sets.json', JSON.stringify(sets));
-console.log(`pokemon: ${pokemon.length}, sets: ${Object.keys(sets).length}`);
+let sets;
+if (process.argv[2] === 'ptcg') {
+  sets = JSON.parse(await readFile('data/sets.json', 'utf8'));
+} else {
+  const [pokemon, s] = await Promise.all([buildPokemon(), buildSets()]);
+  sets = s;
+  await writeFile('data/pokemon.json', JSON.stringify(pokemon));
+  await writeFile('data/sets.json', JSON.stringify(sets));
+  console.log(`pokemon: ${pokemon.length}, sets: ${Object.keys(sets).length}`);
+}
+const ptcg = await buildPtcgMap(sets);
+await writeFile('data/ptcg-sets.json', JSON.stringify(ptcg));
+console.log(`ptcg set matches: ${Object.keys(ptcg).length}`);

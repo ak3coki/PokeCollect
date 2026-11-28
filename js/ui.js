@@ -1,0 +1,47 @@
+// Shared UI helpers.
+import { imageUrls } from './api.js';
+
+export const app = document.getElementById('app');
+const titleEl = document.getElementById('title');
+const backBtn = document.getElementById('back');
+
+export function setHeader(title, back) {
+  titleEl.textContent = title;
+  backBtn.hidden = !back;
+}
+
+export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const artwork = id =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+export const money = p => p == null ? '' : `$${p < 10 ? p.toFixed(2) : Math.round(p)}`;
+
+// ---- Card images with fallback (TCGdex -> pokemontcg.io -> placeholder) ----
+// Image URLs that failed are remembered for 14 days so they are not retried on every visit.
+const BAD_KEY = 'pokecollect:badimg';
+const BAD_TTL = 14 * 86400000;
+let bad;
+try {
+  bad = new Map(Object.entries(JSON.parse(localStorage.getItem(BAD_KEY) || '{}'))
+    .filter(([, t]) => Date.now() - t < BAD_TTL));
+} catch { bad = new Map(); }
+const rememberBad = url => {
+  if (!navigator.onLine) return;
+  bad.set(url, Date.now());
+  try { localStorage.setItem(BAD_KEY, JSON.stringify(Object.fromEntries([...bad].slice(-3000)))); } catch { /* full */ }
+};
+
+const PLACEHOLDER = '<div class="card-ph">Pas d’image</div>';
+export function cardImg(card, quality = 'low') {
+  const [src, ...rest] = imageUrls(card, quality).filter(u => !bad.has(u));
+  if (!src) return PLACEHOLDER;
+  return `<img class="card-img" src="${src}" data-alt="${rest.join(' ')}" alt="" loading="lazy" draggable="false">`;
+}
+
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!img.matches?.('img.card-img')) return;
+  rememberBad(img.getAttribute('src'));
+  const [next, ...rest] = (img.dataset.alt || '').split(' ').filter(Boolean);
+  if (next) { img.dataset.alt = rest.join(' '); img.src = next; }
+  else img.outerHTML = PLACEHOLDER;
+}, true);
