@@ -1,0 +1,684 @@
+{
+ "dexId": 255,
+ "name": "Torchic",
+ "source": "Bulbapedia",
+ "page": "Torchic (TCG)",
+ "fetchedAt": "2026-11-28T06:44:17.972Z",
+ "cards": [
+  {
+   "title": "Torchic (EX Ruby & Sapphire 73)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Ruby & Sapphire",
+   "setLink": "",
+   "num": "73/109",
+   "tcgdexId": "ex1-73",
+   "card": {
+    "id": "ex1-73",
+    "localId": "73",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex1/73",
+    "setId": "ex1"
+   },
+   "versions": [
+    {
+     "name": "No e-Reader Logo",
+     "sig": "noereader",
+     "note": "No e-Reader Code EX Battle Stadium exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Hoenn First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (EX Ruby & Sapphire 73)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "006",
+   "tcgdexId": "np-6",
+   "card": {
+    "id": "np-6",
+    "localId": "6",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/pop/np/6",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (EX Ruby & Sapphire 73)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "008",
+   "tcgdexId": "np-8",
+   "card": {
+    "id": "np-8",
+    "localId": "8",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/pop/np/8",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (EX Ruby & Sapphire 74)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Ruby & Sapphire",
+   "setLink": "",
+   "num": "74/109",
+   "tcgdexId": "ex1-74",
+   "card": {
+    "id": "ex1-74",
+    "localId": "74",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex1/74",
+    "setId": "ex1"
+   },
+   "versions": [
+    {
+     "name": "World Championships Deck: Blaziken Tech",
+     "sig": "wcd:blazikentech",
+     "note": "World Championships Deck: Blaziken Tech",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (EX Dragon 77)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Dragon",
+   "setLink": "",
+   "num": "77/97",
+   "tcgdexId": "ex3-77",
+   "card": {
+    "id": "ex3-77",
+    "localId": "77",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex3/77",
+    "setId": "ex3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (EX Dragon 77)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Latias Half Deck",
+   "setLink": "EX Trainer Kit",
+   "num": "7/10",
+   "tcgdexId": "tk-ex-latia-7",
+   "card": {
+    "id": "tk-ex-latia-7",
+    "localId": "7",
+    "name": "Torchic",
+    "image": null,
+    "setId": "tk-ex-latia"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Nintendo Promo 17)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "017",
+   "tcgdexId": "np-17",
+   "card": {
+    "id": "np-17",
+    "localId": "17",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/pop/np/17",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Creator Contest 3)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Poké Card Creator Pack",
+   "setLink": "",
+   "num": "3/5",
+   "tcgdexId": "ex5.5-3",
+   "card": {
+    "id": "ex5.5-3",
+    "localId": "3",
+    "name": "Torchic",
+    "image": null,
+    "setId": "ex5.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (EX Emerald 69)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Emerald",
+   "setLink": "",
+   "num": "69/106",
+   "tcgdexId": "ex9-69",
+   "card": {
+    "id": "ex9-69",
+    "localId": "69",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex9/69",
+    "setId": "ex9"
+   },
+   "versions": [
+    {
+     "name": "Wizard World",
+     "sig": "wizardworld",
+     "note": "Wizard World Chicago promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Deck : Wildfire",
+     "sig": "deck:wildfire",
+     "note": "Deck : Wildfire",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Typhlosion ex Epic Collection Deck",
+     "sig": "deck:typhlosion ex epic collection deck",
+     "note": "Deck : Typhlosion ex Epic Collection Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (EX Holon Phantoms 83)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Holon Phantoms",
+   "setLink": "",
+   "num": "83/110",
+   "tcgdexId": "ex13-83",
+   "card": {
+    "id": "ex13-83",
+    "localId": "83",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex13/83",
+    "setId": "ex13"
+   },
+   "versions": [
+    {
+     "name": "Deck : FireMist",
+     "sig": "deck:firemist",
+     "note": "Deck : FireMist",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (EX Crystal Guardians 65)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "65/100",
+   "tcgdexId": "ex14-65",
+   "card": {
+    "id": "ex14-65",
+    "localId": "65",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/65",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (EX Crystal Guardians 66)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "66/100",
+   "tcgdexId": "ex14-66",
+   "card": {
+    "id": "ex14-66",
+    "localId": "66",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/66",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (EX Power Keepers 67)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "EX Power Keepers",
+   "setLink": "",
+   "num": "67/108",
+   "tcgdexId": "ex16-67",
+   "card": {
+    "id": "ex16-67",
+    "localId": "67",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/ex/ex16/67",
+    "setId": "ex16"
+   },
+   "versions": [
+    {
+     "name": "Deck : Dark Blast",
+     "sig": "deck:dark blast",
+     "note": "Deck : Dark Blast",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (Great Encounters 89)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Great Encounters",
+   "setLink": "",
+   "num": "89/106",
+   "tcgdexId": "dp4-89",
+   "card": {
+    "id": "dp4-89",
+    "localId": "89",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/dp/dp4/89",
+    "setId": "dp4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Platinum 99)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Platinum",
+   "setLink": "",
+   "num": "99/127",
+   "tcgdexId": "pl1-99",
+   "card": {
+    "id": "pl1-99",
+    "localId": "99",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/pl/pl1/99",
+    "setId": "pl1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Dark Explorers 14)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Dark Explorers",
+   "setLink": "",
+   "num": "14/108",
+   "tcgdexId": "bw5-14",
+   "card": {
+    "id": "bw5-14",
+    "localId": "14",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/bw/bw5/14",
+    "setId": "bw5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Dark Explorers 15)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Dark Explorers",
+   "setLink": "",
+   "num": "15/108",
+   "tcgdexId": "bw5-15",
+   "card": {
+    "id": "bw5-15",
+    "localId": "15",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/bw/bw5/15",
+    "setId": "bw5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Dark Explorers 15)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "RC5/RC25",
+   "tcgdexId": "bw11-RC5",
+   "card": {
+    "id": "bw11-RC5",
+    "localId": "RC5",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/RC5",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Furious Fists 12)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Furious Fists",
+   "setLink": "",
+   "num": "12/111",
+   "tcgdexId": "xy3-12",
+   "card": {
+    "id": "xy3-12",
+    "localId": "12",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/xy/xy3/12",
+    "setId": "xy3"
+   },
+   "versions": [
+    {
+     "name": "City Championships",
+     "sig": "city",
+     "note": "Crosshatch Holo City Championships 2014-2015 promo",
+     "tier": "rare"
+    },
+    {
+     "name": "City Championships (Staff)",
+     "sig": "city+staff",
+     "note": "Staff Crosshatch Holo City Championships 2014-2015 promo",
+     "tier": "rare"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (XY Promo 37)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY37",
+   "tcgdexId": "xyp-XY37",
+   "card": {
+    "id": "xyp-XY37",
+    "localId": "XY37",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY37",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (XY Promo 37)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Primal Clash",
+   "setLink": "",
+   "num": "25/160",
+   "tcgdexId": "xy5-25",
+   "card": {
+    "id": "xy5-25",
+    "localId": "25",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/xy/xy5/25",
+    "setId": "xy5"
+   },
+   "versions": [
+    {
+     "name": "Sheen Holo",
+     "sig": "sheen",
+     "note": "Sheen Holo Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (XY Promo 37)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2015",
+   "setLink": "",
+   "num": "3/12",
+   "tcgdexId": "2015xy-3",
+   "card": {
+    "id": "2015xy-3",
+    "localId": "3",
+    "name": "Torchic",
+    "image": null,
+    "setId": "2015xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (XY Promo 37)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2016",
+   "setLink": "",
+   "num": "2/12",
+   "tcgdexId": "2016xy-2",
+   "card": {
+    "id": "2016xy-2",
+    "localId": "2",
+    "name": "Torchic",
+    "image": null,
+    "setId": "2016xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (XY Promo 37)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "11/25",
+   "tcgdexId": "2021swsh-11",
+   "card": {
+    "id": "2021swsh-11",
+    "localId": "11",
+    "name": "Torchic",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Primal Clash 26)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Primal Clash",
+   "setLink": "",
+   "num": "26/160",
+   "tcgdexId": "xy5-26",
+   "card": {
+    "id": "xy5-26",
+    "localId": "26",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/xy/xy5/26",
+    "setId": "xy5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Celestial Storm 25)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Celestial Storm",
+   "setLink": "",
+   "num": "25/168",
+   "tcgdexId": "sm7-25",
+   "card": {
+    "id": "sm7-25",
+    "localId": "25",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/sm/sm7/25",
+    "setId": "sm7"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Celestial Storm 26)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Celestial Storm",
+   "setLink": "",
+   "num": "26/168",
+   "tcgdexId": "sm7-26",
+   "card": {
+    "id": "sm7-26",
+    "localId": "26",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/sm/sm7/26",
+    "setId": "sm7"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Dragon Majesty 4)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Dragon Majesty",
+   "setLink": "",
+   "num": "4/70",
+   "tcgdexId": "sm7.5-4",
+   "card": {
+    "id": "sm7.5-4",
+    "localId": "4",
+    "name": "Torchic",
+    "image": null,
+    "setId": "sm7.5"
+   },
+   "versions": [
+    {
+     "name": "Deck : Blazing Volcano",
+     "sig": "deck:blazing volcano",
+     "note": "Deck : Blazing Volcano",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Torchic (Darkness Ablaze 22)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Darkness Ablaze",
+   "setLink": "",
+   "num": "022/189",
+   "tcgdexId": "swsh3-22",
+   "card": {
+    "id": "swsh3-22",
+    "localId": "22",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh3/22",
+    "setId": "swsh3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Journey Together 22)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Journey Together",
+   "setLink": "",
+   "num": "022/159",
+   "tcgdexId": "sv09-022",
+   "card": {
+    "id": "sv09-022",
+    "localId": "022",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/sv/sv09/022",
+    "setId": "sv09"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (Destined Rivals 40)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "Destined Rivals",
+   "setLink": "",
+   "num": "040/182",
+   "tcgdexId": "sv10-040",
+   "card": {
+    "id": "sv10-040",
+    "localId": "040",
+    "name": "Torchic",
+    "image": "https://assets.tcgdex.net/en/sv/sv10/040",
+    "setId": "sv10"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic (MEP Promo 56)",
+   "name": "Torchic",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "056",
+   "tcgdexId": "mep-056",
+   "card": {
+    "id": "mep-056",
+    "localId": "056",
+    "name": "Torchic",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": []
+  },
+  {
+   "title": "Torchic ☆ (EX Team Rocket Returns 108)",
+   "name": "Torchic ☆",
+   "star": true,
+   "tier": "rare",
+   "set": "EX Team Rocket Returns",
+   "setLink": "",
+   "num": "108/109",
+   "tcgdexId": "ex7-108",
+   "card": {
+    "id": "ex7-108",
+    "localId": "108",
+    "name": "Torchic ☆",
+    "image": "https://assets.tcgdex.net/en/ex/ex7/108",
+    "setId": "ex7"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": []
+}

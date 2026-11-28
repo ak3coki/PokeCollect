@@ -1,0 +1,69 @@
+// Builds the Bulbapedia catalogue of one Pokémon. Network access is injected so the same
+// code runs in tools/bulba.mjs (Node) and in the app (refresh button).
+//   bulba(params, cacheKey) -> MediaWiki API JSON      tcgdex(path) -> TCGdex API JSON
+//   tdSets: [{ id, name }] (TCGdex sets kept by the app)   aliases: { bulbaSetName: tcgdexSetId }
+import { parsePokemonPage, parseSetSpecials, deckLinks, normSet, normNum, signature, displayName, tierOf } from './bulba-parse.js';
+
+export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, aliases = {}, onProgress }) {
+  const wikitext = async title => (await bulba({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 }, 'page ' + title)).parse?.wikitext ?? null;
+  const linking = async title => (await bulba({ action: 'query', generator: 'backlinks', gbltitle: title, gbllimit: 'max',
+    gblnamespace: 0, prop: 'categories', cllimit: 'max', redirects: 1 }, 'links ' + title)).query?.pages
+    ?.map(p => ({ title: p.title, categories: (p.categories ?? []).map(c => c.title.replace(/^Category:/, '')) })) ?? [];
+
+  const tcgdexSet = setName => {
+    if (aliases[setName]) return aliases[setName];
+    const m = tdSets.filter(s => normSet(s.name) === normSet(setName));
+    return m.length === 1 ? m[0].id : null;
+  };
+  const setCards = {};
+  const tcgdexCard = async (setId, num) => {
+    setCards[setId] ??= (await tcgdex(`sets/${encodeURIComponent(setId)}`)).cards ?? [];
+    const m = setCards[setId].filter(c => normNum(c.localId) === normNum(num));
+    return m.length === 1 ? m[0] : null;
+  };
+
+  const text = await wikitext(`${name} (TCG)`);
+  if (!text) throw new Error(`Page « ${name} (TCG) » introuvable sur Bulbapedia.`);
+  const blocks = parsePokemonPage(text);
+  const cards = [], toCheck = [];
+  const total = blocks.reduce((n, b) => n + b.prints.length, 0);
+  let done = 0;
+
+  for (const b of blocks) {
+    const decks = deckLinks(await linking(b.title));
+    for (const p of b.prints) {
+      onProgress?.(++done, total);
+      const label = `${b.name} · ${p.setLink ? `${p.set} (${p.setLink})` : p.set} #${p.num}`;
+      const setId = tcgdexSet(p.set) ?? (p.setLink ? tcgdexSet(p.setLink) : null);
+      const card = setId ? await tcgdexCard(setId, p.num) : null;
+      const entry = {
+        title: b.title, name: b.name, star: b.star, tier: b.star ? 'rare' : 'core', set: p.set, setLink: p.setLink, num: p.num,
+        tcgdexId: card?.id ?? null,
+        card: card ? { id: card.id, localId: card.localId, name: card.name, image: card.image ?? null, setId } : null,
+        versions: [],
+      };
+      // Special prints listed on the set page (stamps, special holos, [Staff]…).
+      const setPage = await wikitext(`${p.setLink || p.set} (TCG)`);
+      for (const s of setPage ? parseSetSpecials(setPage, p.set, p.num, b.name) : []) {
+        const t = [s.marker, s.note].filter(Boolean).join(' ');
+        const sig = signature(t);
+        if (!sig) { toCheck.push({ card: label, what: t, reason: 'Version non reconnue (aucun mot-clé connu)' }); continue; }
+        entry.versions.push({ name: displayName(t), sig, note: t, tier: tierOf(t, b) });
+      }
+      // Decks linking to this card page: only certain when the card has a single English print.
+      for (const d of decks) {
+        const name = d.kind === 'wcd' ? `World Championships Deck: ${d.deck}` : `Deck : ${d.deck}`;
+        if (b.prints.length > 1) {
+          if (d.kind === 'wcd') toCheck.push({ card: label, what: name, reason: `La page de carte couvre ${b.prints.length} impressions : impossible de savoir laquelle est dans ce deck` });
+          continue; // theme deck reprints are identical to the set card and excluded by default anyway
+        }
+        entry.versions.push({ name, sig: d.kind === 'wcd' ? signature(name) : 'deck:' + d.deck.toLowerCase(), note: name, tier: b.star ? 'rare' : 'core' });
+      }
+      entry.versions = [...new Map(entry.versions.map(v => [v.sig, v])).values()];
+      if (!setId) toCheck.push({ card: label, what: 'carte', reason: `Set « ${p.setLink || p.set} » introuvable dans TCGdex (deck ou set absent)` });
+      else if (!card) toCheck.push({ card: label, what: 'carte', reason: `Numéro ${p.num} introuvable dans le set TCGdex ${setId}` });
+      cards.push(entry);
+    }
+  }
+  return { dexId, name, source: 'Bulbapedia', page: `${name} (TCG)`, fetchedAt: new Date().toISOString(), cards, toCheck };
+}

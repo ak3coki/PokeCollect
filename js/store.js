@@ -25,6 +25,8 @@
 // variantKey: "normal" | "reverse" | "holo" | "firstEdition" | "wPromo" (TCGdex names) or a custom key "c…".
 // Later: Dex CSV import, collection value, sync, badges all read/write this same object.
 
+import { signature } from './bulba-parse.js';
+
 const KEY = 'pokecollect:v1';
 
 export const STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393,
@@ -33,7 +35,9 @@ export const STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393,
 const DEFAULT_SETTINGS = {
   conditionCoefficients: { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25 },
   currency: 'CAD', usdToCad: 1.4, progressMode: 'card',
-  hiddenFamilies: ['jumbo', 'wcd', 'ereader'],
+  hiddenFamilies: ['jumbo', 'theme', 'asia', 'misprint'],
+  rareAbove: 150, // CA$: a version worth more is "Rare / long terme"
+  scopeVersion: 2,
 };
 
 function defaultState() {
@@ -47,6 +51,13 @@ function defaultState() {
 
 // Fill fields added in later versions of the app.
 function withDefaults(s) {
+  // Master set scope (v2): World Championships Decks and e-Reader variants now included,
+  // deck reprints / non-English / misprints left out by default.
+  if (s.settings && s.settings.scopeVersion !== 2 && s.settings.hiddenFamilies) {
+    const h = new Set(s.settings.hiddenFamilies.filter(f => f !== 'wcd' && f !== 'ereader'));
+    for (const f of ['theme', 'asia', 'misprint']) h.add(f);
+    s.settings.hiddenFamilies = [...h]; s.settings.scopeVersion = 2;
+  }
   s.settings = { ...structuredClone(DEFAULT_SETTINGS), ...s.settings };
   s.cards ??= {};
   // Backup tracking: last export, and since when cards changed without export.
@@ -148,12 +159,22 @@ export function addCustomVersion(cardId, name) {
   return key;
 }
 
+// Bulbapedia version saved the first time it is checked (key "b:<signature>").
+export function ensureCustom(cardId, key, name) {
+  const c = cardEntry(cardId);
+  if (!c.custom.some(x => x.key === key)) { c.custom.push({ key, name }); save(); }
+}
+
 // ---- Dex import ----
 // Where a Dex line lands: standard key, or the custom version with the same name (null if none yet).
 export function dexKey(cardId, v) {
   if (v.key) return v.key;
-  const n = v.custom.toLowerCase();
-  return state.cards[cardId]?.custom?.find(x => x.name.toLowerCase() === n)?.key ?? null;
+  const n = v.custom.toLowerCase(), sig = signature(v.custom);
+  const cs = state.cards[cardId]?.custom ?? [];
+  return (cs.find(x => x.name.toLowerCase() === n)
+    // Same signature only against versions created from Bulbapedia (Dex has distinct versions
+    // like "Play! Pokémon" and "Play! Pokémon (Cosmos Holo)" that must stay apart).
+    ?? (sig && cs.find(x => x.key === 'b:' + sig)))?.key ?? null;
 }
 
 // Merges matched Dex lines without removing anything. lines: [{ cardId, v: {key}|{custom}, qty }]

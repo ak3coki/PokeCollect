@@ -1,20 +1,27 @@
 // Pokémon page: one tile per card (Dex style). Tap = detail sheet, long press = check a version.
 import { getPokemon, ERAS } from './data.js';
 import { getCard, getSetNames, variantPrice, tcgplayerPrice } from './api.js';
-import { getEntries, versionsOf, visibleVersions, progress, isFamilyHidden } from './collection.js';
 import {
-  getState, getCardState, isOwned, isHidden, isVariantHidden, toggleVariant, setVariant, setCondition,
+  getEntries, versionsOf, visibleVersions, progress, isFamilyHidden, toggleVersion, tierOfVersion, masterStats, toCheck,
+} from './collection.js';
+import {
+  getState, getCardState, isOwned, isHidden, isVariantHidden, setVariant, setCondition, ensureCustom,
   setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings,
 } from './store.js';
+import { loadBulba, refreshBulba } from './bulba.js';
 import { app, setHeader, esc, money, toDisplay, cardImg } from './ui.js';
 
 const details = new Map(); // cardId -> TCGdex card detail (prices), loaded on demand
 const CONDITIONS = ['NM', 'LP', 'MP', 'HP', 'GRADED'];
 
 // Filters stay the same while browsing between Pokémon.
-const filters = { status: 'all', eras: new Set(), maxPrice: null };
+const filters = { status: 'all', tier: 'all', eras: new Set(), maxPrice: null };
 
-let cards = [], setNames = {}, showHidden = false, observer = null, pageToken = 0;
+let cards = [], setNames = {}, showHidden = false, observer = null, pageToken = 0, currentDex = null;
+
+// Versions shown in the grid: visible ones, limited to the chosen level (Cœur / Rare / Tout).
+const shownVersions = card => visibleVersions(card)
+  .filter(v => filters.tier === 'all' || tierOfVersion(card, v) === filters.tier);
 
 export async function renderPokemon(dexId) {
   const token = ++pageToken;
@@ -29,10 +36,40 @@ export async function renderPokemon(dexId) {
     return;
   }
   if (token !== pageToken) return;
-  app.innerHTML = '<div class="progress-head" id="progress"></div><div id="filters"></div><div id="grid-wrap"></div>';
+  currentDex = dexId;
+  app.innerHTML = '<div class="progress-head" id="progress"></div><div id="filters"></div><div id="grid-wrap"></div><div id="bulba"></div>';
   drawFilters();
   drawGrid();
   bindGrid();
+  drawBulba();
+}
+
+// ---------- Bulbapedia catalogue: date, refresh button, things to check ----------
+async function drawBulba(progressText) {
+  const el = document.getElementById('bulba');
+  if (!el) return;
+  const [cat, checks] = await Promise.all([loadBulba(currentDex), toCheck(currentDex, cards)]);
+  el.innerHTML = `
+    <section class="list-card bulba-box">
+      <h2>Catalogue Bulbapedia</h2>
+      <p class="muted small">${cat
+        ? `Toutes les cartes anglaises et leurs versions spéciales d’après la page « ${esc(cat.page)} ». Mis à jour le ${new Date(cat.fetchedAt).toLocaleDateString('fr-CA', { dateStyle: 'long' })}.`
+        : 'Pas encore de catalogue Bulbapedia pour ce Pokémon.'}</p>
+      <button class="btn-small" id="bulba-refresh" ${progressText ? 'disabled' : ''}>${progressText ?? (cat ? 'Rafraîchir depuis Bulbapedia' : 'Créer depuis Bulbapedia')}</button>
+      ${checks.length ? `<details class="report-list" open><summary>À vérifier (${checks.length})</summary>
+        <ul>${checks.map(c => `<li><b>${esc(c.card)}</b> — ${esc(c.what)}<br><span class="muted">${esc(c.reason)}</span></li>`).join('')}</ul></details>`
+        : cat ? '<p class="muted small">Rien à vérifier.</p>' : ''}
+    </section>`;
+}
+
+async function runRefresh() {
+  const dex = currentDex;
+  try {
+    await refreshBulba(dex, (n, t) => { if (dex === currentDex) drawBulba(`Bulbapedia… ${n}/${t}`); });
+  } catch (e) {
+    alert(e.message || 'Bulbapedia ne répond pas. Réessaie plus tard.');
+  }
+  if (dex === currentDex) renderPokemon(dex);
 }
 
 // ---------- Prices ----------
@@ -58,6 +95,12 @@ function drawFilters() {
       </div>
       <div class="seg small-seg">
         ${['CAD', 'USD'].map(c => `<button data-currency="${c}" class="${currency === c ? 'on' : ''}">${c}</button>`).join('')}
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="seg wide-seg tier-seg">
+        ${[['all', 'Tout'], ['core', 'Cœur'], ['rare', 'Rare / long terme']].map(([v, l]) =>
+          `<button data-tier="${v}" class="${filters.tier === v ? 'on' : ''}">${l}</button>`).join('')}
       </div>
     </div>
     <div class="chips">
@@ -109,8 +152,9 @@ function passesFilters(c, vs) {
 function drawGrid() {
   const visible = [], hidden = [];
   for (const c of cards) {
-    const vs = visibleVersions(c);
-    vs.length ? visible.push([c, vs]) : hidden.push(c);
+    if (!visibleVersions(c).length) { hidden.push(c); continue; }
+    const vs = shownVersions(c);
+    if (vs.length) visible.push([c, vs]);
   }
   const shown = visible.filter(([c, vs]) => passesFilters(c, vs));
   const unknown = filters.maxPrice != null ? shown.filter(([c, vs]) => cardPrice(c, vs) === undefined).length : 0;
@@ -155,7 +199,7 @@ function tile(c, vs) {
 }
 
 function refreshTile(t, pop) {
-  const card = cards.find(c => c.id === t.dataset.id), vs = visibleVersions(card);
+  const card = cards.find(c => c.id === t.dataset.id), vs = shownVersions(card);
   const { n } = cardStatus(card, vs);
   t.classList.toggle('owned', n > 0);
   t.querySelector('.tile-badges').innerHTML = badges(card, vs);
@@ -170,7 +214,19 @@ function drawProgress() {
   const mode = getState().settings.progressMode === 'version' ? 'versions' : 'cartes';
   document.getElementById('progress').innerHTML = `
     <div class="progress-text"><b>${owned}</b> / ${total} ${mode} <span class="muted">· ${pct}%</span></div>
-    <div class="bar"><div style="width:${pct}%"></div></div>`;
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    ${masterLines(masterStats(cards))}`;
+}
+
+// Two master set counters (versions) with the estimated price of what is missing.
+export function masterLines(m) {
+  const line = (label, s) => {
+    const pct = s.total ? Math.round(s.owned / s.total * 100) : 0;
+    return `<div class="master-line"><span>${label}</span><b>${s.owned}/${s.total}</b>
+      <span class="muted">· manque ≈ ${money(s.missingUSD)}${s.unpriced ? ` + ${s.unpriced} sans prix` : ''}</span></div>
+      <div class="bar mini"><div style="width:${pct}%"></div></div>`;
+  };
+  return `<div class="master">${line('Master set cœur', m.core)}${line('Master set complet', m.all)}</div>`;
 }
 
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
@@ -201,6 +257,8 @@ function bindGrid() {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.status) { filters.status = b.dataset.status; }
+    else if (b.dataset.tier) { filters.tier = b.dataset.tier; }
+    else if (b.id === 'bulba-refresh') { runRefresh(); return; }
     else if (b.dataset.era) { filters.eras.has(b.dataset.era) ? filters.eras.delete(b.dataset.era) : filters.eras.add(b.dataset.era); }
     else if (b.dataset.currency) { updateSettings({ currency: b.dataset.currency }); }
     else if (b.id === 'toggle-hidden') { showHidden = !showHidden; drawGrid(); return; }
@@ -219,8 +277,8 @@ function bindGrid() {
 // Long press: a card with one version is checked/unchecked right away;
 // otherwise a small menu lists its versions to check.
 function quickCheck(t) {
-  const card = cards.find(c => c.id === t.dataset.id), vs = visibleVersions(card);
-  if (vs.length === 1) { toggleVariant(card.id, vs[0].key); refreshTile(t, true); return; }
+  const card = cards.find(c => c.id === t.dataset.id), vs = shownVersions(card);
+  if (vs.length === 1) { toggleVersion(card, vs[0]); refreshTile(t, true); return; }
 
   document.querySelector('.quick-menu')?.remove();
   const menu = document.createElement('div');
@@ -254,7 +312,7 @@ function quickCheck(t) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.classList.contains('quick-done')) { close(); return; }
-    toggleVariant(card.id, b.dataset.v);
+    toggleVersion(card, vs.find(v => v.key === b.dataset.v));
     draw();
     const on = isOwned(card.id, b.dataset.v);
     if (on) replay(menu.querySelector(`[data-v="${CSS.escape(b.dataset.v)}"]`), 'pop');
@@ -340,15 +398,17 @@ async function openDetail(id) {
       <h3>Versions</h3>
       ${versionsOf(card).map(v => {
         const o = owned[v.key], hiddenV = isVariantHidden(id, v.key), famHidden = isFamilyHidden(v);
+        const fromBulba = v.fromBulba || v.key.startsWith('b:'), rare = tierOfVersion(card, v) === 'rare';
         return `<div class="variant ${o ? 'on' : ''} ${hiddenV || famHidden ? 'is-hidden' : ''}">
           <div class="variant-row">
             <label><input type="checkbox" data-variant="${esc(v.key)}" ${o ? 'checked' : ''}>
-              <span>${esc(v.label)}${o?.qty > 1 ? ` <b>×${o.qty}</b>` : ''}${hiddenV ? ' <small class="muted">(masquée)</small>' : famHidden ? ' <small class="muted">(type masqué dans Réglages)</small>' : ''}</span></label>
+              <span>${esc(v.label)}${o?.qty > 1 ? ` <b>×${o.qty}</b>` : ''}${fromBulba ? ' <span class="tag bulba">Bulbapedia</span>' : ''}${rare ? ' <span class="tag rare">Rare</span>' : ''}${hiddenV ? ' <small class="muted">(masquée)</small>' : famHidden ? ' <small class="muted">(type masqué dans Réglages)</small>' : ''}</span></label>
             <span class="price">${v.custom ? '' : money(priceOf(card, v.key)) || '—'}</span>
-            ${v.custom
+            ${v.custom && !fromBulba
               ? `<button class="icon-mini" data-remove-custom="${esc(v.key)}" aria-label="Supprimer">🗑</button>`
               : `<button class="icon-mini" data-hide-v="${esc(v.key)}" aria-label="${hiddenV ? 'Réafficher' : 'Masquer'}">${hiddenV ? '↺' : '⊘'}</button>`}
           </div>
+          ${v.bulba ? `<div class="bulba-note muted small">Bulbapedia : ${esc(v.bulba.note)}</div>` : ''}
           ${o ? `<div class="condition">
             <select data-cond="${esc(v.key)}">${CONDITIONS.map(c =>
               `<option value="${c}" ${o.condition === c ? 'selected' : ''}>${c === 'GRADED' ? 'Gradée' : c}</option>`).join('')}</select>
@@ -357,8 +417,9 @@ async function openDetail(id) {
         </div>`;
       }).join('')}
       <button class="btn-small add-version" id="add-version">+ Ajouter une version</button>
-      <p class="muted small">Pour les versions absentes des API : prerelease, staff, league, cosmos holo, tampon…
-        · ⊘ masque une version qui n’existe pas vraiment. Prix TCGplayer du marché.</p>
+      <p class="muted small">Pour les versions absentes des API et de Bulbapedia : prerelease, staff, league, cosmos holo, tampon…
+        · ⊘ masque une version qui n’existe pas vraiment. Prix TCGplayer du marché.
+        « Rare » : version rare (Staff, Championships…) ou plus chère que le seuil réglé dans ⚙.</p>
       <button class="btn-danger" id="hide">${isHidden(id) ? 'Réafficher cette carte' : 'Masquer cette carte'}</button>
       <p class="muted small">Une carte ou version masquée ne compte plus dans la progression.</p>`;
   };
@@ -366,7 +427,11 @@ async function openDetail(id) {
 
   body.onchange = e => {
     const t = e.target;
-    if (t.dataset.variant) setVariant(id, t.dataset.variant, t.checked);
+    if (t.dataset.variant) {
+      const v = versionsOf(card).find(x => x.key === t.dataset.variant);
+      if (v?.fromBulba) ensureCustom(id, v.key, v.label);
+      setVariant(id, t.dataset.variant, t.checked);
+    }
     else if (t.dataset.cond) setCondition(id, t.dataset.cond, t.value, getCardState(id).variants[t.dataset.cond].grade);
     else if (t.dataset.grade) { setCondition(id, t.dataset.grade, 'GRADED', t.value.trim() || null); return; }
     render();

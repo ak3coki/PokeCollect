@@ -1,27 +1,53 @@
-// Cards of a Pokémon with their versions (variants), and progress counting.
-import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, VARIANTS } from './api.js';
-import { getState, getCardState, isOwned, isHidden, isVariantHidden } from './store.js';
+// Cards of a Pokémon with their versions (variants), progress and master set counting.
+import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, VARIANTS } from './api.js';
+import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
+import { loadBulba } from './bulba.js';
+import { signature, tierOf } from './bulba-parse.js';
 
 const ORDER = ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Which versions exist: pokemontcg.io (what TCGplayer sells) when it knows the card,
-// otherwise TCGdex flags, otherwise "normal".
+// otherwise TCGdex flags, otherwise "normal". Also keeps pokemontcg.io prices (USD).
 function attachBaseVersions(cards, tdv, ptcg) {
   for (const c of cards) {
     const pk = ptcg && ptcgKey(c);
-    c.baseVersions = (pk && ptcg[pk]) || (tdv[c.id]?.length ? tdv[c.id] : ['normal']);
+    const prices = pk && ptcg[pk];
+    c.baseVersions = prices ? Object.keys(prices) : (tdv[c.id]?.length ? tdv[c.id] : ['normal']);
+    c.prices = prices || {};
   }
   return cards;
+}
+
+// Bulbapedia catalogue: special versions on known cards, and cards the Pokémon list missed.
+async function attachBulba(dexId, cards) {
+  const cat = await loadBulba(dexId).catch(() => null);
+  if (!cat) return cards;
+  const byId = new Map(cards.map(c => [c.id, c]));
+  for (const e of cat.cards) {
+    if (!e.tcgdexId) continue;
+    let c = byId.get(e.tcgdexId);
+    if (!c && e.card) {
+      c = await toCard(e.card, e.card.setId).catch(() => null);
+      if (!c) continue;
+      c.fromBulba = true; byId.set(c.id, c); cards.push(c);
+    }
+    if (!c) continue;
+    c.bulba = e.versions; c.star = e.star;
+  }
+  const num = s => parseInt(s, 10) || 0;
+  return cards.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')
+    || a.setId.localeCompare(b.setId) || num(a.localId) - num(b.localId));
 }
 
 // Cards of a Pokémon, each with `baseVersions`. Renders right away with TCGdex data;
 // if pokemontcg.io answers later, `onUpgrade(cards)` is called with refined versions.
 export async function getEntries(dexId, onUpgrade) {
-  const [cards, tdv] = await Promise.all([
+  const [base, tdv] = await Promise.all([
     getPokemonCards(dexId),
     getTcgdexVariants(dexId).catch(() => ({})),
   ]);
+  const cards = await attachBulba(dexId, base);
   const ptcgPromise = getPtcgVariants(dexId).catch(() => null);
   const ptcg = await Promise.race([ptcgPromise, sleep(400).then(() => undefined)]);
   if (ptcg === undefined) {
@@ -30,21 +56,37 @@ export async function getEntries(dexId, onUpgrade) {
   return attachBaseVersions(cards, tdv, ptcg);
 }
 
-// Versions of a card right now: base ones + owned ones + hand-made ones.
-// [{ key, label, custom }]
+// Versions of a card right now: base ones + owned/known standard ones + custom ones (Dex, by hand)
+// + Bulbapedia ones not already there. [{ key, label, custom, bulba?, fromBulba? }]
 export function versionsOf(card) {
   const st = getCardState(card.id);
   const keys = new Set(card.baseVersions);
   for (const k of [...Object.keys(st?.variants ?? {}), ...(st?.known ?? [])]) if (VARIANTS[k]) keys.add(k);
   const out = ORDER.filter(k => keys.has(k)).map(key => ({ key, label: VARIANTS[key], custom: false }));
-  for (const c of st?.custom ?? []) out.push({ key: c.key, label: c.name, custom: true });
+  const bulba = new Map((card.bulba ?? []).map(v => [v.sig, v]));
+  for (const c of st?.custom ?? []) {
+    const sig = c.key.startsWith('b:') ? c.key.slice(2) : signature(c.name);
+    const b = sig && bulba.get(sig);
+    if (b) bulba.delete(sig);
+    out.push({ key: c.key, label: c.name, custom: true, bulba: b || null });
+  }
+  for (const [sig, b] of bulba) out.push({ key: 'b:' + sig, label: b.name, custom: true, bulba: b, fromBulba: true });
   return out;
 }
 
-// Families of custom version names (from Dex), each can be hidden in Settings.
+// Check/uncheck a version. A Bulbapedia version is saved as a custom version the first time.
+export function toggleVersion(card, v) {
+  if (v.fromBulba) ensureCustom(card.id, v.key, v.label);
+  toggleVariant(card.id, v.key);
+}
+
+// Families of special versions, each can be left out of the master set in Settings.
 // First matching family wins (e.g. "Jumbo (Expansion Stamp)" is Jumbo).
 export const FAMILIES = [
-  { id: 'jumbo', label: 'Jumbo', re: /^jumbo/i },
+  { id: 'jumbo', label: 'Jumbo', re: /\bjumbo\b/i },
+  { id: 'theme', label: 'Cartes de decks normaux identiques à la carte du set', re: /^Deck : /i },
+  { id: 'asia', label: 'Cartes non anglaises (Asia Promo…)', re: /\basia\b/i },
+  { id: 'misprint', label: 'Erreurs d’impression', re: /misprint|error/i },
   { id: 'wcd', label: 'World Championships Deck / Battle Academy', re: /world championships deck|battle academy/i },
   { id: 'ereader', label: 'Variantes e-Reader (« No e-Reader Logo »)', re: /e-reader/i },
   { id: 'play', label: 'Tampons Play! Pokémon / League / Championships (y compris Staff)',
@@ -52,13 +94,62 @@ export const FAMILIES = [
   { id: 'stores', label: 'Tampons magasins et événements',
     re: /eb games|gamestop|toys .?r.? us|build-a-bear|burger king|pok[eé]mon center|wizard world|distributor meeting|pok[eé]mon day|calendar|trick or trade|beginner.s session|tcg gym/i },
   { id: 'holo', label: 'Holos spéciaux (Cosmos, Tinsel, Sheen, Sequin, Ball…)',
-    re: /cosmos|tinsel|sheen|sequin|vertical line|ball holo|cracked ice|galaxy|mirror/i },
+    re: /cosmos|tinsel|sheen|sequin|vertical line|ball holo|cracked ice|galaxy|mirror|crosshatch|confetti/i },
 ];
 export const familyOf = name => FAMILIES.find(f => f.re.test(name))?.id ?? null;
 export const isFamilyHidden = v => v.custom && getState().settings.hiddenFamilies.includes(familyOf(v.label));
 
 export const visibleVersions = card =>
   isHidden(card.id) ? [] : versionsOf(card).filter(v => !isVariantHidden(card.id, v.key) && !isFamilyHidden(v));
+
+// ---- Master set: tiers and missing value ----
+export const priceUSD = (card, v) => v.custom ? null : (card.prices?.[v.key] ?? null);
+
+// "core" or "rare": rare stamps/events (Staff, Championships…), Gold Star cards, or a price above the threshold.
+export function tierOfVersion(card, v) {
+  if (card.star) return 'rare';
+  let t = v.bulba ? v.bulba.tier : v.custom ? tierOf(v.label) : 'core';
+  const p = priceUSD(card, v), s = getState().settings;
+  if (t === 'core' && p != null && p * s.usdToCad > s.rareAbove) t = 'rare';
+  return t;
+}
+
+// { core: { owned, total, missingUSD, unpriced }, all: {…} } over unique cards.
+export function masterStats(cards) {
+  const z = () => ({ owned: 0, total: 0, missingUSD: 0, unpriced: 0 });
+  const out = { core: z(), all: z() }, seen = new Set();
+  for (const c of cards) {
+    if (seen.has(c.id)) continue;
+    seen.add(c.id);
+    for (const v of visibleVersions(c)) {
+      const own = isOwned(c.id, v.key), p = priceUSD(c, v);
+      for (const s of tierOfVersion(c, v) === 'core' ? [out.core, out.all] : [out.all]) {
+        s.total++;
+        if (own) s.owned++;
+        else if (p != null) s.missingUSD += p;
+        else s.unpriced++;
+      }
+    }
+  }
+  return out;
+}
+
+// Things to look at by hand: catalogue doubts, and Dex versions that Bulbapedia puts on another card.
+export async function toCheck(dexId, cards) {
+  const cat = await loadBulba(dexId).catch(() => null);
+  const out = [...(cat?.toCheck ?? [])];
+  const where = new Map();
+  for (const c of cards) for (const v of c.bulba ?? []) (where.get(v.sig) ?? where.set(v.sig, []).get(v.sig)).push(c);
+  for (const c of cards) {
+    for (const x of getCardState(c.id)?.custom ?? []) {
+      const sig = x.key.startsWith('b:') ? null : signature(x.name);
+      const elsewhere = sig && !(c.bulba ?? []).some(v => v.sig === sig) && where.get(sig)?.filter(o => o.id !== c.id);
+      if (elsewhere?.length) out.push({ card: `${c.name} · ${c.setId} #${c.localId}`, what: x.name,
+        reason: `Bulbapedia met cette version sur ${elsewhere.map(o => `${o.setId} #${o.localId}`).join(', ')}, pas sur cette carte` });
+    }
+  }
+  return out;
+}
 
 // { owned, total } following the progress mode setting. Cards are de-duplicated by id
 // (a TAG TEAM card in two Pokémon of the same list counts once).

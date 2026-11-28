@@ -1,5 +1,5 @@
 import { getState, getList, createList, updateList, deleteList, addToList, removeFromList, updateSettings } from './store.js';
-import { getEntries, progress, FAMILIES } from './collection.js';
+import { getEntries, progress, masterStats, FAMILIES } from './collection.js';
 import { renderDex } from './dex-page.js';
 import {
   downloadExport, canShareFile, shareExport, readBackup, applyBackup,
@@ -7,7 +7,7 @@ import {
 } from './backup.js';
 import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
 import { app, setHeader, esc, artwork } from './ui.js';
-import { renderPokemon } from './pokemon-page.js';
+import { renderPokemon, masterLines } from './pokemon-page.js';
 
 const backBtn = document.getElementById('back');
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
@@ -46,6 +46,7 @@ function renderHome() {
       </div>
       ${members.length ? `
         <div class="list-prog"><span class="muted small">Calcul de la progression…</span><div class="bar"><div></div></div></div>
+        <div class="list-master"></div>
         <div class="poke-grid">${members.map(tile).join('')}</div>`
         : '<p class="muted">Liste vide. Appuie sur « Modifier » pour ajouter des Pokémon.</p>'}
     </section>`;
@@ -101,6 +102,8 @@ function updateHomeProgress() {
     el.querySelector('span').innerHTML = `<b>${p.owned}</b> / ${p.total} ${mode} · ${p.pct}%`
       + (loaded.length < members.length ? ` <span class="muted">(chargement ${loaded.length}/${members.length})</span>` : '');
     el.querySelector('.bar > div').style.width = p.pct + '%';
+    const m = app.querySelector(`[data-list="${list.id}"] .list-master`);
+    if (m && loaded.length) m.innerHTML = masterLines(masterStats(loaded.flatMap(id => entriesCache.get(id))));
   }
 }
 
@@ -131,10 +134,14 @@ function renderSettings() {
       <p class="muted small">Par carte : une version possédée suffit. Par version : normale, reverse, holo… comptent chacune.</p>
     </section>
     <section class="list-card form">
-      <h2>Types de versions affichés</h2>
-      <p class="muted small">Versions spéciales importées de Dex. Décochées : pas de pastille, pas comptées dans la progression, mais toujours enregistrées.</p>
+      <h2>Périmètre du master set</h2>
+      <p class="muted small">Types de versions spéciales (Dex, Bulbapedia) à inclure. Décochés : pas affichés, pas comptés dans la progression ni le master set, mais toujours enregistrés.</p>
       ${FAMILIES.map(f => `<label class="switch-row"><span>${esc(f.label)}</span>
         <input type="checkbox" data-family="${f.id}" ${s.hiddenFamilies.includes(f.id) ? '' : 'checked'}></label>`).join('')}
+      <label class="field" style="margin-top:14px">Seuil « Rare / long terme » (CA$)
+        <input id="rare-above" type="number" inputmode="decimal" step="10" min="0" value="${s.rareAbove}">
+      </label>
+      <p class="muted small">Une version plus chère que ce prix passe dans « Rare / long terme ». Toujours rares : Staff, Distributor Meeting, Wizard World, Pokémon Day, Championships, tampons magasins rares, Gold Star.</p>
     </section>
     <section class="list-card form">
       <h2>Dex</h2>
@@ -191,6 +198,10 @@ function renderSettings() {
       alert(err.message || 'Fichier illisible.');
     }
     renderSettings();
+  };
+  document.getElementById('rare-above').onchange = e => {
+    const v = parseFloat(e.target.value);
+    if (v >= 0) updateSettings({ rareAbove: v }); else e.target.value = s.rareAbove;
   };
   document.getElementById('rate').onchange = e => {
     const v = parseFloat(e.target.value);

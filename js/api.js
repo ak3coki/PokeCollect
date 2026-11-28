@@ -53,6 +53,13 @@ async function resolveSet(setId) {
   return getSet(setId);
 }
 
+// App card object from a TCGdex card brief { id, localId, name, image } (null for TCG Pocket).
+export async function toCard(c, setId = c.id.slice(0, -(c.localId.length + 1))) {
+  const [date, serie] = await resolveSet(setId);
+  if (serie === 'tcgp') return null; // TCG Pocket (digital)
+  return { id: c.id, name: c.name, localId: c.localId, setId, image: c.image ?? null, date, year: date.slice(0, 4), era: eraOf(serie, date) };
+}
+
 // All TCG cards of a Pokémon (variants and TAG TEAMs included), oldest first.
 // Returns [{ id, name, localId, setId, setName?, image, date, year, era }]
 export async function getPokemonCards(dexId) {
@@ -68,13 +75,8 @@ export async function getPokemonCards(dexId) {
 
   const cards = [];
   for (const c of found.values()) {
-    const setId = c.id.slice(0, -(c.localId.length + 1));
-    const [date, serie] = await resolveSet(setId);
-    if (serie === 'tcgp') continue; // TCG Pocket (digital)
-    cards.push({
-      id: c.id, name: c.name, localId: c.localId, setId,
-      image: c.image ?? null, date, year: date.slice(0, 4), era: eraOf(serie, date),
-    });
+    const card = await toCard(c);
+    if (card) cards.push(card);
   }
   const num = s => parseInt(s, 10) || 0;
   return cards.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')
@@ -197,14 +199,19 @@ const ptcgFetch = async url => {
   }
   throw new Error('pokemontcg.io unavailable');
 };
+// pokemontcg.io: { "set/number": { versionKey: marketPriceUSD | null } } (versions = what TCGplayer sells).
 export function getPtcgVariants(dexId) {
-  return cachedCompute(`ptcg-variants-${dexId}`, 7 * DAY, async () => {
+  return cachedCompute(`ptcg-prices-${dexId}`, 7 * DAY, async () => {
     const out = {};
     for (let page = 1; page < 10; page++) {
       const j = await ptcgFetch(`https://api.pokemontcg.io/v2/cards?q=nationalPokedexNumbers:${dexId}&pageSize=250&page=${page}`);
       for (const c of j.data) {
-        const keys = [...new Set(Object.keys(c.tcgplayer?.prices ?? {}).map(k => PTCG_KEYS[k]).filter(Boolean))];
-        if (keys.length) out[`${c.set.id}/${c.number}`] = keys;
+        const prices = {};
+        for (const [k, p] of Object.entries(c.tcgplayer?.prices ?? {})) {
+          const v = PTCG_KEYS[k];
+          if (v) prices[v] ??= p.market ?? p.mid ?? null;
+        }
+        if (Object.keys(prices).length) out[`${c.set.id}/${c.number}`] = prices;
       }
       if (page * 250 >= j.totalCount) break;
     }
