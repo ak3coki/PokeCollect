@@ -29,7 +29,7 @@ const tile = id => `
 const entriesCache = new Map(); // dexId -> cards with versions (for progress)
 
 function renderHome() {
-  setHeader('PokeCollect', false);
+  setHeader('Mes listes', false);
   const { lists } = getState();
   const banner = needsBackupReminder() ? `
     <div class="banner">
@@ -87,7 +87,7 @@ function setBar(el, { owned, total, pct }) {
 }
 
 function updateHomeProgress() {
-  if (location.hash && location.hash !== '#/') return;
+  if (location.hash !== '#/lists') return;
   app.querySelectorAll('.poke-tile[data-dex]').forEach(t => {
     const cards = entriesCache.get(Number(t.dataset.dex));
     if (cards) setBar(t.querySelector('.mini-prog'), progress(cards));
@@ -111,7 +111,7 @@ function updateHomeProgress() {
 const unmatchedCount = () => new Set(getState().dex.unmatched.map(r => r.id)).size;
 
 function renderSettings() {
-  setHeader('Réglages', true);
+  setHeader('Réglages', false);
   const s = getState().settings;
   app.innerHTML = `
     <section class="list-card form">
@@ -214,7 +214,7 @@ const normalize = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function renderListEditor(id) {
   const list = getList(id);
-  if (!list) { location.hash = ''; return; }
+  if (!list) { location.hash = '#/lists'; return; }
   setHeader('Modifier la liste', true);
   app.innerHTML = `
     <section class="list-card form">
@@ -277,25 +277,54 @@ function renderListEditor(id) {
   };
   $('#delete').onclick = () => {
     if (confirm(`Supprimer la liste « ${list.name} » ? Tes cartes cochées sont conservées.`)) {
-      deleteList(id); location.hash = '';
+      deleteList(id); location.hash = '#/lists';
     }
   };
   drawMembers();
 }
 
+// ---------- Tabs (bottom bar) ----------
+// Collection, Manquantes, Listes, Réglages. Other pages (Pokémon, list editor, Dex import) stay under the tab
+// they were opened from. The last tab is reopened at launch.
+const TABS = ['collection', 'missing', 'lists', 'settings'];
+const TAB_KEY = 'pokecollect:tab';
+let currentTab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
+if (!TABS.includes(currentTab)) currentTab = 'lists';
+
+function setTab(tab) {
+  currentTab = tab;
+  try { localStorage.setItem(TAB_KEY, tab); } catch { /* private mode */ }
+  for (const a of document.querySelectorAll('#tabbar a')) a.classList.toggle('on', a.dataset.tab === tab);
+}
+
+function renderSoon(title, text) {
+  setHeader(title, false);
+  app.innerHTML = `<section class="list-card"><p class="muted">${text}</p></section>`;
+}
+
 // ---------- Router ----------
 function route() {
   const [, page, arg] = location.hash.split('/');
+  if (!page) { location.replace('#/' + currentTab); return; }
   for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange']) app[ev] = null;
   window.scrollTo(0, 0);
+  if (TABS.includes(page)) setTab(page);
+  else setTab(currentTab); // keeps the tab it was opened from highlighted
   if (page === 'pokemon') renderPokemon(Number(arg));
   else if (page === 'list') renderListEditor(arg);
   else if (page === 'settings') renderSettings();
   else if (page === 'dex') renderDex();
+  else if (page === 'collection') renderSoon('Collection', 'La vue Classeur et la vue Grille arrivent à la prochaine étape. En attendant, ouvre un Pokémon depuis l’onglet Listes.');
+  else if (page === 'missing') renderSoon('Manquantes', 'La liste de toutes tes cartes manquantes arrive à la prochaine étape.');
   else renderHome();
 }
 
-backBtn.addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = ''));
+// A tab tapped again while already on it: back to its top level.
+document.getElementById('tabbar').addEventListener('click', e => {
+  const a = e.target.closest('a[data-tab]');
+  if (a && location.hash === a.getAttribute('href')) { e.preventDefault(); route(); }
+});
+backBtn.addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/' + currentTab));
 window.addEventListener('hashchange', route);
 
 await loadData();

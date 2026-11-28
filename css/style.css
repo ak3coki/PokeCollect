@@ -36,7 +36,7 @@ html, body {
   font-size: 28px; line-height: 1; padding: 0 8px 0 0; cursor: pointer;
 }
 
-main { padding: 16px 16px calc(env(safe-area-inset-bottom) + 24px); max-width: 900px; margin: 0 auto; }
+main { padding: 16px 16px calc(env(safe-area-inset-bottom) + 84px); max-width: 900px; margin: 0 auto; }
 
 .section-title { font-size: 15px; color: var(--muted); margin: 8px 0 12px; font-weight: 600; }
 
@@ -354,3 +354,26 @@ input[type=search], .field input {
 .same-as { margin-top: 6px; }
 .link-row { display: block; width: 100%; text-align: left; padding: 12px; margin: 6px 0; border-radius: 10px;
   border: 1px solid var(--surface-2); background: var(--surface); color: var(--text); font-size: 15px; }
+
+/* ---------- Bottom tab bar (iPhone style, above the home indicator) ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: space-around;
+  padding: 6px max(env(safe-area-inset-left), 8px) calc(env(safe-area-inset-bottom) + 4px) max(env(safe-area-inset-right), 8px);
+  background: rgba(15, 17, 23, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--surface-2);
+}
+.tabbar a {
+  flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 4px 0; color: var(--muted); text-decoration: none; font-size: 10.5px; font-weight: 500;
+}
+.tabbar svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar a.on { color: var(--accent); }
+.tabbar a:active { opacity: .6; }
+
+/* Buy / check prices links in the card sheet */
+.buy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--surface-2); }
+.buy-v { flex: 1 1 120px; font-size: 14px; }
+.buy-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.buy-link { padding: 6px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; font-size: 13px; }
+.buy-link:active { opacity: .6; }

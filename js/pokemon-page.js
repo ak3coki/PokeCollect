@@ -11,6 +11,7 @@ import {
 } from './store.js';
 import { loadBulba, refreshBulba } from './bulba.js';
 import { linkItem } from './resolve.js';
+import { searchText, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
 import { app, setHeader, esc, money, toDisplay, cardImg } from './ui.js';
 
 const CONDITIONS = ['NM', 'LP', 'MP', 'HP', 'GRADED'];
@@ -405,6 +406,20 @@ function showBubble(el, card, v) {
   setTimeout(close, 4000);
 }
 
+// ---------- Buy / check prices (eBay sold & for sale, TCGplayer, PriceCharting) ----------
+function buySection(card) {
+  const setName = setNames[card.setId] ?? card.setName ?? '';
+  const ext = (href, label) => `<a class="buy-link" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
+  const rows = visibleVersions(card).map(v => {
+    const q = searchText(card, v, setName);
+    return `<div class="buy-row"><div class="buy-v">${esc(v.label)}</div>
+      <div class="buy-links">${ext(ebayUrl(q, true), 'eBay vendus')}${ext(ebayUrl(q, false), 'eBay en vente')}${ext(tcgplayerUrl(card, v, q), 'TCGplayer')}</div></div>`;
+  }).join('');
+  return `<h3>Acheter / vérifier les prix</h3>${rows}
+    <div class="buy-row"><div class="buy-v">Gradées</div><div class="buy-links">${ext(priceChartingUrl(searchText(card, null, setName)), 'PriceCharting')}</div></div>
+    <p class="muted small">eBay : ebay.ca, cartes à l’unité, objets situés au Canada.</p>`;
+}
+
 // ---------- Detail sheet ----------
 async function openDetail(id) {
   const card = cards.find(c => c.id === id);
@@ -466,7 +481,8 @@ async function openDetail(id) {
       <p class="muted small">Pour les versions absentes des API et de Bulbapedia : prerelease, staff, league, cosmos holo, tampon…
         · ⊘ masque une version qui n’existe pas vraiment. Prix : TCGplayer (mis à jour chaque jour via tcgcsv.com), sinon ton prix manuel, sinon ton export Dex.
         Appui long sur une version : prix en CA$ et sa source.
-        « Rare » : version rare (Staff, Championships…) ou plus chère que le seuil réglé dans ⚙.</p>
+        « Rare » : version rare (Staff, Championships…) ou plus chère que le seuil choisi dans Réglages.</p>
+      ${buySection(card)}
       <button class="btn-danger" id="hide">${isHidden(id) ? 'Réafficher cette carte' : 'Masquer cette carte'}</button>
       <p class="muted small">Une carte ou version masquée ne compte plus dans la progression.</p>`;
   };
