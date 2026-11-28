@@ -1,21 +1,37 @@
 // "Acheter / vérifier les prix": eBay (sold / for sale), TCGplayer, PriceCharting.
 // eBay URL parameters (ebay.ca): _sacat=183454 = CCG Individual Cards, LH_Sold=1&LH_Complete=1 = sold listings,
-// LH_PrefLoc=1 = items located in the site's country (Canada on ebay.ca). Plain ebay.ca links open the eBay app
-// on iPhone when it is installed (universal links).
+// LH_LocatedIn=1&_salic=2 = item located in Canada (country 2), as eBay's advanced search builds it.
+// (LH_PrefLoc is refused by the eBay app on ebay.ca.) Plain ebay.ca links open the eBay app on iPhone.
 import { setBrief } from './api.js';
+import { isPromoSet } from './bulba-parse.js';
 
 const STANDARD = { normal: '', holo: 'Holo', reverse: 'Reverse Holo', firstEdition: '1st Edition', wPromo: '' };
 
-// "Torchic 69/106 Emerald Wizard World"
-export function searchText(card, v, setName) {
+const cardNumber = card => {
   const official = setBrief(card.setId)?.official;
-  const num = /^\d+[a-z]?$/i.test(card.localId) && official ? `${card.localId}/${official}` : card.localId;
-  const version = !v ? '' : v.custom ? v.label : STANDARD[v.key] ?? '';
-  return [card.name, num, setName, version].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  return /^\d+[a-z]?$/i.test(card.localId) && official && !isPromoSet(card.setId) ? `${card.localId}/${official}` : card.localId;
+};
+
+// Version words sellers actually write: "Wizard World", "Staff City Championships", "Reverse Holo".
+function versionWords(v) {
+  if (!v) return '';
+  if (!v.custom) return STANDARD[v.key] ?? '';
+  if (/^Deck : /.test(v.label)) return '';                         // deck reprints look like the set card
+  if (/world championships? deck/i.test(v.label)) return 'World Championship';
+  return v.label.replace(/[()·:]/g, ' ').replace(/\b(exclusive|promo|logo)\b/gi, ' ')
+    .split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
 }
 
+// eBay: short on purpose (name + number + version), long titles find nothing.  "Torchic 69/106 Wizard World"
+export const ebayQuery = (card, v) =>
+  [card.name, cardNumber(card), versionWords(v), isPromoSet(card.setId) ? 'promo' : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+
+// TCGplayer / PriceCharting search: with the set name.  "Torchic 69/106 Emerald"
+export const searchText = (card, v, setName) =>
+  [card.name, cardNumber(card), setName, versionWords(v)].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+
 export function ebayUrl(query, sold) {
-  const p = new URLSearchParams({ _nkw: query, _sacat: '183454', LH_PrefLoc: '1' });
+  const p = new URLSearchParams({ _nkw: query, _sacat: '183454', LH_LocatedIn: '1', _salic: '2' });
   if (sold) { p.set('LH_Sold', '1'); p.set('LH_Complete', '1'); }
   return `https://www.ebay.ca/sch/i.html?${p}`;
 }

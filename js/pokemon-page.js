@@ -11,7 +11,7 @@ import {
 } from './store.js';
 import { loadBulba, refreshBulba } from './bulba.js';
 import { linkItem } from './resolve.js';
-import { searchText, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
+import { searchText, ebayQuery, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
 import { app, setHeader, esc, money, toDisplay, cardImg } from './ui.js';
 
 const CONDITIONS = ['NM', 'LP', 'MP', 'HP', 'GRADED'];
@@ -415,9 +415,9 @@ function buySection(card) {
   const setName = setNames[card.setId] ?? card.setName ?? '';
   const ext = (href, label) => `<a class="buy-link" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
   const rows = visibleVersions(card).map(v => {
-    const q = searchText(card, v, setName);
+    const q = searchText(card, v, setName), eq = ebayQuery(card, v);
     return `<div class="buy-row"><div class="buy-v">${esc(v.label)}</div>
-      <div class="buy-links">${ext(ebayUrl(q, true), 'eBay vendus')}${ext(ebayUrl(q, false), 'eBay en vente')}${ext(tcgplayerUrl(card, v, q), 'TCGplayer')}</div></div>`;
+      <div class="buy-links">${ext(ebayUrl(eq, true), 'eBay vendus')}${ext(ebayUrl(eq, false), 'eBay en vente')}${ext(tcgplayerUrl(card, v, q), 'TCGplayer')}</div></div>`;
   }).join('');
   return `<h3>Acheter / vérifier les prix</h3>${rows}
     <div class="buy-row"><div class="buy-v">Gradées</div><div class="buy-links">${ext(priceChartingUrl(searchText(card, null, setName)), 'PriceCharting')}</div></div>
