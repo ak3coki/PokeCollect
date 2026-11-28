@@ -231,3 +231,16 @@ input[type=search], .field input {
 }
 .add-version { margin: 4px 0 8px; }
 .variant-row > span.price { flex: none; }
+
+/* ---------- Step 6: backup ---------- */
+.banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #3a2f08; border: 1px solid #ffcb0566; color: #ffe27a;
+  border-radius: var(--radius); padding: 10px 12px; margin-bottom: 16px; font-size: 14px; font-weight: 600;
+}
+.btn-stack { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.btn-secondary {
+  display: block; width: 100%; text-align: center; border: 1px solid var(--surface-2); background: var(--surface-2);
+  color: var(--text); border-radius: var(--radius); padding: 13px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.list-card.form h2 { margin-top: 0; }

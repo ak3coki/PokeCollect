@@ -1,5 +1,9 @@
 import { getState, getList, createList, updateList, deleteList, addToList, removeFromList, updateSettings } from './store.js';
 import { getEntries, progress } from './collection.js';
+import {
+  downloadExport, canShareFile, shareExport, readBackup, applyBackup,
+  needsBackupReminder, ownedSummary, requestPersistence, isPersisted,
+} from './backup.js';
 import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
 import { app, setHeader, esc, artwork } from './ui.js';
 import { renderPokemon } from './pokemon-page.js';
@@ -26,7 +30,12 @@ const entriesCache = new Map(); // dexId -> cards with versions (for progress)
 function renderHome() {
   setHeader('PokeCollect', false);
   const { lists } = getState();
-  app.innerHTML = lists.map(list => {
+  const banner = needsBackupReminder() ? `
+    <div class="banner">
+      <span>💾 Pense à sauvegarder ta collection</span>
+      <button class="btn-small" id="banner-export">Exporter</button>
+    </div>` : '';
+  app.innerHTML = banner + lists.map(list => {
     const members = listMembers(list);
     return `
     <section class="list-card" data-list="${list.id}">
@@ -45,6 +54,11 @@ function renderHome() {
     const name = prompt('Nom de la nouvelle liste ?', 'Favoris');
     if (name === null) return;
     location.hash = `#/list/${createList(name).id}`;
+  };
+  const be = document.getElementById('banner-export');
+  if (be) be.onclick = async () => {
+    if (!(canShareFile() && await shareExport())) downloadExport();
+    renderHome();
   };
   updateHomeProgress();
   loadHomeEntries(lists);
@@ -112,12 +126,49 @@ function renderSettings() {
         <button data-mode="version" class="${s.progressMode === 'version' ? 'on' : ''}">Par version</button>
       </div>
       <p class="muted small">Par carte : une version possédée suffit. Par version : normale, reverse, holo… comptent chacune.</p>
+    </section>
+    <section class="list-card form">
+      <h2>Sauvegarde</h2>
+      <p class="muted small">${ownedSummary()} cartes cochées · Dernier export :
+        ${getState().meta.lastExportAt ? new Date(getState().meta.lastExportAt).toLocaleDateString('fr-CA', { dateStyle: 'long' }) : 'jamais'}</p>
+      <div class="btn-stack">
+        <button class="btn-primary" id="export">Exporter (fichier JSON)</button>
+        ${canShareFile() ? '<button class="btn-secondary" id="share">Enregistrer dans Fichiers / iCloud…</button>' : ''}
+        <label class="btn-secondary file-btn">Importer une sauvegarde…
+          <input type="file" id="import" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <p class="muted small" id="persist">Stockage : vérification…</p>
     </section>`;
-  app.onclick = e => {
+  isPersisted().then(ok => {
+    const el = document.getElementById('persist');
+    if (el) el.textContent = ok ? 'Stockage protégé : le navigateur ne l’effacera pas automatiquement.'
+      : 'Stockage non protégé par le navigateur : exporte régulièrement (installer l’app sur l’écran d’accueil aide).';
+  });
+  app.onclick = async e => {
     const b = e.target.closest('button');
-    if (b?.dataset.currency) updateSettings({ currency: b.dataset.currency });
-    else if (b?.dataset.mode) updateSettings({ progressMode: b.dataset.mode });
+    if (!b) return;
+    if (b.dataset.currency) updateSettings({ currency: b.dataset.currency });
+    else if (b.dataset.mode) updateSettings({ progressMode: b.dataset.mode });
+    else if (b.id === 'export') downloadExport();
+    else if (b.id === 'share') await shareExport();
     else return;
+    renderSettings();
+  };
+  document.getElementById('import').onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const s = await readBackup(file);
+      const date = s.exportedAt ? s.exportedAt.toLocaleString('fr-CA', { dateStyle: 'long', timeStyle: 'short' }) : 'inconnue';
+      if (confirm(`Importer cette sauvegarde ?\n\n• ${s.cards} cartes cochées (${s.versions} versions)\n• ${s.lists} liste(s)\n• Exportée le ${date}\n\nTa collection actuelle (${ownedSummary()} cartes) sera remplacée.`)) {
+        applyBackup(s.data);
+        entriesCache.clear();
+        alert('Sauvegarde importée.');
+      }
+    } catch (err) {
+      alert(err.message || 'Fichier illisible.');
+    }
     renderSettings();
   };
   document.getElementById('rate').onchange = e => {
@@ -216,3 +267,7 @@ window.addEventListener('hashchange', route);
 
 await loadData();
 route();
+
+// Offline support + ask the browser to keep our data.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+requestPersistence();

@@ -44,6 +44,8 @@ function defaultState() {
 function withDefaults(s) {
   s.settings = { ...structuredClone(DEFAULT_SETTINGS), ...s.settings };
   s.cards ??= {};
+  // Backup tracking: last export, and since when cards changed without export.
+  s.meta = { lastExportAt: null, unsavedSince: null, ...s.meta };
   return s;
 }
 
@@ -54,11 +56,23 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) return withDefaults(JSON.parse(raw));
   } catch { /* corrupted or unavailable: start fresh */ }
-  return defaultState();
+  return withDefaults(defaultState());
 }
 
 export function save() {
   localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+// Card changes also mark the collection as "not backed up".
+function saveCards() {
+  state.meta.unsavedSince ??= Date.now();
+  save();
+}
+
+export function markExported() {
+  state.meta.lastExportAt = Date.now();
+  state.meta.unsavedSince = null;
+  save();
 }
 
 export const getState = () => state;
@@ -94,26 +108,26 @@ export function setVariant(cardId, variant, owned) {
   const c = cardEntry(cardId);
   if (owned) c.variants[variant] ??= newVariant();
   else delete c.variants[variant];
-  cleanup(cardId); save();
+  cleanup(cardId); saveCards();
 }
 
 export function setCondition(cardId, variant, condition, grade = null) {
   const v = state.cards[cardId]?.variants[variant];
   if (!v) return;
   v.condition = condition; v.grade = condition === 'GRADED' ? grade : null;
-  save();
+  saveCards();
 }
 
 export function setHidden(cardId, hidden) {
   cardEntry(cardId).hidden = hidden;
-  cleanup(cardId); save();
+  cleanup(cardId); saveCards();
 }
 
 export function setVariantHidden(cardId, variant, hidden) {
   const c = cardEntry(cardId);
   c.hiddenVariants = c.hiddenVariants.filter(v => v !== variant);
   if (hidden) c.hiddenVariants.push(variant);
-  cleanup(cardId); save();
+  cleanup(cardId); saveCards();
 }
 
 export function addCustomVersion(cardId, name) {
@@ -121,7 +135,7 @@ export function addCustomVersion(cardId, name) {
   const key = 'c' + Date.now().toString(36);
   c.custom.push({ key, name: name.trim().slice(0, 40) });
   c.variants[key] = newVariant(); // created because you own it
-  save();
+  saveCards();
   return key;
 }
 
@@ -130,7 +144,7 @@ export function removeCustomVersion(cardId, key) {
   c.custom = c.custom.filter(v => v.key !== key);
   delete c.variants[key];
   c.hiddenVariants = c.hiddenVariants.filter(v => v !== key);
-  cleanup(cardId); save();
+  cleanup(cardId); saveCards();
 }
 
 export function updateSettings(changes) {
