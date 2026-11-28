@@ -1,6 +1,6 @@
 import { getState } from './store.js';
 import { loadData, getPokemon } from './data.js';
-import { getPokemonCards } from './api.js';
+import { getPokemonCards, imageUrl } from './api.js';
 
 const app = document.getElementById('app');
 const titleEl = document.getElementById('title');
@@ -31,7 +31,15 @@ function renderHome() {
     </section>`).join('');
 }
 
-// Temporary text list; becomes the card grid in step 4.
+// Card image, or a placeholder when TCGdex has none (or it fails to load).
+const PLACEHOLDER = '<div class="card-ph">Pas d\'image</div>';
+function thumb(card) {
+  const url = imageUrl(card, 'low');
+  return url ? `<img class="card-thumb" src="${url}" alt="" loading="lazy"
+    onerror="this.outerHTML='${PLACEHOLDER.replace(/'/g, "\\'")}'">` : PLACEHOLDER;
+}
+
+// Temporary list; becomes the card grid in step 4.
 async function renderPokemon(dexId) {
   const p = getPokemon(dexId);
   setHeader(p?.name ?? '?', true);
@@ -39,8 +47,8 @@ async function renderPokemon(dexId) {
   try {
     const cards = await getPokemonCards(dexId);
     app.innerHTML = `<p class="section-title">${cards.length} cartes</p>
-      <ul class="card-list">${cards.map(c =>
-        `<li><b>${esc(c.name)}</b> · ${esc(c.setId)} #${esc(c.localId)} · ${c.year || '?'} · ${c.era ?? ''}</li>`).join('')}</ul>`;
+      <ul class="card-list">${cards.map(c => `<li>${thumb(c)}
+        <span><b>${esc(c.name)}</b><br>${esc(c.setId)} #${esc(c.localId)} · ${c.year || '?'} · ${c.era ?? ''}</span></li>`).join('')}</ul>`;
   } catch {
     app.innerHTML = '<p class="empty">Impossible de charger les cartes. Vérifie ta connexion.</p>';
   }
