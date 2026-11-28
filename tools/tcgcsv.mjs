@@ -9,6 +9,7 @@
 // The version comes from the product name ("(Wizard World Chicago)", "[Staff]"…). Unclear -> "toCheck".
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { syncTcgcsv, readGroup, lastUpdated } from './tcgcsv-fetch.mjs';
+import { wantedKeys, addPoint, priceOfRow } from './history.mjs';
 import { normSet, signature, displayName, setVersionAliases, isPromoOrigin, isPromoSet, ownSetStamp } from '../js/bulba-parse.js';
 setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')));
 
@@ -74,6 +75,10 @@ function extraOf(product, pokeName) {
     .filter(t => !/^[A-Z]{0,4}\d+[a-z]?(\/[A-Z]{0,4}\d+)?$/i.test(t)); // "(25)", "(XY37)" only disambiguate
   return parts.join(' ').trim();
 }
+// Standard version prices of a product; ref keeps which product/finish it came from (price history: data/history/).
+function setBase(e, ps, pid) {
+  for (const [sub, v] of ps) if (SUB[sub] && e.base[SUB[sub]] == null) { e.base[SUB[sub]] = v; (e.ref ??= {})[SUB[sub]] = `${pid}|${sub}`; }
+}
 const prices = (rows, pid) => rows.filter(r => r.productId === pid && (r.marketPrice ?? r.midPrice) != null)
   .map(r => [r.subTypeName, Math.round((r.marketPrice ?? r.midPrice) * 100) / 100]);
 
@@ -115,7 +120,7 @@ for (const dexId of ids) {
     // Checked by hand (data/manual-links.json): straight to their card.
     for (const p of mine.filter(p => manualLinks[p.productId] && cards.has(manualLinks[p.productId].cardId))) {
       const m = manualLinks[p.productId], ps = prices(rows, p.productId), e = entry(m.cardId);
-      if (m.base) { for (const [sub, v] of ps) if (SUB[sub]) e.base[SUB[sub]] ??= v; continue; }
+      if (m.base) { setBase(e, ps, p.productId); continue; }
       const v = m.wcd ? { sig: 'wcd?', name: `World Championships Deck ${m.wcd}`, player: m.wcd, p: p.productId }
         : { sig: signature(m.label), name: m.label.startsWith('Deck : ') ? m.label : displayName(m.label), p: p.productId };
       if (ps.length) { v.price = ps[0][1]; v.sub = ps[0][0]; }
@@ -182,7 +187,7 @@ for (const dexId of ids) {
         const ps = prices(rows, p.productId);
         const isBase = origin.includes(p) || (!special && (list.length === 1 || (plain.length === 1 && plain[0] === p) || (split && plain.includes(p))));
         if (isBase) { // prices per standard version
-          for (const [sub, v] of ps) if (SUB[sub]) e.base[SUB[sub]] ??= v;
+          setBase(e, ps, p.productId);
           e.product ??= p.productId;
           continue;
         }
@@ -206,6 +211,13 @@ for (const dexId of ids) {
   await writeFile(`data/tcgcsv/${dexId}.json`, JSON.stringify(file));
   const nv = Object.values(out).reduce((n, e) => n + e.versions.length, 0);
   console.log(`${name}: ${Object.keys(out).length} cartes reliées, ${nv} versions spéciales, ${toCheck.length} à vérifier`);
+}
+// Today's point of the price history (data/history/), from the prices just downloaded.
+{
+  const price = new Map();
+  for (const { prices: rows } of groupData.values()) for (const r of rows) { const v = priceOfRow(r); if (v != null) price.set(`${r.productId}|${r.subTypeName}`, v); }
+  const date = updated.slice(0, 10), n = await addPoint(date, price, await wantedKeys());
+  console.log(`Historique : ${n} prix ajoutés pour le ${date}`);
 }
 await writeFile('data/tcgcsv/meta.json', JSON.stringify({ updated, ids: [...new Set([...(meta.updated === updated ? meta.ids ?? [] : []), ...ids])] }));
 } // end of build (skipped when already up to date)
