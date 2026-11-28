@@ -7,13 +7,22 @@ import { signature, tierOf } from './bulba-parse.js';
 const ORDER = ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Which versions exist: pokemontcg.io (what TCGplayer sells) when it knows the card,
-// otherwise TCGdex flags, otherwise "normal". Also keeps pokemontcg.io prices (USD).
+// TCGplayer catalogue from tcgcsv.com, built daily by tools/tcgcsv.mjs (the app never calls tcgcsv).
+const tcgMemory = new Map();
+export function loadTcg(dexId) {
+  if (!tcgMemory.has(dexId)) tcgMemory.set(dexId, fetch(new URL(`../data/tcgcsv/${dexId}.json`, import.meta.url))
+    .then(r => r.ok ? r.json() : null).catch(() => null));
+  return tcgMemory.get(dexId);
+}
+
+// Which versions exist: TCGplayer finishes from tcgcsv when it knows the card, else pokemontcg.io
+// (what TCGplayer sells), else TCGdex flags, else "normal". Also keeps pokemontcg.io prices (USD).
 function attachBaseVersions(cards, tdv, ptcg) {
   for (const c of cards) {
     const pk = ptcg && ptcgKey(c);
     const prices = pk && ptcg[pk];
-    c.baseVersions = prices ? Object.keys(prices) : (tdv[c.id]?.length ? tdv[c.id] : ['normal']);
+    const tcg = Object.keys(c.tcg?.base ?? {});
+    c.baseVersions = tcg.length ? tcg : prices ? Object.keys(prices) : (tdv[c.id]?.length ? tdv[c.id] : ['normal']);
     c.prices = { ...(prices || {}) };
     for (const k in c.prices) if (c.prices[k] == null) delete c.prices[k];
   }
@@ -23,7 +32,7 @@ function attachBaseVersions(cards, tdv, ptcg) {
 // Standard versions with no pokemontcg.io price: TCGplayer price from the TCGdex card detail
 // (cached one day). Returns true if a price was added.
 async function addTcgdexPrices(cards) {
-  const queue = cards.filter(c => c.baseVersions.some(k => c.prices[k] == null));
+  const queue = cards.filter(c => c.baseVersions.some(k => c.prices[k] == null && c.tcg?.base?.[k] == null));
   let added = false;
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let c; (c = queue.shift());) {
@@ -40,7 +49,8 @@ async function addTcgdexPrices(cards) {
 
 // Bulbapedia catalogue: special versions on known cards, and cards the Pokémon list missed.
 async function attachBulba(dexId, cards) {
-  const cat = await loadBulba(dexId).catch(() => null);
+  const [cat, tcg] = await Promise.all([loadBulba(dexId).catch(() => null), loadTcg(dexId)]);
+  for (const c of cards) attachTcg(c, tcg);
   if (!cat) return cards;
   const byId = new Map(cards.map(c => [c.id, c]));
   for (const e of cat.cards) {
@@ -49,7 +59,7 @@ async function attachBulba(dexId, cards) {
     if (!c && e.card) {
       c = await toCard(e.card, e.card.setId).catch(() => null);
       if (!c) continue;
-      c.fromBulba = true; byId.set(c.id, c); cards.push(c);
+      c.fromBulba = true; attachTcg(c, tcg); byId.set(c.id, c); cards.push(c);
     }
     if (!c) continue;
     c.bulba = e.versions; c.star = e.star;
@@ -58,6 +68,11 @@ async function attachBulba(dexId, cards) {
   const num = s => parseInt(s, 10) || 0;
   return cards.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')
     || a.setId.localeCompare(b.setId) || num(a.localId) - num(b.localId));
+}
+
+function attachTcg(c, tcg) {
+  const e = tcg?.cards?.[c.id];
+  if (e) c.tcg = { ...e, updated: tcg.updated };
 }
 
 // Cards of a Pokémon, each with `baseVersions`. Renders right away with TCGdex data;
@@ -95,13 +110,35 @@ export function versionsOf(card) {
   for (const k of [...Object.keys(st?.variants ?? {}), ...(st?.known ?? [])]) if (VARIANTS[k]) keys.add(k);
   const out = ORDER.filter(k => keys.has(k)).map(key => ({ key, label: VARIANTS[key], custom: false }));
   const bulba = new Map((card.bulba ?? []).map(v => [v.sig, v]));
+  const tcg = new Map(), wcd = [];
+  for (const t of card.tcg?.versions ?? []) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
   for (const c of st?.custom ?? []) {
     const sig = c.key.startsWith('b:') ? c.key.slice(2) : signature(c.name);
-    const b = sig && bulba.get(sig);
+    const b = sig && bulba.get(sig), t = sig && tcg.get(sig);
     if (b) bulba.delete(sig);
-    out.push({ key: c.key, label: c.name, custom: true, bulba: b || null });
+    if (t) tcg.delete(sig);
+    out.push({ key: c.key, label: c.name, custom: true, bulba: b || null, tcg: t || null });
   }
-  for (const [sig, b] of bulba) out.push({ key: 'b:' + sig, label: b.name, custom: true, bulba: b, fromBulba: true });
+  for (const [sig, b] of bulba) {
+    const t = tcg.get(sig);
+    if (t) tcg.delete(sig);
+    out.push({ key: 'b:' + sig, label: b.name, custom: true, bulba: b, tcg: t || null, fromBulba: true });
+  }
+  for (const [sig, t] of tcg) out.push({ key: 'b:' + sig, label: t.name, custom: true, bulba: null, tcg: t, fromBulba: true });
+  // World Championships Deck: TCGplayer names the player, Dex/Bulbapedia the deck. Same version when
+  // the player is in the name, or when the card has a single World Championships Deck version.
+  for (const t of wcd) {
+    const decks = out.filter(v => v.custom && !v.tcg && /world championships? deck/i.test(v.label));
+    const same = decks.filter(v => t.player && v.label.toLowerCase().includes(t.player.toLowerCase()));
+    const v = same.length === 1 ? same[0] : decks.length === 1 && !same.length ? decks[0] : null;
+    if (v) v.tcg = t;
+    else {
+      const sig = 'wcd:' + (t.player || t.name).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const saved = out.find(x => x.key === 'b:' + sig);
+      if (saved) saved.tcg = t;
+      else out.push({ key: 'b:' + sig, label: `World Championships Deck (${t.player || '?'})`, custom: true, bulba: null, tcg: t, fromBulba: true });
+    }
+  }
   return out;
 }
 
@@ -124,8 +161,8 @@ export const FAMILIES = [
     re: /play! pok|league|championship|staff|prerelease/i },
   { id: 'stores', label: 'Tampons magasins et événements',
     re: /eb games|gamestop|toys .?r.? us|build-a-bear|burger king|pok[eé]mon center|wizard world|gen ?con|distributor meeting|pok[eé]mon day|calendar|trick or trade|beginner.s session|tcg gym/i },
-  { id: 'holo', label: 'Holos spéciaux (Cosmos, Tinsel, Sheen, Water Web, Mirage…)',
-    re: /cosmos|tinsel|sheen|sequin|vertical line|ball holo|cracked ice|galaxy|mirror|crosshatch|confetti|water web|mirage/i },
+  { id: 'holo', label: 'Holos spéciaux (Cosmos, Tinsel, Sheen, motifs Poké Ball…)',
+    re: /cosmos|tinsel|sheen|sequin|vertical line|ball holo|cracked ice|galaxy|mirror|crosshatch|confetti|water web|mirage|ball pattern|energy symbol/i },
 ];
 export const familyOf = name => FAMILIES.find(f => f.re.test(name))?.id ?? null;
 export const isFamilyHidden = v => v.custom && getState().settings.hiddenFamilies.includes(familyOf(v.label));
@@ -133,9 +170,11 @@ export const isFamilyHidden = v => v.custom && getState().settings.hiddenFamilie
 export const visibleVersions = card =>
   isHidden(card.id) ? [] : versionsOf(card).filter(v => !isVariantHidden(card.id, v.key) && !isFamilyHidden(v));
 
-// ---- Prices: TCGplayer (pokemontcg.io, else TCGdex) > typed by hand > Dex export ----
+// ---- Prices: TCGplayer (tcgcsv, else pokemontcg.io / TCGdex) > typed by hand > Dex export ----
 // { usd, source: 'TCGplayer' | 'manuel' | 'Dex', at? } or null.
 export function priceInfo(card, v) {
+  const tc = v.custom ? v.tcg?.price : card.tcg?.base?.[v.key];
+  if (tc != null) return { usd: tc, source: 'TCGplayer', at: card.tcg.updated };
   const tp = v.custom ? null : card.prices?.[v.key];
   if (tp != null) return { usd: tp, source: 'TCGplayer' };
   const m = getCardState(card.id)?.prices?.[v.key];
@@ -179,8 +218,9 @@ export function masterStats(cards) {
 
 // Things to look at by hand: catalogue doubts, and Dex versions that Bulbapedia puts on another card.
 export async function toCheck(dexId, cards) {
-  const cat = await loadBulba(dexId).catch(() => null);
-  const out = [...(cat?.toCheck ?? [])];
+  const [cat, tcg] = await Promise.all([loadBulba(dexId).catch(() => null), loadTcg(dexId)]);
+  const out = [...(cat?.toCheck ?? []), ...(tcg?.toCheck ?? []).map(t => ({
+    card: `TCGplayer · ${t.group}${t.number ? ' #' + t.number : ''}`, what: t.product, reason: t.reason }))];
   const where = new Map();
   for (const c of cards) for (const v of c.bulba ?? []) (where.get(v.sig) ?? where.set(v.sig, []).get(v.sig)).push(c);
   for (const c of cards) {

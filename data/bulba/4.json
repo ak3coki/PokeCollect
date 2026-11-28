@@ -3,7 +3,7 @@
  "name": "Charmander",
  "source": "Bulbapedia",
  "page": "Charmander (TCG)",
- "fetchedAt": "2026-11-28T15:22:14.040Z",
+ "fetchedAt": "2026-11-28T17:04:19.079Z",
  "cards": [
   {
    "title": "Charmander (Base Set 46)",
@@ -522,25 +522,25 @@
     },
     {
      "name": "\"1\" Charizard Deck stamp Battle Academy 2020 exclusive",
-     "sig": "ba:1charizarddeckstampbattleacademy2020exclusive",
+     "sig": "ba:1charizard",
      "note": "\"1\" Charizard Deck stamp Battle Academy 2020 exclusive",
      "tier": "core"
     },
     {
      "name": "\"16\" Charizard Deck stamp Battle Academy 2020 exclusive",
-     "sig": "ba:16charizarddeckstampbattleacademy2020exclusive",
+     "sig": "ba:16charizard",
      "note": "\"16\" Charizard Deck stamp Battle Academy 2020 exclusive",
      "tier": "core"
     },
     {
      "name": "\"42\" Charizard Deck stamp Battle Academy 2020 exclusive",
-     "sig": "ba:42charizarddeckstampbattleacademy2020exclusive",
+     "sig": "ba:42charizard",
      "note": "\"42\" Charizard Deck stamp Battle Academy 2020 exclusive",
      "tier": "core"
     },
     {
      "name": "\"56\" Charizard Deck stamp Battle Academy 2020 exclusive",
-     "sig": "ba:56charizarddeckstampbattleacademy2020exclusive",
+     "sig": "ba:56charizard",
      "note": "\"56\" Charizard Deck stamp Battle Academy 2020 exclusive",
      "tier": "core"
     }

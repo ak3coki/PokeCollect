@@ -1,0 +1,69 @@
+{
+ "ME: Mega Evolution Promo": "mep",
+ "ME: 30th Celebration Classic Collection": "30th-c",
+ "MEE: Mega Evolution Energies": "mee",
+ "SV: Scarlet & Violet 151": "sv03.5",
+ "SV: Scarlet & Violet Promo Cards": "svp",
+ "SVE: Scarlet & Violet Energies": "sve",
+ "McDonald's 25th Anniversary Promos": "2021swsh",
+ "SWSH: Sword & Shield Promo Cards": "swshp",
+ "SM Trainer Kit: Lycanroc & Alolan Raichu": [
+  "tk-sm-l",
+  "tk-sm-r"
+ ],
+ "SM Base Set": "sm1",
+ "SM Promos": "smp",
+ "XY Trainer Kit: Pikachu Libre & Suicune": [
+  "tk-xy-p",
+  "tk-xy-su"
+ ],
+ "XY Trainer Kit: Latias & Latios": [
+  "tk-xy-latia",
+  "tk-xy-latio"
+ ],
+ "XY Trainer Kit: Bisharp & Wigglytuff": [
+  "tk-xy-b",
+  "tk-xy-w"
+ ],
+ "XY Trainer Kit: Sylveon & Noivern": [
+  "tk-xy-sy",
+  "tk-xy-n"
+ ],
+ "XY Promos": "xyp",
+ "BW Trainer Kit: Excadrill & Zoroark": [
+  "tk-bw-e",
+  "tk-bw-z"
+ ],
+ "Black and White": "bw1",
+ "Black and White Promos": "bwp",
+ "HGSS Trainer Kit: Gyarados & Raichu": [
+  "tk-hs-g",
+  "tk-hs-r"
+ ],
+ "HGSS Promos": "hgssp",
+ "Rumble": "ru1",
+ "DP Trainer Kit: Manaphy & Lucario": [
+  "tk-dp-m",
+  "tk-dp-l"
+ ],
+ "Diamond and Pearl": "dp1",
+ "Diamond and Pearl Promos": "dpp",
+ "Kids WB Promos": "ex5.5",
+ "EX Ruby and Sapphire": "ex1",
+ "Best of Promos": "bog",
+ "Expedition": "ecard1",
+ "WoTC Promo": "basep",
+ "EX Trainer Kit 1: Latias & Latios": [
+  "tk-ex-latia",
+  "tk-ex-latio"
+ ],
+ "EX Trainer Kit 2: Plusle & Minun": [
+  "tk-ex-p",
+  "tk-ex-m"
+ ],
+ "Nintendo Promos": "np",
+ "Legendary Treasures: Radiant Collection": "bw11",
+ "Generations: Radiant Collection": "g1",
+ "Jumbo Cards": null,
+ "Base Set (Shadowless)": null
+}

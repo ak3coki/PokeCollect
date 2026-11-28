@@ -152,7 +152,7 @@ const TOKENS = [
   ['staff', /\bstaff\b/i],
   ['prerelease', /pre-?release/i],
   ['league', /\bleague\b/i],
-  ['play', /play! ?pok[eé]mon/i],
+  ['play', /play! ?pok[eé]mon|prize pack/i], // Prize Pack Series cards carry the Play! Pokémon stamp
   ['worlds', /world championships?\b(?! deck)|\bworlds\b/i],
   ['nationals', /national championships?|\bnationals\b/i],
   ['regionals', /regional championships?|\bregionals\b/i],
@@ -162,7 +162,7 @@ const TOKENS = [
   ['wizardworld', /wizard world/i], ['gencon', /gen ?con/i],
   ['pokemonday', /pok[eé]mon day/i],
   ['distributor', /distributor meeting/i],
-  ['ebgames', /eb games/i], ['gamestop', /gamestop/i], ['toysrus', /toys .?r.? us/i],
+  ['ebgames', /eb ?games/i], ['gamestop', /gamestop/i], ['toysrus', /toys .?r.? us/i],
   ['buildabear', /build-a-bear/i], ['burgerking', /burger king/i], ['pokemoncenter', /pok[eé]mon center/i],
   ['calendar', /calendar/i], ['trickortrade', /trick or trade/i], ['gym', /tcg gym/i],
   ['expansionstamp', /expansion stamp|set stamp/i],
@@ -171,11 +171,15 @@ const TOKENS = [
   ['cosmos', /cosmos/i], ['sheen', /sheen/i], ['crosshatch', /crosshatch/i], ['tinsel', /tinsel/i],
   ['sequin', /sequin/i], ['crackedice', /cracked ice/i], ['confetti', /confetti/i], ['mirror', /mirror holo/i],
   ['waterweb', /water web/i], ['mirage', /mirage holo/i],
+  ['pokeball', /pok[eé] ?ball/i], ['masterball', /master ?ball/i], ['friendball', /friend ?ball/i], ['loveball', /love ?ball/i],
+  ['greatball', /great ?ball/i], ['ultraball', /ultra ?ball/i], ['quickball', /quick ?ball/i], ['duskball', /dusk ?ball/i],
+  ['energypattern', /energy symbol/i], ['shadowless', /shadowless/i],
   ['reverse', /reverse holo/i],
   ['asia', /\basia\b|asian|indonesia|malaysia|singapore|philippines|thailand|taiwan|korea/i],
   ['misprint', /misprint|error/i],
 ];
-const HOLO = new Set(['cosmos', 'sheen', 'crosshatch', 'tinsel', 'sequin', 'crackedice', 'confetti', 'mirror', 'waterweb', 'mirage']);
+const HOLO = new Set(['cosmos', 'sheen', 'crosshatch', 'tinsel', 'sequin', 'crackedice', 'confetti', 'mirror', 'waterweb', 'mirage',
+  'pokeball', 'masterball', 'friendball', 'loveball', 'greatball', 'ultraball', 'quickball', 'duskball', 'energypattern']);
 const LABEL = {
   staff: 'Staff', prerelease: 'Prerelease', league: 'Pokémon League', play: 'Play! Pokémon', worlds: 'World Championships',
   nationals: 'National Championships', regionals: 'Regional Championships', states: 'State Championships',
@@ -184,7 +188,10 @@ const LABEL = {
   buildabear: 'Build-A-Bear Workshop', burgerking: 'Burger King', pokemoncenter: 'Pokémon Center', calendar: 'Calendar',
   trickortrade: 'Trick or Trade', gym: 'Pokémon TCG Gym', expansionstamp: 'Expansion Stamp', noereader: 'No e-Reader Logo', jumbo: 'Jumbo',
   cosmos: 'Cosmos Holo', sheen: 'Sheen Holo', crosshatch: 'Crosshatch Holo', tinsel: 'Tinsel Holo', sequin: 'Sequin Holo',
-  crackedice: 'Cracked Ice Holo', confetti: 'Confetti Holo', mirror: 'Mirror Holo', waterweb: 'Water Web Holo', mirage: 'Mirage Holo', reverse: 'Reverse Holo',
+  crackedice: 'Cracked Ice Holo', confetti: 'Confetti Holo', mirror: 'Mirror Holo', waterweb: 'Water Web Holo', mirage: 'Mirage Holo',
+  pokeball: 'Poké Ball Pattern', masterball: 'Master Ball Pattern', friendball: 'Friend Ball Pattern', loveball: 'Love Ball Pattern',
+  greatball: 'Great Ball Pattern', ultraball: 'Ultra Ball Pattern', quickball: 'Quick Ball Pattern', duskball: 'Dusk Ball Pattern',
+  energypattern: 'Energy Symbol Pattern', shadowless: 'Shadowless', reverse: 'Reverse Holo',
   asia: 'Asia', misprint: 'Misprint',
 };
 
@@ -199,7 +206,11 @@ export function tokensOf(text) {
 // "Reverse" always counts (Dex has both "Normal (No e-Reader Logo)" and "Reverse Holo (No e-Reader Logo)").
 export function signature(text) {
   // Battle Academy: each numbered deck stamp is its own version.
-  if (/battle academy/i.test(text)) return 'ba:' + plain(text).toLowerCase().replace(/[^a-z0-9]/g, '');
+  // Same deck stamp named '"1" Charizard Deck stamp' (Bulbapedia) or '#1 Charizard Stamped' (TCGplayer) -> ba:1charizard
+  if (/battle academy/i.test(text)) {
+    const m = plain(text).match(/["#]\s*(\d+)"?\s+([a-z]+)/i);
+    return 'ba:' + (m ? m[1] + m[2].toLowerCase() : plain(text).toLowerCase().replace(/[^a-z0-9]/g, ''));
+  }
   if (/world championships? deck/i.test(text)) return 'wcd:' + plain(text).toLowerCase().replace(/^.*?deck(?: \d{4})?:?\s*/, '').replace(/\s+by\s+.*$/, '').replace(/[^a-z0-9]/g, '');
   const toks = tokensOf(text);
   const events = toks.filter(t => !HOLO.has(t) && t !== 'reverse');

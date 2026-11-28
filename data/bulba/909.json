@@ -3,7 +3,7 @@
  "name": "Fuecoco",
  "source": "Bulbapedia",
  "page": "Fuecoco (TCG)",
- "fetchedAt": "2026-11-28T15:22:28.237Z",
+ "fetchedAt": "2026-11-28T17:04:33.587Z",
  "cards": [
   {
    "title": "Fuecoco (SVP Promo 2)",
@@ -188,25 +188,25 @@
    "versions": [
     {
      "name": "\"1\" Armarouge Deck stamp Battle Academy 2024 exclusive",
-     "sig": "ba:1armarougedeckstampbattleacademy2024exclusive",
+     "sig": "ba:1armarouge",
      "note": "\"1\" Armarouge Deck stamp Battle Academy 2024 exclusive",
      "tier": "core"
     },
     {
      "name": "\"14\" Armarouge Deck stamp Battle Academy 2024 exclusive",
-     "sig": "ba:14armarougedeckstampbattleacademy2024exclusive",
+     "sig": "ba:14armarouge",
      "note": "\"14\" Armarouge Deck stamp Battle Academy 2024 exclusive",
      "tier": "core"
     },
     {
      "name": "\"17\" Armarouge Deck stamp Battle Academy 2024 exclusive",
-     "sig": "ba:17armarougedeckstampbattleacademy2024exclusive",
+     "sig": "ba:17armarouge",
      "note": "\"17\" Armarouge Deck stamp Battle Academy 2024 exclusive",
      "tier": "core"
     },
     {
      "name": "\"42\" Armarouge Deck stamp Battle Academy 2024 exclusive",
-     "sig": "ba:42armarougedeckstampbattleacademy2024exclusive",
+     "sig": "ba:42armarouge",
      "note": "\"42\" Armarouge Deck stamp Battle Academy 2024 exclusive",
      "tier": "core"
     },

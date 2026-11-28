@@ -80,7 +80,9 @@ function sourceText(info) {
     const d = info.at && new Date(info.at), two = n => String(n).padStart(2, '0');
     return d ? `prix Dex du ${two(d.getDate())}/${two(d.getMonth() + 1)}` : 'prix Dex';
   }
-  return info.source === 'manuel' ? 'prix manuel' : 'TCGplayer';
+  if (info.source === 'manuel') return 'prix manuel';
+  const d = info.at && new Date(info.at), two = n => String(n).padStart(2, '0');
+  return d ? `TCGplayer du ${two(d.getDate())}/${two(d.getMonth() + 1)}` : 'TCGplayer';
 }
 
 // ---------- Filters ----------
@@ -391,11 +393,12 @@ async function openDetail(id) {
       ${versionsOf(card).map(v => {
         const o = owned[v.key], hiddenV = isVariantHidden(id, v.key), famHidden = isFamilyHidden(v);
         const fromBulba = v.fromBulba || v.key.startsWith('b:'), rare = tierOfVersion(card, v) === 'rare';
+        const tagBulba = fromBulba && v.bulba, tagTcg = fromBulba && !v.bulba && v.tcg;
         const info = priceInfo(card, v), manual = getCardState(id)?.prices?.[v.key];
         return `<div class="variant ${o ? 'on' : ''} ${hiddenV || famHidden ? 'is-hidden' : ''}">
           <div class="variant-row">
             <label><input type="checkbox" data-variant="${esc(v.key)}" ${o ? 'checked' : ''}>
-              <span>${esc(v.label)}${o?.qty > 1 ? ` <b>×${o.qty}</b>` : ''}${fromBulba ? ' <span class="tag bulba">Bulbapedia</span>' : ''}${rare ? ' <span class="tag rare">Rare</span>' : ''}${hiddenV ? ' <small class="muted">(masquée)</small>' : famHidden ? ' <small class="muted">(type masqué dans Réglages)</small>' : ''}</span></label>
+              <span>${esc(v.label)}${o?.qty > 1 ? ` <b>×${o.qty}</b>` : ''}${tagBulba ? ' <span class="tag bulba">Bulbapedia</span>' : ''}${tagTcg ? ' <span class="tag tcg">TCGplayer</span>' : ''}${rare ? ' <span class="tag rare">Rare</span>' : ''}${hiddenV ? ' <small class="muted">(masquée)</small>' : famHidden ? ' <small class="muted">(type masqué dans Réglages)</small>' : ''}</span></label>
             <span class="price">${info ? money(info.usd) : '—'}${info && info.source !== 'TCGplayer' ? `<small>${esc(sourceText(info))}</small>` : ''}</span>
             ${v.custom && !fromBulba
               ? `<button class="icon-mini" data-remove-custom="${esc(v.key)}" aria-label="Supprimer">🗑</button>`
@@ -414,7 +417,7 @@ async function openDetail(id) {
       }).join('')}
       <button class="btn-small add-version" id="add-version">+ Ajouter une version</button>
       <p class="muted small">Pour les versions absentes des API et de Bulbapedia : prerelease, staff, league, cosmos holo, tampon…
-        · ⊘ masque une version qui n’existe pas vraiment. Prix : TCGplayer, sinon ton prix manuel, sinon ton export Dex.
+        · ⊘ masque une version qui n’existe pas vraiment. Prix : TCGplayer (mis à jour chaque jour via tcgcsv.com), sinon ton prix manuel, sinon ton export Dex.
         Appui long sur une version : prix en CA$ et sa source.
         « Rare » : version rare (Staff, Championships…) ou plus chère que le seuil réglé dans ⚙.</p>
       <button class="btn-danger" id="hide">${isHidden(id) ? 'Réafficher cette carte' : 'Masquer cette carte'}</button>

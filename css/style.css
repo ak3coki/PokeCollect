@@ -328,6 +328,7 @@ input[type=search], .field input {
 .tag { display: inline-block; font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 5px; vertical-align: middle; }
 .tag.bulba { background: #1e3a5f; color: #8ec5ff; }
 .tag.rare { background: #4a2c0a; color: #ffb85c; }
+.tag.tcg { background: #123d2a; color: #7fe0a8; }
 .bulba-note { margin: 2px 0 4px 30px; }
 .bulba-box h2 { margin-top: 0; }
 
