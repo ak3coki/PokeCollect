@@ -1,7 +1,7 @@
-// Pokémon page: one tile per card version, tap = owned, long press = detail sheet.
+// Pokémon page: one tile per card, version pips to check, tap on the image = detail sheet.
 import { getPokemon, ERAS } from './data.js';
 import { getCard, getSetNames, variantPrice, tcgplayerPrice } from './api.js';
-import { getEntries, versionsOf, progress } from './collection.js';
+import { getEntries, versionsOf, visibleVersions, progress } from './collection.js';
 import {
   getState, getCardState, isOwned, isHidden, isVariantHidden, toggleVariant, setVariant, setCondition,
   setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings,
@@ -73,53 +73,82 @@ function drawFilters() {
     </div>`;
 }
 
-function passesFilters(card, v) {
-  const owned = isOwned(card.id, v.key);
+// ---------- Grid ----------
+// One tile per card. Pips under the card = its versions (tap = owned or not). Tap on the image = detail sheet.
+const PIP = { normal: 'N', reverse: 'R', holo: 'H', firstEdition: '1st', wPromo: 'W' };
+const pipLabel = v => v.custom ? (v.label.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '★') : (PIP[v.key] ?? '?');
+
+// Lowest known USD price among versions; undefined = not loaded yet.
+function cardPrice(c, vs) {
+  const ps = vs.filter(v => !v.custom).map(v => priceOf(c, v.key));
+  if (ps.some(p => p === undefined)) return undefined;
+  const known = ps.filter(p => p != null);
+  return known.length ? Math.min(...known) : null;
+}
+
+function cardStatus(c, vs) {
+  const n = vs.filter(v => isOwned(c.id, v.key)).length;
+  return { n, total: vs.length };
+}
+
+function passesFilters(c, vs) {
+  const { n, total } = cardStatus(c, vs);
+  const byVersion = getState().settings.progressMode === 'version';
+  const owned = byVersion ? n === total : n > 0;
   if (filters.status === 'owned' && !owned) return false;
   if (filters.status === 'missing' && owned) return false;
-  if (filters.eras.size && !filters.eras.has(card.era)) return false;
+  if (filters.eras.size && !filters.eras.has(c.era)) return false;
   if (filters.maxPrice != null) {
-    const p = priceOf(card, v.key);
+    const p = cardPrice(c, vs);
     if (p != null && toDisplay(p) > filters.maxPrice) return false; // unknown price stays visible
   }
   return true;
 }
 
-// ---------- Grid ----------
 function drawGrid() {
   const visible = [], hidden = [];
   for (const c of cards) {
-    for (const v of versionsOf(c)) {
-      (isHidden(c.id) || isVariantHidden(c.id, v.key) ? hidden : visible).push([c, v]);
-    }
+    const vs = visibleVersions(c);
+    vs.length ? visible.push([c, vs]) : hidden.push(c);
   }
-  const shown = visible.filter(([c, v]) => passesFilters(c, v));
-  const unknown = filters.maxPrice != null ? shown.filter(([c, v]) => priceOf(c, v.key) === undefined).length : 0;
+  const shown = visible.filter(([c, vs]) => passesFilters(c, vs));
+  const unknown = filters.maxPrice != null ? shown.filter(([c, vs]) => cardPrice(c, vs) === undefined).length : 0;
+  const s = shown.length > 1 ? 's' : '';
 
   document.getElementById('grid-wrap').innerHTML = `
-    <p class="muted small grid-info">${shown.length} version${shown.length > 1 ? 's' : ''} affichée${shown.length > 1 ? 's' : ''}
+    <p class="muted small grid-info">${shown.length} carte${s} affichée${s}
       ${unknown ? ` · ${unknown} sans prix chargé` : ''}</p>
-    ${shown.length ? `<div class="card-grid">${shown.map(([c, v]) => tile(c, v)).join('')}</div>`
+    ${shown.length ? `<div class="card-grid">${shown.map(([c, vs]) => tile(c, vs)).join('')}</div>`
       : '<p class="empty">Aucune carte avec ces filtres.</p>'}
     ${hidden.length ? `
       <button class="btn-small toggle-hidden" id="toggle-hidden">
-        ${showHidden ? 'Cacher' : 'Voir'} les versions masquées (${hidden.length})</button>
-      ${showHidden ? `<div class="card-grid hidden-grid">${hidden.map(([c, v]) => tile(c, v)).join('')}</div>` : ''}` : ''}`;
+        ${showHidden ? 'Cacher' : 'Voir'} les cartes masquées (${hidden.length})</button>
+      ${showHidden ? `<div class="card-grid hidden-grid">${hidden.map(c => tile(c, [])).join('')}</div>` : ''}` : ''}`;
   drawProgress();
   observePrices();
 }
 
-function tile(c, v) {
-  const p = priceOf(c, v.key);
+function countBadge(n, total) {
+  return n > 0 && n < total ? `${n}/${total}` : '';
+}
+
+function tile(c, vs) {
+  const p = cardPrice(c, vs);
+  const { n, total } = cardStatus(c, vs);
   return `
-    <button class="card-tile ${isOwned(c.id, v.key) ? 'owned' : ''}" data-id="${esc(c.id)}" data-v="${esc(v.key)}">
-      <div class="card-frame">${cardImg(c)}${v.key !== 'normal' ? `<span class="v-badge ${v.custom ? 'custom' : ''}">${esc(v.label)}</span>` : ''}</div>
+    <div class="card-tile ${n ? 'owned' : ''}" data-id="${esc(c.id)}">
+      <button class="card-open" data-open aria-label="Détails">
+        <div class="card-frame">${cardImg(c)}<span class="count-badge">${countBadge(n, total)}</span></div>
+      </button>
       <div class="card-meta">
         <div class="card-set">${esc(setNames[c.setId] ?? c.setId)}</div>
-        <div class="card-sub">#${esc(c.localId)} · ${c.year || '?'} · ${esc(v.label)}</div>
+        <div class="card-sub">#${esc(c.localId)} · ${c.year || '?'}</div>
         <div class="card-price">${p ? money(p) : ''}</div>
       </div>
-    </button>`;
+      ${vs.length ? `<div class="pips">${vs.map(v => `
+        <button class="pip ${v.custom ? 'custom' : ''} ${isOwned(c.id, v.key) ? 'on' : ''}" data-v="${esc(v.key)}"
+          aria-label="${esc(v.label)}" title="${esc(v.label)}">${esc(pipLabel(v))}</button>`).join('')}</div>` : ''}
+    </div>`;
 }
 
 function drawProgress() {
@@ -130,33 +159,17 @@ function drawProgress() {
     <div class="bar"><div style="width:${pct}%"></div></div>`;
 }
 
-// Tap toggles a version; long press (450 ms) opens the detail sheet.
-function bindGrid() {
-  let timer = null, start = null, longPressed = false, target = null;
-  const cancel = () => { clearTimeout(timer); timer = null; };
+const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 
-  app.onpointerdown = e => {
-    target = e.target.closest('.card-tile');
-    if (!target) return;
-    start = { x: e.clientX, y: e.clientY }; longPressed = false;
-    timer = setTimeout(() => { longPressed = true; timer = null; openDetail(target.dataset.id); }, 450);
-  };
-  app.onpointermove = e => {
-    if (timer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) { cancel(); target = null; }
-  };
-  app.onpointerup = () => {
-    if (!target) return;
-    const wasTap = timer !== null && !longPressed;
-    cancel();
-    if (wasTap) tap(target);
-    target = null;
-  };
-  app.onpointercancel = () => { cancel(); target = null; };
+function bindGrid() {
   app.oncontextmenu = e => { if (e.target.closest('.card-tile')) e.preventDefault(); };
 
   app.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
+    const t = b.closest('.card-tile');
+    if (t && b.classList.contains('pip')) { tapPip(t, b); return; }
+    if (t && 'open' in b.dataset) { openDetail(t.dataset.id); return; }
     if (b.dataset.status) { filters.status = b.dataset.status; }
     else if (b.dataset.era) { filters.eras.has(b.dataset.era) ? filters.eras.delete(b.dataset.era) : filters.eras.add(b.dataset.era); }
     else if (b.dataset.currency) { updateSettings({ currency: b.dataset.currency }); }
@@ -173,13 +186,21 @@ function bindGrid() {
   };
 }
 
-function tap(el) {
-  const { id, v } = el.dataset;
-  toggleVariant(id, v);
-  if (filters.status !== 'all') { drawGrid(); return; }
-  el.classList.toggle('owned', isOwned(id, v));
+let redrawTimer = null;
+function tapPip(t, pip) {
+  const id = t.dataset.id, card = cards.find(c => c.id === id);
+  const wasOwned = t.classList.contains('owned');
+  toggleVariant(id, pip.dataset.v);
+  const on = isOwned(id, pip.dataset.v);
+  pip.classList.toggle('on', on);
+  if (on) replay(pip, 'pop');
+  const { n, total } = cardStatus(card, visibleVersions(card));
+  t.classList.toggle('owned', n > 0);
+  t.querySelector('.count-badge').textContent = countBadge(n, total);
+  if (n > 0 && !wasOwned) replay(t, 'pop');
   drawProgress();
-  if (isOwned(id, v)) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  // With a status filter the card may leave the grid: let the animation play first.
+  if (filters.status !== 'all') { clearTimeout(redrawTimer); redrawTimer = setTimeout(drawGrid, 600); }
 }
 
 // ---------- Prices: visible cards only, or all on demand ----------
@@ -199,9 +220,9 @@ function pump() {
 
 function fillPrices(id) {
   const card = cards.find(c => c.id === id);
-  app.querySelectorAll(`.card-tile[data-id="${CSS.escape(id)}"]`).forEach(t => {
-    const p = priceOf(card, t.dataset.v);
-    t.querySelector('.card-price').textContent = p ? money(p) : '';
+  app.querySelectorAll(`.card-tile[data-id="${CSS.escape(id)}"] .card-price`).forEach(el => {
+    const p = cardPrice(card, visibleVersions(card));
+    el.textContent = p ? money(p) : "";
   });
 }
 
