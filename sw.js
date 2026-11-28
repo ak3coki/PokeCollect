@@ -1,7 +1,7 @@
 // Service worker: app works offline and images load fast.
 // App files: network first (updates show up right away), cache as offline fallback.
 // Images (cards, artwork): cache first, kept up to MAX_IMAGES.
-const APP_CACHE = 'app-v2';
+const APP_CACHE = 'app-v3';
 const IMG_CACHE = 'img-v1';
 const MAX_IMAGES = 2000;
 const APP_FILES = [
@@ -10,7 +10,7 @@ const APP_FILES = [
   'js/pokemon-page.js', 'js/backup.js', 'js/dex-parse.js', 'js/dex-page.js',
   'data/pokemon.json', 'data/sets.json', 'data/ptcg-sets.json', 'data/dex-sets.json', 'icons/icon-192.png',
 ];
-const IMG_HOSTS = ['assets.tcgdex.net', 'images.pokemontcg.io', 'raw.githubusercontent.com'];
+const IMG_HOSTS = ['assets.tcgdex.net', 'images.pokemontcg.io', 'raw.githubusercontent.com']; // Limitless images (no CORS) go straight to the browser cache
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(APP_CACHE).then(c => c.addAll(APP_FILES)).then(() => self.skipWaiting()));

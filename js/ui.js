@@ -41,18 +41,27 @@ const rememberBad = url => {
   try { localStorage.setItem(BAD_KEY, JSON.stringify(Object.fromEntries([...bad].slice(-3000)))); } catch { /* full */ }
 };
 
-const PLACEHOLDER = '<div class="card-ph">Pas d’image</div>';
+const placeholder = label => `<div class="card-ph">Pas d’image${label ? `<small>${esc(label)}</small>` : ''}</div>`;
 export function cardImg(card, quality = 'low') {
+  const label = `${card.name ?? ''} · ${card.setId} #${card.localId}`;
   const [src, ...rest] = imageUrls(card, quality).filter(u => !bad.has(u));
-  if (!src) return PLACEHOLDER;
-  return `<img class="card-img" src="${src}" data-alt="${rest.join(' ')}" alt="" loading="lazy" draggable="false">`;
+  if (!src) return placeholder(label);
+  return `<img class="card-img" src="${src}" data-alt="${rest.join(' ')}" data-ph="${esc(label)}" alt="" loading="lazy" draggable="false">`;
 }
 
-document.addEventListener('error', e => {
-  const img = e.target;
-  if (!img.matches?.('img.card-img')) return;
+// Image failed: try the next source, or show the placeholder.
+function nextImage(img) {
   rememberBad(img.getAttribute('src'));
   const [next, ...rest] = (img.dataset.alt || '').split(' ').filter(Boolean);
   if (next) { img.dataset.alt = rest.join(' '); img.src = next; }
-  else img.outerHTML = PLACEHOLDER;
+  else img.outerHTML = placeholder(img.dataset.ph);
+}
+document.addEventListener('error', e => {
+  if (e.target.matches?.('img.card-img')) nextImage(e.target);
+}, true);
+// pokemontcg.io answers missing cards with a card-back picture (640×892) instead of an error.
+document.addEventListener('load', e => {
+  const img = e.target;
+  if (img.matches?.('img.card-img') && img.src.includes('images.pokemontcg.io')
+    && img.naturalWidth === 640 && img.naturalHeight === 892) nextImage(img);
 }, true);

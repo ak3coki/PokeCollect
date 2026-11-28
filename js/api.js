@@ -47,7 +47,7 @@ async function resolveSet(setId) {
   if (!getSet(setId)) {
     try {
       const d = await getJSON(`${API}/sets/${encodeURIComponent(setId)}`, 30 * DAY);
-      addSet(setId, [d.releaseDate ?? '', d.serie?.id ?? '']);
+      addSet(setId, [d.releaseDate ?? '', d.serie?.id ?? '', d.abbreviation?.official ?? '']);
     } catch { addSet(setId, ['', '']); }
   }
   return getSet(setId);
@@ -135,6 +135,12 @@ export function imageUrls(card, quality = 'low') {
   if (ps) {
     const num = /^\d+$/.test(card.localId) ? String(Number(card.localId)) : card.localId;
     urls.push(`https://images.pokemontcg.io/${ps}/${encodeURIComponent(num)}${quality === 'high' ? '_hires' : ''}.png`);
+  }
+  // Limitless TCG: recent sets and promos (e.g. MEGA promos that TCGdex has no image for).
+  const abbr = getSet(card.setId)?.[2];
+  if (abbr && /^\d+$/.test(card.localId)) {
+    const n = card.localId.padStart(3, '0');
+    urls.push(`https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/${abbr}/${abbr}_${n}_R_EN_${quality === 'high' ? 'LG' : 'SM'}.png`);
   }
   return urls;
 }

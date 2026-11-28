@@ -3,7 +3,7 @@ const base = new URL('../data/', import.meta.url);
 
 let pokemon = [];          // [[dexId, name, chainId]]
 const byDex = new Map();   // dexId -> { id, name, chain }
-let sets = {};             // setId -> [releaseDate, serieId]
+let sets = {};             // setId -> [releaseDate, serieId, officialAbbreviation]
 let ptcgSets = {};         // TCGdex setId -> pokemontcg.io setId (fallback images)
 let dexSets = {};          // Dex set prefix -> TCGdex setId (when it differs from pokemontcg.io)
 

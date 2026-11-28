@@ -40,7 +40,7 @@ async function buildSets() {
     const d = await get(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(s.id)}`);
     const serie = d.serie?.id ?? '';
     if (serie === 'tcgp') return; // TCG Pocket (digital game)
-    out[s.id] = [d.releaseDate ?? '', serie];
+    out[s.id] = [d.releaseDate ?? '', serie, d.abbreviation?.official ?? '']; // abbreviation: Limitless images
   });
   return out;
 }
@@ -70,6 +70,11 @@ await mkdir('data', { recursive: true });
 let sets;
 if (process.argv[2] === 'ptcg') {
   sets = JSON.parse(await readFile('data/sets.json', 'utf8'));
+} else if (process.argv[2] === 'sets') {
+  // `node tools/build-data.mjs sets` rebuilds only sets.json (new sets), then the ptcg table.
+  sets = await buildSets();
+  await writeFile('data/sets.json', JSON.stringify(sets));
+  console.log(`sets: ${Object.keys(sets).length}`);
 } else {
   const [pokemon, s] = await Promise.all([buildPokemon(), buildSets()]);
   sets = s;
