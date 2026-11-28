@@ -1,4 +1,5 @@
-import { getState, getList, createList, updateList, deleteList, addToList, removeFromList } from './store.js';
+import { getState, getList, createList, updateList, deleteList, addToList, removeFromList, updateSettings } from './store.js';
+import { getEntries, progress } from './collection.js';
 import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
 import { app, setHeader, esc, artwork } from './ui.js';
 import { renderPokemon } from './pokemon-page.js';
@@ -13,24 +14,29 @@ export function listMembers(list) {
 }
 
 const tile = id => `
-  <a class="poke-tile" href="#/pokemon/${id}">
+  <a class="poke-tile" href="#/pokemon/${id}" data-dex="${id}">
     <img src="${artwork(id)}" alt="" loading="lazy">
     <div class="name">${esc(pokeName(id))}</div>
+    <div class="mini-prog"><span>…</span><div class="bar mini"><div></div></div></div>
   </a>`;
 
 // ---------- Home ----------
+const entriesCache = new Map(); // dexId -> cards with versions (for progress)
+
 function renderHome() {
   setHeader('PokeCollect', false);
   const { lists } = getState();
   app.innerHTML = lists.map(list => {
     const members = listMembers(list);
     return `
-    <section class="list-card">
+    <section class="list-card" data-list="${list.id}">
       <div class="list-head">
         <h2>${esc(list.name)}</h2>
         <a class="btn-small" href="#/list/${list.id}">Modifier</a>
       </div>
-      ${members.length ? `<div class="poke-grid">${members.map(tile).join('')}</div>`
+      ${members.length ? `
+        <div class="list-prog"><span class="muted small">Calcul de la progression…</span><div class="bar"><div></div></div></div>
+        <div class="poke-grid">${members.map(tile).join('')}</div>`
         : '<p class="muted">Liste vide. Appuie sur « Modifier » pour ajouter des Pokémon.</p>'}
     </section>`;
   }).join('') + '<button class="btn-primary" id="new-list">+ Nouvelle liste</button>';
@@ -39,6 +45,84 @@ function renderHome() {
     const name = prompt('Nom de la nouvelle liste ?', 'Favoris');
     if (name === null) return;
     location.hash = `#/list/${createList(name).id}`;
+  };
+  updateHomeProgress();
+  loadHomeEntries(lists);
+}
+
+// Loads card lists of all Pokémon on the home page (cached), 3 at a time.
+async function loadHomeEntries(lists) {
+  const todo = [...new Set(lists.flatMap(listMembers))].filter(id => !entriesCache.has(id));
+  const worker = async () => {
+    while (todo.length) {
+      const id = todo.shift();
+      try {
+        entriesCache.set(id, await getEntries(id, up => { entriesCache.set(id, up); updateHomeProgress(); }));
+      } catch { /* offline: leave "…" */ }
+      updateHomeProgress();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+}
+
+function setBar(el, { owned, total, pct }) {
+  el.querySelector('span').textContent = `${owned}/${total}`;
+  el.querySelector('.bar > div').style.width = pct + '%';
+}
+
+function updateHomeProgress() {
+  if (location.hash && location.hash !== '#/') return;
+  app.querySelectorAll('.poke-tile[data-dex]').forEach(t => {
+    const cards = entriesCache.get(Number(t.dataset.dex));
+    if (cards) setBar(t.querySelector('.mini-prog'), progress(cards));
+  });
+  for (const list of getState().lists) {
+    const el = app.querySelector(`[data-list="${list.id}"] .list-prog`);
+    if (!el) continue;
+    const members = listMembers(list);
+    const loaded = members.filter(id => entriesCache.has(id));
+    const p = progress(loaded.flatMap(id => entriesCache.get(id)));
+    const mode = getState().settings.progressMode === 'version' ? 'versions' : 'cartes';
+    el.querySelector('span').innerHTML = `<b>${p.owned}</b> / ${p.total} ${mode} · ${p.pct}%`
+      + (loaded.length < members.length ? ` <span class="muted">(chargement ${loaded.length}/${members.length})</span>` : '');
+    el.querySelector('.bar > div').style.width = p.pct + '%';
+  }
+}
+
+// ---------- Settings ----------
+function renderSettings() {
+  setHeader('Réglages', true);
+  const s = getState().settings;
+  app.innerHTML = `
+    <section class="list-card form">
+      <h2>Prix</h2>
+      <div class="switch-row"><span>Devise affichée</span>
+        <div class="seg small-seg">${['CAD', 'USD'].map(c =>
+          `<button data-currency="${c}" class="${s.currency === c ? 'on' : ''}">${c}</button>`).join('')}</div>
+      </div>
+      <label class="field" style="margin-top:14px">Taux USD → CAD
+        <input id="rate" type="number" inputmode="decimal" step="0.01" min="0.5" max="3" value="${s.usdToCad}">
+      </label>
+      <p class="muted small">Les prix TCGplayer sont en dollars US, convertis avec ce taux.</p>
+    </section>
+    <section class="list-card form">
+      <h2>Progression</h2>
+      <div class="seg wide-seg">
+        <button data-mode="card" class="${s.progressMode === 'card' ? 'on' : ''}">Par carte</button>
+        <button data-mode="version" class="${s.progressMode === 'version' ? 'on' : ''}">Par version</button>
+      </div>
+      <p class="muted small">Par carte : une version possédée suffit. Par version : normale, reverse, holo… comptent chacune.</p>
+    </section>`;
+  app.onclick = e => {
+    const b = e.target.closest('button');
+    if (b?.dataset.currency) updateSettings({ currency: b.dataset.currency });
+    else if (b?.dataset.mode) updateSettings({ progressMode: b.dataset.mode });
+    else return;
+    renderSettings();
+  };
+  document.getElementById('rate').onchange = e => {
+    const v = parseFloat(e.target.value);
+    if (v > 0) updateSettings({ usdToCad: v }); else e.target.value = s.usdToCad;
   };
 }
 
@@ -119,10 +203,11 @@ function renderListEditor(id) {
 // ---------- Router ----------
 function route() {
   const [, page, arg] = location.hash.split('/');
-  for (const ev of ['onclick', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu']) app[ev] = null;
+  for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu']) app[ev] = null;
   window.scrollTo(0, 0);
   if (page === 'pokemon') renderPokemon(Number(arg));
   else if (page === 'list') renderListEditor(arg);
+  else if (page === 'settings') renderSettings();
   else renderHome();
 }
 

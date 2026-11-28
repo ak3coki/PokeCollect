@@ -135,3 +135,77 @@ export function imageUrls(card, quality = 'low') {
   }
   return urls;
 }
+
+// ---------- Variants ----------
+// Small computed results cached like API responses.
+async function cachedCompute(key, maxAge, compute) {
+  const url = `https://cache.local/${key}`;
+  if (memory.has(url)) return memory.get(url);
+  const cache = typeof caches !== 'undefined' ? await caches.open(CACHE) : null;
+  const hit = cache && await cache.match(url);
+  if (hit && Date.now() - Number(hit.headers.get('x-cached-at')) < maxAge) {
+    const data = await hit.json(); memory.set(url, data); return data;
+  }
+  const data = await compute();
+  cache?.put(url, new Response(JSON.stringify(data), { headers: { 'x-cached-at': String(Date.now()) } }));
+  memory.set(url, data);
+  return data;
+}
+
+// TCGdex variant flags for all cards of a Pokémon: { cardId: ["normal", "reverse", ...] }
+export function getTcgdexVariants(dexId) {
+  const { name } = getPokemon(dexId);
+  return cachedCompute(`tcgdex-variants-${dexId}`, 7 * DAY, async () => {
+    const out = {};
+    for (const filter of [`dexId:${dexId}`, `name:${JSON.stringify(name)}`]) {
+      for (let page = 1; page < 20; page++) {
+        const res = await fetch('https://api.tcgdex.net/v2/graphql', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ query: `{ cards(filters:{${filter}}, pagination:{page:${page},count:100}) { id variants { normal reverse holo firstEdition wPromo } } }` }),
+        });
+        const list = (await res.json()).data?.cards ?? [];
+        for (const c of list) out[c.id] = Object.keys(c.variants ?? {}).filter(k => c.variants[k]);
+        if (list.length < 100) break;
+      }
+    }
+    return out;
+  });
+}
+
+// pokemontcg.io: variants that TCGplayer actually sells, from its price keys.
+// { "ptcgSetId/number": ["normal", "reverse", ...] }. Server is unreliable: retries, then gives up.
+const PTCG_KEYS = {
+  normal: 'normal', holofoil: 'holo', unlimitedHolofoil: 'holo', reverseHolofoil: 'reverse',
+  '1stEditionHolofoil': 'firstEdition', '1stEditionNormal': 'firstEdition', '1stEdition': 'firstEdition',
+};
+const ptcgFetch = async url => {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
+      if (r.ok) return r.json();
+    } catch { /* retry */ }
+    await new Promise(res => setTimeout(res, 1500 * (i + 1)));
+  }
+  throw new Error('pokemontcg.io unavailable');
+};
+export function getPtcgVariants(dexId) {
+  return cachedCompute(`ptcg-variants-${dexId}`, 7 * DAY, async () => {
+    const out = {};
+    for (let page = 1; page < 10; page++) {
+      const j = await ptcgFetch(`https://api.pokemontcg.io/v2/cards?q=nationalPokedexNumbers:${dexId}&pageSize=250&page=${page}`);
+      for (const c of j.data) {
+        const keys = [...new Set(Object.keys(c.tcgplayer?.prices ?? {}).map(k => PTCG_KEYS[k]).filter(Boolean))];
+        if (keys.length) out[`${c.set.id}/${c.number}`] = keys;
+      }
+      if (page * 250 >= j.totalCount) break;
+    }
+    return out;
+  });
+}
+
+// Key of a TCGdex card in pokemontcg.io ("set/number"), or null.
+export function ptcgKey(card) {
+  const ps = getPtcgSet(card.setId);
+  if (!ps) return null;
+  return `${ps}/${/^\d+$/.test(card.localId) ? String(Number(card.localId)) : card.localId}`;
+}

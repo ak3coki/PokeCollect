@@ -178,3 +178,56 @@ input[type=search], .field input {
 }
 .condition input { flex: 1; min-width: 0; }
 .sheet .btn-danger { margin-top: 18px; }
+
+/* ---------- Step 5: filters, versions, settings ---------- */
+.settings-btn { margin-left: auto; font-size: 22px; text-decoration: none; padding: 0; }
+/* No native Safari menu / selection on long press */
+.poke-tile, .card-tile, .poke-tile img, .card-tile img {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+
+.filter-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.seg { display: inline-flex; background: var(--surface); border-radius: 999px; padding: 3px; }
+.seg button {
+  border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+}
+.seg button.on { background: var(--surface-2); color: var(--text); }
+.small-seg button { padding: 7px 10px; font-size: 12px; }
+.wide-seg { display: flex; } .wide-seg button { flex: 1; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 1px solid var(--surface-2); background: none; color: var(--muted);
+  border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.chip.on { background: var(--accent); border-color: var(--accent); color: #1a1a1a; }
+.price-max { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.price-max input {
+  width: 90px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--surface-2);
+  background: var(--bg); color: var(--text); font-size: 16px;
+}
+.btn-small:disabled { opacity: .6; }
+.grid-info { margin: 4px 0 10px; }
+
+.card-frame { position: relative; }
+.v-badge {
+  position: absolute; left: 4px; right: 4px; bottom: 4px; text-align: center;
+  background: rgba(61, 125, 202, .92); color: #fff; font-size: 9px; font-weight: 700;
+  border-radius: 4px; padding: 2px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v-badge.custom { background: rgba(168, 85, 247, .92); }
+
+.mini-prog { margin-top: 4px; font-size: 10px; color: var(--muted); }
+.bar.mini { height: 4px; margin-top: 2px; }
+.list-prog { margin-bottom: 12px; font-size: 14px; }
+.list-prog > span { display: block; margin-bottom: 6px; }
+
+.variant-row label { display: flex; align-items: center; gap: 10px; flex: 1; }
+.variant.is-hidden { opacity: .5; }
+.icon-mini {
+  border: 0; background: var(--bg); color: var(--muted); width: 32px; height: 32px; border-radius: 8px;
+  font-size: 15px; cursor: pointer; flex: none;
+}
+.add-version { margin: 4px 0 8px; }
+.variant-row > span.price { flex: none; }

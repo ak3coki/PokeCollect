@@ -1,5 +1,6 @@
 // Shared UI helpers.
 import { imageUrls } from './api.js';
+import { getState } from './store.js';
 
 export const app = document.getElementById('app');
 const titleEl = document.getElementById('title');
@@ -13,7 +14,17 @@ export function setHeader(title, back) {
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const artwork = id =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-export const money = p => p == null ? '' : `$${p < 10 ? p.toFixed(2) : Math.round(p)}`;
+// Prices come in USD (TCGplayer); shown in the chosen currency.
+export function toDisplay(usd) {
+  const { currency, usdToCad } = getState().settings;
+  return usd == null ? null : currency === 'CAD' ? usd * usdToCad : usd;
+}
+export function money(usd) {
+  const v = toDisplay(usd);
+  if (v == null) return '';
+  const prefix = getState().settings.currency === 'CAD' ? 'CA$' : 'US$';
+  return prefix + (v < 100 ? v.toFixed(2) : Math.round(v));
+}
 
 // ---- Card images with fallback (TCGdex -> pokemontcg.io -> placeholder) ----
 // Image URLs that failed are remembered for 14 days so they are not retried on every visit.
