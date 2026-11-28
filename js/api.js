@@ -81,6 +81,9 @@ export async function getPokemonCards(dexId) {
     || a.setId.localeCompare(b.setId) || num(a.localId) - num(b.localId));
 }
 
+// Cards of a set [{ id, localId, name, image }] (Dex import checks).
+export const getSetCards = setId => getJSON(`${API}/sets/${encodeURIComponent(setId)}`, 7 * DAY).then(d => d.cards ?? []);
+
 // Full card detail (set name, variants, prices). Prices refresh daily.
 export const getCard = id => getJSON(`${API}/cards/${encodeURIComponent(id)}`, DAY);
 

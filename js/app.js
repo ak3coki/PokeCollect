@@ -1,5 +1,6 @@
 import { getState, getList, createList, updateList, deleteList, addToList, removeFromList, updateSettings } from './store.js';
-import { getEntries, progress } from './collection.js';
+import { getEntries, progress, FAMILIES } from './collection.js';
+import { renderDex } from './dex-page.js';
 import {
   downloadExport, canShareFile, shareExport, readBackup, applyBackup,
   needsBackupReminder, ownedSummary, requestPersistence, isPersisted,
@@ -104,6 +105,8 @@ function updateHomeProgress() {
 }
 
 // ---------- Settings ----------
+const unmatchedCount = () => new Set(getState().dex.unmatched.map(r => r.id)).size;
+
 function renderSettings() {
   setHeader('Réglages', true);
   const s = getState().settings;
@@ -126,6 +129,17 @@ function renderSettings() {
         <button data-mode="version" class="${s.progressMode === 'version' ? 'on' : ''}">Par version</button>
       </div>
       <p class="muted small">Par carte : une version possédée suffit. Par version : normale, reverse, holo… comptent chacune.</p>
+    </section>
+    <section class="list-card form">
+      <h2>Types de versions affichés</h2>
+      <p class="muted small">Versions spéciales importées de Dex. Décochées : pas de pastille, pas comptées dans la progression, mais toujours enregistrées.</p>
+      ${FAMILIES.map(f => `<label class="switch-row"><span>${esc(f.label)}</span>
+        <input type="checkbox" data-family="${f.id}" ${s.hiddenFamilies.includes(f.id) ? '' : 'checked'}></label>`).join('')}
+    </section>
+    <section class="list-card form">
+      <h2>Dex</h2>
+      <a class="btn-primary file-btn" href="#/dex">Importer depuis Dex (CSV)</a>
+      ${unmatchedCount() ? `<p class="muted small">${unmatchedCount()} carte(s) Dex non reconnue(s) à associer : ouvre la page d’import.</p>` : ''}
     </section>
     <section class="list-card form">
       <h2>Sauvegarde</h2>
@@ -154,6 +168,13 @@ function renderSettings() {
     else if (b.id === 'share') await shareExport();
     else return;
     renderSettings();
+  };
+  app.onchange = e => {
+    const fam = e.target.dataset?.family;
+    if (!fam) return;
+    const hidden = new Set(getState().settings.hiddenFamilies);
+    e.target.checked ? hidden.delete(fam) : hidden.add(fam);
+    updateSettings({ hiddenFamilies: [...hidden] });
   };
   document.getElementById('import').onchange = async e => {
     const file = e.target.files[0];
@@ -254,11 +275,12 @@ function renderListEditor(id) {
 // ---------- Router ----------
 function route() {
   const [, page, arg] = location.hash.split('/');
-  for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu']) app[ev] = null;
+  for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange']) app[ev] = null;
   window.scrollTo(0, 0);
   if (page === 'pokemon') renderPokemon(Number(arg));
   else if (page === 'list') renderListEditor(arg);
   else if (page === 'settings') renderSettings();
+  else if (page === 'dex') renderDex();
   else renderHome();
 }
 

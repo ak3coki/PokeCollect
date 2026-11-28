@@ -5,11 +5,12 @@ let pokemon = [];          // [[dexId, name, chainId]]
 const byDex = new Map();   // dexId -> { id, name, chain }
 let sets = {};             // setId -> [releaseDate, serieId]
 let ptcgSets = {};         // TCGdex setId -> pokemontcg.io setId (fallback images)
+let dexSets = {};          // Dex set prefix -> TCGdex setId (when it differs from pokemontcg.io)
 
 export async function loadData() {
-  const [p, s, pt] = await Promise.all(['pokemon.json', 'sets.json', 'ptcg-sets.json']
+  const [p, s, pt, dx] = await Promise.all(['pokemon.json', 'sets.json', 'ptcg-sets.json', 'dex-sets.json']
     .map(f => fetch(new URL(f, base)).then(r => r.json())));
-  pokemon = p; sets = s; ptcgSets = pt;
+  pokemon = p; sets = s; ptcgSets = pt; dexSets = dx;
   for (const [id, name, chain] of p) byDex.set(id, { id, name, chain });
 }
 
@@ -24,6 +25,7 @@ export function evolutionLine(dexId) {
 
 export const getSet = setId => sets[setId];
 export const getPtcgSet = setId => ptcgSets[setId];
+export const setTables = () => ({ dexSets, ptcgSets });
 export const addSet = (setId, info) => { sets[setId] = info; };
 
 export const ERAS = ['WOTC', 'EX', 'DP', 'HGSS', 'BW', 'XY', 'SM', 'SWSH', 'SV', 'MEGA'];

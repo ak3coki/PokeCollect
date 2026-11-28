@@ -35,14 +35,30 @@ export async function getEntries(dexId, onUpgrade) {
 export function versionsOf(card) {
   const st = getCardState(card.id);
   const keys = new Set(card.baseVersions);
-  for (const k of Object.keys(st?.variants ?? {})) if (VARIANTS[k]) keys.add(k);
+  for (const k of [...Object.keys(st?.variants ?? {}), ...(st?.known ?? [])]) if (VARIANTS[k]) keys.add(k);
   const out = ORDER.filter(k => keys.has(k)).map(key => ({ key, label: VARIANTS[key], custom: false }));
   for (const c of st?.custom ?? []) out.push({ key: c.key, label: c.name, custom: true });
   return out;
 }
 
+// Families of custom version names (from Dex), each can be hidden in Settings.
+// First matching family wins (e.g. "Jumbo (Expansion Stamp)" is Jumbo).
+export const FAMILIES = [
+  { id: 'jumbo', label: 'Jumbo', re: /^jumbo/i },
+  { id: 'wcd', label: 'World Championships Deck / Battle Academy', re: /world championships deck|battle academy/i },
+  { id: 'ereader', label: 'Variantes e-Reader (« No e-Reader Logo »)', re: /e-reader/i },
+  { id: 'play', label: 'Tampons Play! Pokémon / League / Championships (y compris Staff)',
+    re: /play! pok|league|championship|staff|prerelease/i },
+  { id: 'stores', label: 'Tampons magasins et événements',
+    re: /eb games|gamestop|toys .?r.? us|build-a-bear|burger king|pok[eé]mon center|wizard world|distributor meeting|pok[eé]mon day|calendar|trick or trade|beginner.s session|tcg gym/i },
+  { id: 'holo', label: 'Holos spéciaux (Cosmos, Tinsel, Sheen, Sequin, Ball…)',
+    re: /cosmos|tinsel|sheen|sequin|vertical line|ball holo|cracked ice|galaxy|mirror/i },
+];
+export const familyOf = name => FAMILIES.find(f => f.re.test(name))?.id ?? null;
+export const isFamilyHidden = v => v.custom && getState().settings.hiddenFamilies.includes(familyOf(v.label));
+
 export const visibleVersions = card =>
-  isHidden(card.id) ? [] : versionsOf(card).filter(v => !isVariantHidden(card.id, v.key));
+  isHidden(card.id) ? [] : versionsOf(card).filter(v => !isVariantHidden(card.id, v.key) && !isFamilyHidden(v));
 
 // { owned, total } following the progress mode setting. Cards are de-duplicated by id
 // (a TAG TEAM card in two Pokémon of the same list counts once).

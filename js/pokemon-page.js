@@ -1,7 +1,7 @@
 // Pokémon page: one tile per card, version pips to check, tap on the image = detail sheet.
 import { getPokemon, ERAS } from './data.js';
 import { getCard, getSetNames, variantPrice, tcgplayerPrice } from './api.js';
-import { getEntries, versionsOf, visibleVersions, progress } from './collection.js';
+import { getEntries, versionsOf, visibleVersions, progress, isFamilyHidden } from './collection.js';
 import {
   getState, getCardState, isOwned, isHidden, isVariantHidden, toggleVariant, setVariant, setCondition,
   setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings,
@@ -280,11 +280,11 @@ async function openDetail(id) {
       ${detail ? '' : '<p class="muted">Prix indisponibles (hors ligne ?).</p>'}
       <h3>Versions</h3>
       ${versionsOf(card).map(v => {
-        const o = owned[v.key], hiddenV = isVariantHidden(id, v.key);
-        return `<div class="variant ${o ? 'on' : ''} ${hiddenV ? 'is-hidden' : ''}">
+        const o = owned[v.key], hiddenV = isVariantHidden(id, v.key), famHidden = isFamilyHidden(v);
+        return `<div class="variant ${o ? 'on' : ''} ${hiddenV || famHidden ? 'is-hidden' : ''}">
           <div class="variant-row">
             <label><input type="checkbox" data-variant="${esc(v.key)}" ${o ? 'checked' : ''}>
-              <span>${esc(v.label)}${hiddenV ? ' <small class="muted">(masquée)</small>' : ''}</span></label>
+              <span>${esc(v.label)}${o?.qty > 1 ? ` <b>×${o.qty}</b>` : ''}${hiddenV ? ' <small class="muted">(masquée)</small>' : famHidden ? ' <small class="muted">(type masqué dans Réglages)</small>' : ''}</span></label>
             <span class="price">${v.custom ? '' : money(priceOf(card, v.key)) || '—'}</span>
             ${v.custom
               ? `<button class="icon-mini" data-remove-custom="${esc(v.key)}" aria-label="Supprimer">🗑</button>`

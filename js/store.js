@@ -6,17 +6,21 @@
 //   lists: [{ id, name, pokemon: [dexId], includeEvolutions: bool }],
 //   cards: {
 //     [cardId]: {
-//       variants: { [variantKey]: { condition: "NM"|"LP"|"MP"|"HP"|"GRADED", grade: string|null, manualPrice: number|null } },
+//       variants: { [variantKey]: { condition: "NM"|"LP"|"MP"|"HP"|"GRADED", grade: string|null, manualPrice: number|null, qty?: number } },
 //       hidden: bool,              // whole card wrongly matched: excluded from grid and progress
 //       hiddenVariants: [key],     // single versions that don't really exist
-//       custom: [{ key, name }]    // versions created by hand (stamped, prerelease, cosmos holo…)
+//       custom: [{ key, name }],   // versions created by hand or by the Dex import (stamped, cosmos holo…)
+//       known: [key]               // standard versions known to exist (Dex import), even if not owned
 //     }
 //   },
 //   settings: {
 //     conditionCoefficients: { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25 },
 //     currency: "CAD" | "USD", usdToCad: 1.4,
-//     progressMode: "card" | "version"   // card: one version is enough; version: each version counts
-//   }
+//     progressMode: "card" | "version",  // card: one version is enough; version: each version counts
+//     hiddenFamilies: [family]           // custom version types not shown (see collection.js FAMILIES)
+//   },
+//   meta: { lastExportAt, unsavedSince },
+//   dex: { importedAt, unmatched: [row], japanese: [row], manual: { dexId: cardId }, ignored: { dexId: true } }
 // }
 // variantKey: "normal" | "reverse" | "holo" | "firstEdition" | "wPromo" (TCGdex names) or a custom key "c…".
 // Later: Dex CSV import, collection value, sync, badges all read/write this same object.
@@ -29,6 +33,7 @@ export const STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393,
 const DEFAULT_SETTINGS = {
   conditionCoefficients: { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25 },
   currency: 'CAD', usdToCad: 1.4, progressMode: 'card',
+  hiddenFamilies: ['jumbo', 'wcd', 'ereader'],
 };
 
 function defaultState() {
@@ -46,6 +51,7 @@ function withDefaults(s) {
   s.cards ??= {};
   // Backup tracking: last export, and since when cards changed without export.
   s.meta = { lastExportAt: null, unsavedSince: null, ...s.meta };
+  s.dex = { importedAt: null, unmatched: [], japanese: [], manual: {}, ignored: {}, ...s.dex };
   return s;
 }
 
@@ -80,14 +86,14 @@ export const getCardState = cardId => state.cards[cardId];
 
 function cardEntry(cardId) {
   const c = state.cards[cardId] ??= { variants: {}, hidden: false };
-  c.hiddenVariants ??= []; c.custom ??= [];
+  c.hiddenVariants ??= []; c.custom ??= []; c.known ??= [];
   return c;
 }
 
 // Drop entries that hold nothing anymore.
 function cleanup(cardId) {
   const c = state.cards[cardId];
-  if (c && !c.hidden && !Object.keys(c.variants).length && !c.hiddenVariants?.length && !c.custom?.length) {
+  if (c && !c.hidden && !Object.keys(c.variants).length && !c.hiddenVariants?.length && !c.custom?.length && !c.known?.length) {
     delete state.cards[cardId];
   }
 }
@@ -130,13 +136,44 @@ export function setVariantHidden(cardId, variant, hidden) {
   cleanup(cardId); saveCards();
 }
 
+let keySeq = 0;
+const newKey = () => 'c' + Date.now().toString(36) + (keySeq++).toString(36);
+
 export function addCustomVersion(cardId, name) {
   const c = cardEntry(cardId);
-  const key = 'c' + Date.now().toString(36);
-  c.custom.push({ key, name: name.trim().slice(0, 40) });
+  const key = newKey();
+  c.custom.push({ key, name: name.trim().slice(0, 80) });
   c.variants[key] = newVariant(); // created because you own it
   saveCards();
   return key;
+}
+
+// ---- Dex import ----
+// Where a Dex line lands: standard key, or the custom version with the same name (null if none yet).
+export function dexKey(cardId, v) {
+  if (v.key) return v.key;
+  const n = v.custom.toLowerCase();
+  return state.cards[cardId]?.custom?.find(x => x.name.toLowerCase() === n)?.key ?? null;
+}
+
+// Merges matched Dex lines without removing anything. lines: [{ cardId, v: {key}|{custom}, qty }]
+export function mergeDex(lines, dexInfo) {
+  for (const { cardId, v, qty } of lines) {
+    const c = cardEntry(cardId);
+    let key = dexKey(cardId, v);
+    if (!key) { key = newKey(); c.custom.push({ key, name: v.custom }); }
+    else if (v.key && !c.known.includes(key)) c.known.push(key);
+    if (qty > 0) {
+      const cur = c.variants[key] ??= newVariant();
+      cur.qty = Math.max(cur.qty ?? 1, qty);
+    }
+  }
+  Object.assign(state.dex, dexInfo);
+  saveCards();
+}
+
+export function updateDex(changes) {
+  Object.assign(state.dex, changes); save();
 }
 
 export function removeCustomVersion(cardId, key) {
