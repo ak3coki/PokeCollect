@@ -1,12 +1,12 @@
 // Collection tab: "Classeur" (binder pages of 9 pockets, swipe to turn) or "Grille" (Dex-style tiles).
 // Order: Pokémon of my lists in Pokédex order, then release date. Gen 1–9 buttons and a name search jump.
 import { getState, updateSettings, isOwned } from './store.js';
-import { visibleVersions, tierOfVersion, toggleVersion } from './collection.js';
+import { visibleVersions, tierOfVersion, toggleVersion, valueStats } from './collection.js';
 import { loadAllCards, genOf } from './allcards.js';
 import { getPokemon, ERAS } from './data.js';
 import { getSetNames } from './api.js';
 import { app, setHeader, esc, money, toDisplay, cardImg, artwork } from './ui.js';
-import { openCardSheet, openQuickMenu, tile, badges, cardStatus, cardPrice } from './pokemon-page.js';
+import { openCardSheet, openQuickMenu, tile, badges, cardStatus, cardPrice, valueLine } from './pokemon-page.js';
 
 const filters = { tier: 'all', eras: new Set(), maxPrice: null };
 let data = null, page = 0, token = 0;
@@ -51,7 +51,7 @@ function pockets() {
 export function renderCollection() {
   const t = ++token;
   setHeader('Collection', false);
-  app.innerHTML = '<div id="col-top"></div><div id="col-body"><p class="empty">Chargement des cartes…</p></div>';
+  app.innerHTML = '<div id="col-value"></div><div id="col-top"></div><div id="col-body"><p class="empty">Chargement des cartes…</p></div>';
   getSetNames().then(() => { if (t === token && data) drawBody(); }).catch(() => {}); // set names for cards without picture
   loadAllCards(d => {
     if (t !== token) return;
@@ -98,6 +98,11 @@ function drawBody(status = '') {
   const body = document.getElementById('col-body');
   if (!body) return;
   current = pockets();
+  const val = document.getElementById('col-value');
+  if (val) {
+    const v = valueStats(data.ids.flatMap(id => data.byDex[id] ?? []));
+    val.innerHTML = v.owned ? `<div class="col-value">${valueLine(v)}<a class="btn-small" href="#/review">Revue des états</a></div>` : '';
+  }
   const info = status ? `<p class="muted small">${esc(status)}</p>` : '';
   if (!current.list.length) { body.innerHTML = info + '<p class="empty">Aucune carte avec ces filtres.</p>'; return; }
   if (view() === 'binder') drawBinder(body, info); else drawGrid(body, info);

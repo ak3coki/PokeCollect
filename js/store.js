@@ -6,7 +6,8 @@
 //   lists: [{ id, name, pokemon: [dexId], includeEvolutions: bool }],
 //   cards: {
 //     [cardId]: {
-//       variants: { [variantKey]: { condition: "NM"|"LP"|"MP"|"HP"|"GRADED", grade: string|null, manualPrice: number|null, qty?: number } },
+//       variants: { [variantKey]: { condition: "NM"|"LP"|"MP"|"HP"|"DMG"|"GRADED", gradeCo: "PSA"|"CGC"|"BGS"|null,
+//                                  grade: string|null (note, "9"), gradedPrice: usd|null, manualPrice: number|null, qty?: number } },
 //       hidden: bool,              // whole card wrongly matched: excluded from grid and progress
 //       hiddenVariants: [key],     // single versions that don't really exist
 //       custom: [{ key, name }],   // versions created by hand or by the Dex import (stamped, cosmos holo…)
@@ -15,7 +16,7 @@
 //     }
 //   },
 //   settings: {
-//     conditionCoefficients: { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25 },
+//     conditionCoefficients: { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 },  // × TCGplayer price (≈ Near Mint)
 //     currency: "CAD" | "USD", usdToCad: 1.4,
 //     progressMode: "card" | "version",  // card: one version is enough; version: each version counts
 //     hiddenFamilies: [family]           // custom version types not shown (see collection.js FAMILIES)
@@ -36,7 +37,7 @@ export const STARTERS = [1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393,
   495, 498, 501, 650, 653, 656, 722, 725, 728, 810, 813, 816, 906, 909, 912];
 
 const DEFAULT_SETTINGS = {
-  conditionCoefficients: { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25 },
+  conditionCoefficients: { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 },
   currency: 'CAD', usdToCad: 1.4, progressMode: 'card',
   hiddenFamilies: ['jumbo', 'theme', 'asia', 'misprint'],
   rareAbove: 150, // CA$: a version worth more is "Rare / long terme"
@@ -62,7 +63,13 @@ function withDefaults(s) {
     s.settings.hiddenFamilies = [...h]; s.settings.scopeVersion = 2;
   }
   s.settings = { ...structuredClone(DEFAULT_SETTINGS), ...s.settings };
+  s.settings.conditionCoefficients = { ...DEFAULT_SETTINGS.conditionCoefficients, ...s.settings.conditionCoefficients };
   s.cards ??= {};
+  // Graded cards: old free text "PSA 9" -> company + note.
+  for (const c of Object.values(s.cards)) for (const v of Object.values(c.variants ?? {})) {
+    const m = v.condition === 'GRADED' && !v.gradeCo && String(v.grade ?? '').match(/^\s*(PSA|CGC|BGS)\s*(.*)$/i);
+    if (m) { v.gradeCo = m[1].toUpperCase(); v.grade = m[2].trim() || null; }
+  }
   // Backup tracking: last export, and since when cards changed without export.
   s.meta = { lastExportAt: null, unsavedSince: null, ...s.meta };
   s.dex = { importedAt: null, pricesAt: null, unmatched: [], japanese: [], manual: {}, ignored: {}, ...s.dex };
@@ -139,6 +146,15 @@ export function setCondition(cardId, variant, condition, grade = null) {
   const v = state.cards[cardId]?.variants[variant];
   if (!v) return;
   v.condition = condition; v.grade = condition === 'GRADED' ? grade : null;
+  if (condition !== 'GRADED') { v.gradeCo = null; v.gradedPrice = null; }
+  saveCards();
+}
+
+// Graded card details: { gradeCo, grade, gradedPrice (usd) } (only the fields given).
+export function setGrade(cardId, variant, changes) {
+  const v = state.cards[cardId]?.variants[variant];
+  if (!v) return;
+  Object.assign(v, changes, { condition: 'GRADED' });
   saveCards();
 }
 

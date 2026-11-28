@@ -222,6 +222,34 @@ export function priceInfo(card, v) {
 }
 export const priceUSD = (card, v) => priceInfo(card, v)?.usd ?? null;
 
+// ---- Value of what I own ----
+// NM value = price above (TCGplayer ≈ Near Mint). Real value = NM × coefficient of the condition (Réglages);
+// a graded card uses its price typed by hand (else its NM price). No condition = NM. USD, null if no price at all.
+export function versionValue(card, v, o = getCardState(card.id)?.variants?.[v.key]) {
+  const p = priceUSD(card, v), graded = o?.condition === 'GRADED' ? o.gradedPrice ?? null : null;
+  const coef = getState().settings.conditionCoefficients[o?.condition] ?? 1;
+  const nm = p ?? graded;
+  if (nm == null) return null;
+  return { nm, real: graded ?? (o?.condition === 'GRADED' ? p : p * coef) };
+}
+
+// Owned versions of cards (each card once): { nm, real, owned, unpriced } in USD.
+export function valueStats(cards) {
+  const out = { nm: 0, real: 0, owned: 0, unpriced: 0 }, seen = new Set();
+  for (const c of cards) {
+    if (seen.has(c.id) || isHidden(c.id)) continue;
+    seen.add(c.id);
+    const own = getCardState(c.id)?.variants ?? {};
+    for (const v of versionsOf(c)) {
+      if (!own[v.key]) continue;
+      out.owned++;
+      const val = versionValue(c, v, own[v.key]);
+      if (val) { out.nm += val.nm; out.real += val.real; } else out.unpriced++;
+    }
+  }
+  return out;
+}
+
 // ---- Master set: tiers and missing value ----
 
 // "core" or "rare": rare stamps/events (Staff, Championships…), Gold Star cards, or a price above the threshold.

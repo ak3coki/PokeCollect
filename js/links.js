@@ -26,6 +26,9 @@ function versionWords(v) {
 export const ebayQuery = (card, v) =>
   [card.name, cardNumber(card), versionWords(v), isPromoSet(card.setId) ? 'promo' : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 
+// eBay, graded card at its exact grade: "Torchic 69/106 PSA 9"
+export const gradedQuery = (card, o) => [card.name, cardNumber(card), o.gradeCo, o.grade].filter(Boolean).join(' ');
+
 // TCGplayer / PriceCharting search: with the set name.  "Torchic 69/106 Emerald"
 export const searchText = (card, v, setName) =>
   [card.name, cardNumber(card), setName, versionWords(v)].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();

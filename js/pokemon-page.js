@@ -3,18 +3,20 @@ import { getPokemon, ERAS } from './data.js';
 import { getSetNames } from './api.js';
 import {
   getEntries, versionsOf, visibleVersions, progress, isFamilyHidden, toggleVersion, tierOfVersion, masterStats, toCheck,
-  priceInfo, priceUSD,
+  priceInfo, priceUSD, versionValue, valueStats,
 } from './collection.js';
 import {
-  getState, getCardState, isOwned, isHidden, isVariantHidden, setVariant, setCondition, ensureCustom,
+  getState, getCardState, isOwned, isHidden, isVariantHidden, setVariant, setCondition, setGrade, ensureCustom,
   setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings, setManualPrice,
 } from './store.js';
 import { loadBulba, refreshBulba } from './bulba.js';
 import { linkItem } from './resolve.js';
-import { searchText, ebayQuery, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
+import { searchText, ebayQuery, gradedQuery, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
 import { app, setHeader, esc, money, toDisplay, cardImg } from './ui.js';
 
-const CONDITIONS = ['NM', 'LP', 'MP', 'HP', 'GRADED'];
+export const CONDITIONS = ['NM', 'LP', 'MP', 'HP', 'DMG', 'GRADED'];
+export const condLabel = c => ({ GRADED: 'Gradée', DMG: 'Damaged' }[c] ?? c);
+export const GRADERS = ['PSA', 'CGC', 'BGS'];
 
 // Filters stay the same while browsing between Pokémon.
 const filters = { status: 'all', tier: 'all', eras: new Set(), maxPrice: null };
@@ -259,7 +261,39 @@ function drawProgress() {
   document.getElementById('progress').innerHTML = `
     <div class="progress-text"><b>${owned}</b> / ${total} ${mode} <span class="muted">· ${pct}%</span></div>
     <div class="bar"><div style="width:${pct}%"></div></div>
+    ${valueLine(valueStats(cards))}
     ${masterLines(masterStats(cards))}`;
+}
+
+// "Valeur réelle CA$X · si tout NM CA$Y · N versions sans prix" (owned versions).
+export function valueLine(v, label = 'Valeur réelle') {
+  if (!v.owned) return '';
+  return `<div class="value-line"><span>${label} <b>${money(v.real)}</b></span>
+    <span class="muted">Valeur si tout NM ${money(v.nm)}${v.unpriced ? ` · ${v.unpriced} version${v.unpriced > 1 ? 's' : ''} sans prix` : ''}</span></div>`;
+}
+
+// Fields of a graded card: company, note, price typed by hand (display currency), eBay sales at that grade.
+export function gradedFields(card, key, o, rate) {
+  const q = o.gradeCo && o.grade ? gradedQuery(card, o) : null;
+  return `<div class="graded">
+    <select data-grade-co="${esc(key)}"><option value="">Société…</option>${GRADERS.map(g =>
+      `<option ${o.gradeCo === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
+    <input data-grade-note="${esc(key)}" placeholder="Note (ex. 9)" value="${esc(o.grade)}" maxlength="8" inputmode="decimal">
+    <input data-grade-price="${esc(key)}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Prix (${getState().settings.currency})"
+      value="${o.gradedPrice != null ? (o.gradedPrice * rate).toFixed(2) : ''}">
+    ${q ? `<a class="btn-small" href="${esc(ebayUrl(q, true))}" target="_blank" rel="noopener">eBay vendus « ${esc(q)} »</a>` : ''}
+  </div>`;
+}
+
+// Change handler for the graded fields; true when the event was one of them.
+export function onGradedChange(cardId, t, rate) {
+  if (t.dataset.gradeCo) setGrade(cardId, t.dataset.gradeCo, { gradeCo: t.value || null });
+  else if (t.dataset.gradeNote) setGrade(cardId, t.dataset.gradeNote, { grade: t.value.trim() || null });
+  else if (t.dataset.gradePrice) {
+    const val = parseFloat(t.value.replace(',', '.'));
+    setGrade(cardId, t.dataset.gradePrice, { gradedPrice: Number.isFinite(val) && val >= 0 ? val / rate : null });
+  } else return false;
+  return true;
 }
 
 // Two master set counters (versions) with the estimated price of what is missing.
@@ -480,8 +514,9 @@ export async function openCardSheet(card, onClose) {
               value="${manual != null ? (manual * rate).toFixed(2) : ''}" placeholder="${info ? (info.usd * rate).toFixed(2) : '—'}"></label>`}
           ${o ? `<div class="condition">
             <select data-cond="${esc(v.key)}">${CONDITIONS.map(c =>
-              `<option value="${c}" ${o.condition === c ? 'selected' : ''}>${c === 'GRADED' ? 'Gradée' : c}</option>`).join('')}</select>
-            ${o.condition === 'GRADED' ? `<input data-grade="${esc(v.key)}" placeholder="Note (ex. PSA 9)" value="${esc(o.grade)}" maxlength="20">` : ''}
+              `<option value="${c}" ${(o.condition ?? 'NM') === c ? 'selected' : ''}>${condLabel(c)}</option>`).join('')}</select>
+            ${(() => { const val = versionValue(card, v, o); return val && (o.condition ?? 'NM') !== 'NM' ? `<span class="muted small">Valeur réelle ${money(val.real)}</span>` : ''; })()}
+            ${o.condition === 'GRADED' ? gradedFields(card, v.key, o, rate) : ''}
           </div>` : ''}
         </div>`;
       }).join('')}
@@ -504,7 +539,7 @@ export async function openCardSheet(card, onClose) {
       setVariant(id, t.dataset.variant, t.checked);
     }
     else if (t.dataset.cond) setCondition(id, t.dataset.cond, t.value, getCardState(id).variants[t.dataset.cond].grade);
-    else if (t.dataset.grade) { setCondition(id, t.dataset.grade, 'GRADED', t.value.trim() || null); return; }
+    else if (onGradedChange(id, t, rate)) { /* saved */ }
     else if (t.dataset.manual) {
       const val = parseFloat(t.value.replace(',', '.'));
       setManualPrice(id, t.dataset.manual, Number.isFinite(val) && val >= 0 ? val / rate : null);

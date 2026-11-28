@@ -423,3 +423,28 @@ input[type=search], .field input {
 .mi-set, .mi-v { font-size: 12px; grid-column: 1; }
 .mi-v { color: var(--accent); }
 .seg button { white-space: nowrap; }
+
+/* Collection value (real / NM) */
+.value-line { display: flex; flex-direction: column; gap: 2px; font-size: 14px; margin: 6px 0; }
+.value-line b { color: var(--accent); }
+.value-line .muted { font-size: 12px; }
+.col-value { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.condition { flex-wrap: wrap; align-items: center; }
+.graded { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 6px; }
+.graded select, .graded input { flex: 1 1 80px; min-width: 0; background: var(--surface-2); color: var(--text);
+  border: 0; border-radius: 8px; padding: 8px; font-size: 16px; }
+.graded .btn-small { flex-basis: 100%; text-align: center; }
+.pct-input { width: 70px; background: var(--surface-2); color: var(--text); border: 0; border-radius: 8px; padding: 6px 8px; font-size: 16px; text-align: right; }
+/* Revue rapide des états */
+.rv-list { display: flex; flex-direction: column; gap: 8px; }
+.rv-row { display: flex; gap: 10px; background: var(--surface); border-radius: 12px; padding: 8px; }
+.rv-img { flex: 0 0 56px; padding: 0; border: 0; background: none; align-self: flex-start; }
+.rv-img img, .rv-img .card-ph { width: 56px; border-radius: 4px; display: block; }
+.rv-img .card-ph { height: 78px; font-size: 8px; overflow: hidden; }
+.rv-info { flex: 1; min-width: 0; }
+.rv-name { font-weight: 600; font-size: 14px; }
+.rv-conds { display: flex; gap: 4px; margin-top: 6px; }
+.rv-conds button { flex: 1; min-width: 0; padding: 7px 0; border: 0; border-radius: 8px; background: var(--surface-2);
+  color: var(--muted); font-size: 12px; font-weight: 600; }
+.rv-conds button.on { background: var(--accent); color: #111; }
+.mini-val { font-size: 11px; color: var(--accent); min-height: 14px; margin-top: 2px; }

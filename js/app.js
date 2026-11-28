@@ -1,13 +1,14 @@
 import { getState, getList, createList, updateList, deleteList, addToList, removeFromList, updateSettings } from './store.js';
-import { getEntries, progress, masterStats, FAMILIES } from './collection.js';
+import { getEntries, progress, masterStats, valueStats, FAMILIES } from './collection.js';
 import { renderDex } from './dex-page.js';
 import {
   downloadExport, canShareFile, shareExport, readBackup, applyBackup,
   needsBackupReminder, ownedSummary, requestPersistence, isPersisted,
 } from './backup.js';
 import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
-import { app, setHeader, esc, artwork } from './ui.js';
-import { renderPokemon, masterLines } from './pokemon-page.js';
+import { app, setHeader, esc, artwork, money } from './ui.js';
+import { renderPokemon, masterLines, valueLine, condLabel } from './pokemon-page.js';
+import { renderReview } from './review-page.js';
 import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
@@ -21,6 +22,7 @@ const tile = id => `
     <img src="${artwork(id)}" alt="" loading="lazy">
     <div class="name">${esc(pokeName(id))}</div>
     <div class="mini-prog"><span>…</span><div class="bar mini"><div></div></div></div>
+    <div class="mini-val"></div>
   </a>`;
 
 // ---------- Home ----------
@@ -34,7 +36,7 @@ function renderHome() {
       <span>💾 Pense à sauvegarder ta collection</span>
       <button class="btn-small" id="banner-export">Exporter</button>
     </div>` : '';
-  app.innerHTML = banner + lists.map(list => {
+  app.innerHTML = banner + '<div class="list-card" id="home-value"><p class="muted small">Calcul de la valeur…</p></div>' + lists.map(list => {
     const members = listMembers(list);
     return `
     <section class="list-card" data-list="${list.id}">
@@ -44,6 +46,7 @@ function renderHome() {
       </div>
       ${members.length ? `
         <div class="list-prog"><span class="muted small">Calcul de la progression…</span><div class="bar"><div></div></div></div>
+        <div class="list-value"></div>
         <div class="list-master"></div>
         <div class="poke-grid">${members.map(tile).join('')}</div>`
         : '<p class="muted">Liste vide. Appuie sur « Modifier » pour ajouter des Pokémon.</p>'}
@@ -88,7 +91,10 @@ function updateHomeProgress() {
   if (location.hash !== '#/lists') return;
   app.querySelectorAll('.poke-tile[data-dex]').forEach(t => {
     const cards = entriesCache.get(Number(t.dataset.dex));
-    if (cards) setBar(t.querySelector('.mini-prog'), progress(cards));
+    if (!cards) return;
+    setBar(t.querySelector('.mini-prog'), progress(cards));
+    const v = valueStats(cards);
+    t.querySelector('.mini-val').textContent = v.owned ? money(v.real) : '';
   });
   for (const list of getState().lists) {
     const el = app.querySelector(`[data-list="${list.id}"] .list-prog`);
@@ -102,6 +108,17 @@ function updateHomeProgress() {
     el.querySelector('.bar > div').style.width = p.pct + '%';
     const m = app.querySelector(`[data-list="${list.id}"] .list-master`);
     if (m && loaded.length) m.innerHTML = masterLines(masterStats(loaded.flatMap(id => entriesCache.get(id))));
+    const val = app.querySelector(`[data-list="${list.id}"] .list-value`);
+    if (val && loaded.length) val.innerHTML = valueLine(valueStats(loaded.flatMap(id => entriesCache.get(id))));
+  }
+  // Whole collection (Pokémon of all lists, each card once).
+  const all = [...new Set(getState().lists.flatMap(listMembers))], ready = all.filter(id => entriesCache.has(id));
+  const hv = document.getElementById('home-value');
+  if (hv && ready.length) {
+    const v = valueStats(ready.flatMap(id => entriesCache.get(id)));
+    hv.innerHTML = `<h2>Valeur de ma collection</h2>${valueLine(v) || '<p class="muted small">Aucune version cochée.</p>'}
+      ${ready.length < all.length ? `<p class="muted small">Chargement ${ready.length}/${all.length}…</p>` : ''}
+      <a class="btn-small" href="#/review">Revue rapide des états</a>`;
   }
 }
 
@@ -122,6 +139,14 @@ function renderSettings() {
         <input id="rate" type="number" inputmode="decimal" step="0.01" min="0.5" max="3" value="${s.usdToCad}">
       </label>
       <p class="muted small">Les prix TCGplayer sont en dollars US, convertis avec ce taux.</p>
+    </section>
+    <section class="list-card form">
+      <h2>Valeur selon l’état</h2>
+      <p class="muted small">Pourcentage du prix TCGplayer (≈ Near Mint) selon l’état de ta carte. Une version sans état compte comme NM. Une carte gradée utilise le prix que tu saisis.</p>
+      ${['NM', 'LP', 'MP', 'HP', 'DMG'].map(k => `<label class="switch-row"><span>${condLabel(k)}</span>
+        <span><input class="pct-input" type="number" inputmode="numeric" min="0" max="200" step="1" data-coef="${k}"
+          value="${Math.round(s.conditionCoefficients[k] * 100)}"> %</span></label>`).join('')}
+      <a class="btn-secondary file-btn" href="#/review" style="margin-top:10px">Revue rapide des états</a>
     </section>
     <section class="list-card form">
       <h2>Progression</h2>
@@ -184,6 +209,13 @@ function renderSettings() {
     renderSettings();
   };
   app.onchange = e => {
+    const coef = e.target.dataset?.coef;
+    if (coef) {
+      const v = parseFloat(e.target.value);
+      if (v >= 0) updateSettings({ conditionCoefficients: { ...s.conditionCoefficients, [coef]: v / 100 } });
+      else e.target.value = Math.round(s.conditionCoefficients[coef] * 100);
+      return;
+    }
     const fam = e.target.dataset?.family;
     if (!fam) return;
     const hidden = new Set(getState().settings.hiddenFamilies);
@@ -319,6 +351,7 @@ function route() {
   else if (page === 'dex') renderDex();
   else if (page === 'collection') renderCollection();
   else if (page === 'missing') renderMissing();
+  else if (page === 'review') renderReview();
   else renderHome();
 }
 
