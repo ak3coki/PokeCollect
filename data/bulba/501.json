@@ -1,0 +1,341 @@
+{
+ "dexId": 501,
+ "name": "Oshawott",
+ "source": "Bulbapedia",
+ "page": "Oshawott (TCG)",
+ "fetchedAt": "2026-11-28T15:22:23.838Z",
+ "cards": [
+  {
+   "title": "Oshawott (BW Promo 3)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "BW Black Star Promos",
+   "setLink": "",
+   "num": "BW03",
+   "tcgdexId": "bwp-BW03",
+   "card": {
+    "id": "bwp-BW03",
+    "localId": "BW03",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/bw/bwp/BW03",
+    "setId": "bwp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (BW Promo 3)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection",
+   "setLink": "",
+   "num": "4/12",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/e/eb/OshawottMcDonaldsCollection4.jpg"
+  },
+  {
+   "title": "Oshawott (BW Promo 3)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "21/25",
+   "tcgdexId": "2021swsh-21",
+   "card": {
+    "id": "2021swsh-21",
+    "localId": "21",
+    "name": "Oshawott",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (Black & White 27)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "Black & White",
+   "setLink": "",
+   "num": "27/114",
+   "tcgdexId": "bw1-27",
+   "card": {
+    "id": "bw1-27",
+    "localId": "27",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/bw/bw1/27",
+    "setId": "bw1"
+   },
+   "versions": [
+    {
+     "name": "Pokémon League",
+     "sig": "league",
+     "note": "Crosshatch Holo Pokémon League Oshawott Season (July 2011)",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Outstanding Oshawott Box exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Blue Assault",
+     "sig": "deck:blue assault",
+     "note": "Deck : Blue Assault",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Oshawott (Black & White 28)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "Black & White",
+   "setLink": "",
+   "num": "28/114",
+   "tcgdexId": "bw1-28",
+   "card": {
+    "id": "bw1-28",
+    "localId": "28",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/bw/bw1/28",
+    "setId": "bw1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (Black & White 28)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "37/113",
+   "tcgdexId": "bw11-37",
+   "card": {
+    "id": "bw11-37",
+    "localId": "37",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/37",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (BW Promo 8)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "BW Black Star Promos",
+   "setLink": "",
+   "num": "BW08",
+   "tcgdexId": "bwp-BW08",
+   "card": {
+    "id": "bwp-BW08",
+    "localId": "BW08",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/bw/bwp/BW08",
+    "setId": "bwp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (Boundaries Crossed 39)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "Boundaries Crossed",
+   "setLink": "",
+   "num": "39/149",
+   "tcgdexId": "bw7-39",
+   "card": {
+    "id": "bw7-39",
+    "localId": "39",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/bw/bw7/39",
+    "setId": "bw7"
+   },
+   "versions": [
+    {
+     "name": "Deck : Cold Fire",
+     "sig": "deck:cold fire",
+     "note": "Deck : Cold Fire",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Black & White - Basic Blue",
+     "sig": "deck:black & white - basic blue",
+     "note": "Deck : Black & White - Basic Blue",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Oshawott (Steam Siege 30)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "Steam Siege",
+   "setLink": "",
+   "num": "30/114",
+   "tcgdexId": "xy11-30",
+   "card": {
+    "id": "xy11-30",
+    "localId": "30",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/xy/xy11/30",
+    "setId": "xy11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (Vivid Voltage 33)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "Vivid Voltage",
+   "setLink": "",
+   "num": "033/185",
+   "tcgdexId": "swsh4-33",
+   "card": {
+    "id": "swsh4-33",
+    "localId": "33",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh4/33",
+    "setId": "swsh4"
+   },
+   "versions": [
+    {
+     "name": "Deck : Drednaw Theme Deck",
+     "sig": "deck:drednaw theme deck",
+     "note": "Deck : Drednaw Theme Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Oshawott (SWSH Promo 222)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH222",
+   "tcgdexId": "swshp-SWSH222",
+   "card": {
+    "id": "swshp-SWSH222",
+    "localId": "SWSH222",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH222",
+    "setId": "swshp"
+   },
+   "versions": [
+    {
+     "name": "Mirror Holo",
+     "sig": "mirror",
+     "note": "Mirror Holofoil Spring 2022 Collector Bundle / Spring 2022 Collector Chest",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holofoil Spring 2022 Collector Chest [2023 Rerelease]",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Oshawott (SWSH Promo 222)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "Astral Radiance",
+   "setLink": "",
+   "num": "041/189",
+   "tcgdexId": "swsh10-041",
+   "card": {
+    "id": "swsh10-041",
+    "localId": "041",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh10/041",
+    "setId": "swsh10"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (White Flare 21)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "White Flare",
+   "setLink": "",
+   "num": "021/086",
+   "tcgdexId": "sv10.5w-021",
+   "card": {
+    "id": "sv10.5w-021",
+    "localId": "021",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/sv/sv10.5w/021",
+    "setId": "sv10.5w"
+   },
+   "versions": [
+    {
+     "name": "Tinsel Holo",
+     "sig": "tinsel",
+     "note": "Tinsel Holo Black Bolt & White Flare Poster Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Oshawott (White Flare 21)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "White Flare",
+   "setLink": "",
+   "num": "105/086",
+   "tcgdexId": "sv10.5w-105",
+   "card": {
+    "id": "sv10.5w-105",
+    "localId": "105",
+    "name": "Oshawott",
+    "image": "https://assets.tcgdex.net/en/sv/sv10.5w/105",
+    "setId": "sv10.5w"
+   },
+   "versions": []
+  },
+  {
+   "title": "Oshawott (MEP Promo 51)",
+   "name": "Oshawott",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "051",
+   "tcgdexId": "mep-051",
+   "card": {
+    "id": "mep-051",
+    "localId": "051",
+    "name": "Oshawott",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/0/02/OshawottMEPPromo51.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Oshawott · McDonald's Collection #4/12",
+   "what": "carte",
+   "reason": "Set « McDonald's Collection » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

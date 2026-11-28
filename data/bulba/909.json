@@ -1,0 +1,308 @@
+{
+ "dexId": 909,
+ "name": "Fuecoco",
+ "source": "Bulbapedia",
+ "page": "Fuecoco (TCG)",
+ "fetchedAt": "2026-11-28T15:22:28.237Z",
+ "cards": [
+  {
+   "title": "Fuecoco (SVP Promo 2)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "002",
+   "tcgdexId": "svp-002",
+   "card": {
+    "id": "svp-002",
+    "localId": "002",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/svp/002",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco (Scarlet & Violet 36)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "Scarlet & Violet",
+   "setLink": "",
+   "num": "036/198",
+   "tcgdexId": "sv01-036",
+   "card": {
+    "id": "sv01-036",
+    "localId": "036",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/sv01/036",
+    "setId": "sv01"
+   },
+   "versions": [
+    {
+     "name": "Mirage Holo",
+     "sig": "mirage",
+     "note": "Mirage Holo Paldea Collection exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Asia",
+     "sig": "asia",
+     "note": "Pokémon Trading Card Game Beginner's Session exclusive (Malaysia/Singapore)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fuecoco (Scarlet & Violet 36)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2023",
+   "setLink": "",
+   "num": "002/015",
+   "tcgdexId": "2023sv-2",
+   "card": {
+    "id": "2023sv-2",
+    "localId": "2",
+    "name": "Fuecoco",
+    "image": null,
+    "setId": "2023sv"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco (Paldea Evolved 34)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "034/193",
+   "tcgdexId": "sv02-034",
+   "card": {
+    "id": "sv02-034",
+    "localId": "034",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/034",
+    "setId": "sv02"
+   },
+   "versions": [
+    {
+     "name": "Mirage Holo",
+     "sig": "mirage",
+     "note": "Mirage Holo Summer 2023 Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fuecoco (Paldea Evolved 34)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "079",
+   "tcgdexId": "svp-079",
+   "card": {
+    "id": "svp-079",
+    "localId": "079",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/svp/079",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco (Paldea Evolved 34)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "192",
+   "tcgdexId": "svp-192",
+   "card": {
+    "id": "svp-192",
+    "localId": "192",
+    "name": "Fuecoco",
+    "image": null,
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco (Paldea Evolved 35)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "035/193",
+   "tcgdexId": "sv02-035",
+   "card": {
+    "id": "sv02-035",
+    "localId": "035",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/035",
+    "setId": "sv02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco (Paldea Evolved 35)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "201/193",
+   "tcgdexId": "sv02-201",
+   "card": {
+    "id": "sv02-201",
+    "localId": "201",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/201",
+    "setId": "sv02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco (Paradox Rift 23)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "Paradox Rift",
+   "setLink": "",
+   "num": "023/182",
+   "tcgdexId": "sv04-023",
+   "card": {
+    "id": "sv04-023",
+    "localId": "023",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/sv04/023",
+    "setId": "sv04"
+   },
+   "versions": [
+    {
+     "name": "\"1\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "sig": "ba:1armarougedeckstampbattleacademy2024exclusive",
+     "note": "\"1\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "\"14\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "sig": "ba:14armarougedeckstampbattleacademy2024exclusive",
+     "note": "\"14\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "\"17\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "sig": "ba:17armarougedeckstampbattleacademy2024exclusive",
+     "note": "\"17\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "\"42\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "sig": "ba:42armarougedeckstampbattleacademy2024exclusive",
+     "note": "\"42\" Armarouge Deck stamp Battle Academy 2024 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Trick or Trade",
+     "sig": "trickortrade",
+     "note": "Pikachu jack-o'-lantern stamp Trick or Trade BOOster Bundle 2024 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Battle Academy 2024",
+     "sig": "deck:battle academy 2024",
+     "note": "Deck : Battle Academy 2024",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fuecoco (Surging Sparks 29)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "Surging Sparks",
+   "setLink": "",
+   "num": "029/191",
+   "tcgdexId": "sv08-029",
+   "card": {
+    "id": "sv08-029",
+    "localId": "029",
+    "name": "Fuecoco",
+    "image": "https://assets.tcgdex.net/en/sv/sv08/029",
+    "setId": "sv08"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco (MEP Promo 62)",
+   "name": "Fuecoco",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "062",
+   "tcgdexId": "mep-062",
+   "card": {
+    "id": "mep-062",
+    "localId": "062",
+    "name": "Fuecoco",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/8/81/FuecocoMEPPromo62.jpg"
+  },
+  {
+   "title": "Fuecoco ex (30th Celebration 15)",
+   "name": "Fuecoco ex",
+   "star": false,
+   "tier": "core",
+   "set": "30th Celebration",
+   "setLink": "",
+   "num": "015/128",
+   "tcgdexId": "30th-015",
+   "card": {
+    "id": "30th-015",
+    "localId": "015",
+    "name": "Fuecoco ex",
+    "image": "https://assets.tcgdex.net/en/me/30th/015",
+    "setId": "30th"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fuecoco ex (30th Celebration 15)",
+   "name": "Fuecoco ex",
+   "star": false,
+   "tier": "core",
+   "set": "30th Celebration",
+   "setLink": "",
+   "num": "147/128",
+   "tcgdexId": "30th-147",
+   "card": {
+    "id": "30th-147",
+    "localId": "147",
+    "name": "Fuecoco ex",
+    "image": "https://assets.tcgdex.net/en/me/30th/147",
+    "setId": "30th"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Fuecoco · Surging Sparks #029/191",
+   "what": "Pokémon Horizons Logo Best Buy exclusive",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  }
+ ]
+}

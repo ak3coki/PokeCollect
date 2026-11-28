@@ -10,16 +10,22 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
     gblnamespace: 0, prop: 'categories', cllimit: 'max', redirects: 1 }, 'links ' + title)).query?.pages
     ?.map(p => ({ title: p.title, categories: (p.categories ?? []).map(c => c.title.replace(/^Category:/, '')) })) ?? [];
 
-  const tcgdexSet = setName => {
-    if (aliases[setName]) return aliases[setName];
+  // Verified aliases (data/bulba-sets.json): "Set | Set link" (half decks share names across kits),
+  // "Set #PREFIX" (sub-sets numbered GG…, SV…), or "Set".
+  const tcgdexSet = (setName, setLink, num) => {
+    const prefix = String(num ?? '').match(/^[A-Z]+/i)?.[0];
+    const a = aliases[`${setName} | ${setLink}`] ?? (prefix && aliases[`${setName} #${prefix.toUpperCase()}`]) ?? aliases[setName];
+    if (a) return a;
     const m = tdSets.filter(s => normSet(s.name) === normSet(setName));
     return m.length === 1 ? m[0].id : null;
   };
   const setCards = {};
+  // Same set + same number; the TCGdex name must also contain the Pokémon (guards against a wrong alias).
+  const simple = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const tcgdexCard = async (setId, num) => {
     setCards[setId] ??= (await tcgdex(`sets/${encodeURIComponent(setId)}`)).cards ?? [];
     const m = setCards[setId].filter(c => normNum(c.localId) === normNum(num));
-    return m.length === 1 ? m[0] : null;
+    return m.length === 1 && simple(m[0].name).includes(simple(name)) ? m[0] : null;
   };
 
   const text = await wikitext(`${name} (TCG)`);
@@ -34,7 +40,7 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
     for (const p of b.prints) {
       onProgress?.(++done, total);
       const label = `${b.name} · ${p.setLink ? `${p.set} (${p.setLink})` : p.set} #${p.num}`;
-      const setId = tcgdexSet(p.set) ?? (p.setLink ? tcgdexSet(p.setLink) : null);
+      const setId = tcgdexSet(p.set, p.setLink, p.num) ?? (p.setLink ? tcgdexSet(p.setLink, '', p.num) : null);
       const card = setId ? await tcgdexCard(setId, p.num) : null;
       const entry = {
         title: b.title, name: b.name, star: b.star, tier: b.star ? 'rare' : 'core', set: p.set, setLink: p.setLink, num: p.num,
@@ -69,7 +75,7 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
         if (files.length === 1) entry.imageFile = files[0];
       }
       if (!setId) toCheck.push({ card: label, what: 'carte', reason: `Set « ${p.setLink || p.set} » introuvable dans TCGdex (deck ou set absent)` });
-      else if (!card) toCheck.push({ card: label, what: 'carte', reason: `Numéro ${p.num} introuvable dans le set TCGdex ${setId}` });
+      else if (!card) toCheck.push({ card: label, what: 'carte', reason: `Numéro ${p.num} introuvable dans le set TCGdex ${setId} (ou nom différent)` });
       cards.push(entry);
     }
   }

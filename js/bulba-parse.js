@@ -153,13 +153,13 @@ const TOKENS = [
   ['prerelease', /pre-?release/i],
   ['league', /\bleague\b/i],
   ['play', /play! ?pok[eé]mon/i],
-  ['worlds', /world championships?(?! deck)|\bworlds\b/i],
+  ['worlds', /world championships?\b(?! deck)|\bworlds\b/i],
   ['nationals', /national championships?|\bnationals\b/i],
   ['regionals', /regional championships?|\bregionals\b/i],
   ['states', /state(?:s|\/province)? championships?/i],
   ['city', /city championships?/i],
-  ['championships', /championships?/i],
-  ['wizardworld', /wizard world/i],
+  ['championships', /championships?\b(?! deck)/i],
+  ['wizardworld', /wizard world/i], ['gencon', /gen ?con/i],
   ['pokemonday', /pok[eé]mon day/i],
   ['distributor', /distributor meeting/i],
   ['ebgames', /eb games/i], ['gamestop', /gamestop/i], ['toysrus', /toys .?r.? us/i],
@@ -170,20 +170,21 @@ const TOKENS = [
   ['jumbo', /\bjumbo\b/i],
   ['cosmos', /cosmos/i], ['sheen', /sheen/i], ['crosshatch', /crosshatch/i], ['tinsel', /tinsel/i],
   ['sequin', /sequin/i], ['crackedice', /cracked ice/i], ['confetti', /confetti/i], ['mirror', /mirror holo/i],
+  ['waterweb', /water web/i], ['mirage', /mirage holo/i],
   ['reverse', /reverse holo/i],
   ['asia', /\basia\b|asian|indonesia|malaysia|singapore|philippines|thailand|taiwan|korea/i],
   ['misprint', /misprint|error/i],
 ];
-const HOLO = new Set(['cosmos', 'sheen', 'crosshatch', 'tinsel', 'sequin', 'crackedice', 'confetti', 'mirror']);
+const HOLO = new Set(['cosmos', 'sheen', 'crosshatch', 'tinsel', 'sequin', 'crackedice', 'confetti', 'mirror', 'waterweb', 'mirage']);
 const LABEL = {
   staff: 'Staff', prerelease: 'Prerelease', league: 'Pokémon League', play: 'Play! Pokémon', worlds: 'World Championships',
   nationals: 'National Championships', regionals: 'Regional Championships', states: 'State Championships',
-  city: 'City Championships', championships: 'Championships', wizardworld: 'Wizard World', pokemonday: 'Pokémon Day',
+  city: 'City Championships', championships: 'Championships', wizardworld: 'Wizard World', gencon: 'GenCon', pokemonday: 'Pokémon Day',
   distributor: 'Distributor Meeting', ebgames: 'EB Games', gamestop: 'GameStop', toysrus: 'Toys "R" Us',
   buildabear: 'Build-A-Bear Workshop', burgerking: 'Burger King', pokemoncenter: 'Pokémon Center', calendar: 'Calendar',
   trickortrade: 'Trick or Trade', gym: 'Pokémon TCG Gym', expansionstamp: 'Expansion Stamp', noereader: 'No e-Reader Logo', jumbo: 'Jumbo',
   cosmos: 'Cosmos Holo', sheen: 'Sheen Holo', crosshatch: 'Crosshatch Holo', tinsel: 'Tinsel Holo', sequin: 'Sequin Holo',
-  crackedice: 'Cracked Ice Holo', confetti: 'Confetti Holo', mirror: 'Mirror Holo', reverse: 'Reverse Holo',
+  crackedice: 'Cracked Ice Holo', confetti: 'Confetti Holo', mirror: 'Mirror Holo', waterweb: 'Water Web Holo', mirage: 'Mirage Holo', reverse: 'Reverse Holo',
   asia: 'Asia', misprint: 'Misprint',
 };
 
@@ -197,6 +198,8 @@ export function tokensOf(text) {
 // ("Staff Crosshatch Holo City Championships promo" = Dex "City Championships (Staff)").
 // "Reverse" always counts (Dex has both "Normal (No e-Reader Logo)" and "Reverse Holo (No e-Reader Logo)").
 export function signature(text) {
+  // Battle Academy: each numbered deck stamp is its own version.
+  if (/battle academy/i.test(text)) return 'ba:' + plain(text).toLowerCase().replace(/[^a-z0-9]/g, '');
   if (/world championships? deck/i.test(text)) return 'wcd:' + plain(text).toLowerCase().replace(/^.*?deck(?: \d{4})?:?\s*/, '').replace(/\s+by\s+.*$/, '').replace(/[^a-z0-9]/g, '');
   const toks = tokensOf(text);
   const events = toks.filter(t => !HOLO.has(t) && t !== 'reverse');
@@ -205,7 +208,7 @@ export function signature(text) {
 }
 
 export function displayName(text) {
-  if (/^wcd:/.test(signature(text) ?? '')) return text;
+  if (/^(wcd|ba):/.test(signature(text) ?? '')) return plain(text);
   const toks = tokensOf(text);
   const events = toks.filter(t => !HOLO.has(t) && t !== 'staff');
   const holo = toks.filter(t => HOLO.has(t) || t === 'reverse');
@@ -213,7 +216,7 @@ export function displayName(text) {
   return toks.includes('staff') ? `${main || 'Promo'} (Staff)` : main;
 }
 
-const RARE = new Set(['staff', 'distributor', 'wizardworld', 'pokemonday', 'worlds', 'nationals', 'regionals', 'states',
+const RARE = new Set(['staff', 'distributor', 'wizardworld', 'gencon', 'pokemonday', 'worlds', 'nationals', 'regionals', 'states',
   'city', 'championships', 'toysrus', 'buildabear', 'burgerking']);
 export const tierOf = (text, { star = false } = {}) => star || tokensOf(text).some(t => RARE.has(t)) ? 'rare' : 'core';
 

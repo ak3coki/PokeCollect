@@ -1,0 +1,475 @@
+{
+ "dexId": 258,
+ "name": "Mudkip",
+ "source": "Bulbapedia",
+ "page": "Mudkip (TCG)",
+ "fetchedAt": "2026-11-28T15:22:20.806Z",
+ "cards": [
+  {
+   "title": "Mudkip (EX Ruby & Sapphire 59)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "EX Ruby & Sapphire",
+   "setLink": "",
+   "num": "59/109",
+   "tcgdexId": "ex1-59",
+   "card": {
+    "id": "ex1-59",
+    "localId": "59",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/ex/ex1/59",
+    "setId": "ex1"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Series|First Partner Packs|Hoenn First Partner Pack",
+     "tier": "core"
+    },
+    {
+     "name": "World Championships Deck: Rocky Beach",
+     "sig": "wcd:rockybeach",
+     "note": "World Championships Deck: Rocky Beach",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Mudkip (EX Ruby & Sapphire 60)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "EX Ruby & Sapphire",
+   "setLink": "",
+   "num": "60/109",
+   "tcgdexId": "ex1-60",
+   "card": {
+    "id": "ex1-60",
+    "localId": "60",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/ex/ex1/60",
+    "setId": "ex1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (EX Ruby & Sapphire 60)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "005",
+   "tcgdexId": "np-5",
+   "card": {
+    "id": "np-5",
+    "localId": "5",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/pop/np/5",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (EX Ruby & Sapphire 60)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "010",
+   "tcgdexId": "np-10",
+   "card": {
+    "id": "np-10",
+    "localId": "10",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/pop/np/10",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (EX Dragon 65)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "EX Dragon",
+   "setLink": "",
+   "num": "65/97",
+   "tcgdexId": "ex3-65",
+   "card": {
+    "id": "ex3-65",
+    "localId": "65",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/ex/ex3/65",
+    "setId": "ex3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (Nintendo Promo 18)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "018",
+   "tcgdexId": "np-18",
+   "card": {
+    "id": "np-18",
+    "localId": "18",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/pop/np/18",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (Creator Contest 4)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Poké Card Creator Pack",
+   "setLink": "",
+   "num": "4/5",
+   "tcgdexId": "ex5.5-4",
+   "card": {
+    "id": "ex5.5-4",
+    "localId": "4",
+    "name": "Mudkip",
+    "image": null,
+    "setId": "ex5.5"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/c/cc/MudkipCreatorContest4.png"
+  },
+  {
+   "title": "Mudkip (EX Emerald 56)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "EX Emerald",
+   "setLink": "",
+   "num": "56/106",
+   "tcgdexId": "ex9-56",
+   "card": {
+    "id": "ex9-56",
+    "localId": "56",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/ex/ex9/56",
+    "setId": "ex9"
+   },
+   "versions": [
+    {
+     "name": "Wizard World",
+     "sig": "wizardworld",
+     "note": "Wizard World Philadelphia promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Deck : Hydrobloom",
+     "sig": "deck:hydrobloom",
+     "note": "Deck : Hydrobloom",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Feraligatr ex Epic Collection Deck",
+     "sig": "deck:feraligatr ex epic collection deck",
+     "note": "Deck : Feraligatr ex Epic Collection Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Mudkip (POP Series 4 11)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 4",
+   "setLink": "",
+   "num": "11/17",
+   "tcgdexId": "pop4-11",
+   "card": {
+    "id": "pop4-11",
+    "localId": "11",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/pop/pop4/11",
+    "setId": "pop4"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo EX Value Set (March 2007)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Mudkip (EX Crystal Guardians 57)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "57/100",
+   "tcgdexId": "ex14-57",
+   "card": {
+    "id": "ex14-57",
+    "localId": "57",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/57",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (EX Crystal Guardians 58)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "58/100",
+   "tcgdexId": "ex14-58",
+   "card": {
+    "id": "ex14-58",
+    "localId": "58",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/58",
+    "setId": "ex14"
+   },
+   "versions": [
+    {
+     "name": "Deck : Earth Shower",
+     "sig": "deck:earth shower",
+     "note": "Deck : Earth Shower",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Mudkip (Great Encounters 80)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Great Encounters",
+   "setLink": "",
+   "num": "80/106",
+   "tcgdexId": "dp4-80",
+   "card": {
+    "id": "dp4-80",
+    "localId": "80",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/dp/dp4/80",
+    "setId": "dp4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (Supreme Victors 116)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Supreme Victors",
+   "setLink": "",
+   "num": "116/147",
+   "tcgdexId": "pl3-116",
+   "card": {
+    "id": "pl3-116",
+    "localId": "116",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/pl/pl3/116",
+    "setId": "pl3"
+   },
+   "versions": [
+    {
+     "name": "Deck : Overflow",
+     "sig": "deck:overflow",
+     "note": "Deck : Overflow",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Mudkip (XY Promo 38)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY38",
+   "tcgdexId": "xyp-XY38",
+   "card": {
+    "id": "xyp-XY38",
+    "localId": "XY38",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY38",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (XY Promo 38)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Primal Clash",
+   "setLink": "",
+   "num": "33/160",
+   "tcgdexId": "xy5-33",
+   "card": {
+    "id": "xy5-33",
+    "localId": "33",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/xy/xy5/33",
+    "setId": "xy5"
+   },
+   "versions": [
+    {
+     "name": "Sheen Holo",
+     "sig": "sheen",
+     "note": "Sheen Holo Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Mudkip (XY Promo 38)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2015",
+   "setLink": "",
+   "num": "5/12",
+   "tcgdexId": "2015xy-5",
+   "card": {
+    "id": "2015xy-5",
+    "localId": "5",
+    "name": "Mudkip",
+    "image": null,
+    "setId": "2015xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (XY Promo 38)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "19/25",
+   "tcgdexId": "2021swsh-19",
+   "card": {
+    "id": "2021swsh-19",
+    "localId": "19",
+    "name": "Mudkip",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (Celestial Storm 32)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Celestial Storm",
+   "setLink": "",
+   "num": "32/168",
+   "tcgdexId": "sm7-32",
+   "card": {
+    "id": "sm7-32",
+    "localId": "32",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/sm/sm7/32",
+    "setId": "sm7"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (Celestial Storm 33)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Celestial Storm",
+   "setLink": "",
+   "num": "33/168",
+   "tcgdexId": "sm7-33",
+   "card": {
+    "id": "sm7-33",
+    "localId": "33",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/sm/sm7/33",
+    "setId": "sm7"
+   },
+   "versions": [
+    {
+     "name": "Deck : Hydro Fury",
+     "sig": "deck:hydro fury",
+     "note": "Deck : Hydro Fury",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Mudkip (Fusion Strike 62)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "Fusion Strike",
+   "setLink": "",
+   "num": "062/264",
+   "tcgdexId": "swsh8-62",
+   "card": {
+    "id": "swsh8-62",
+    "localId": "62",
+    "name": "Mudkip",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh8/62",
+    "setId": "swsh8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Mudkip (MEP Promo 57)",
+   "name": "Mudkip",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "057",
+   "tcgdexId": "mep-057",
+   "card": {
+    "id": "mep-057",
+    "localId": "057",
+    "name": "Mudkip",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/6/63/MudkipMEPPromo57.jpg"
+  },
+  {
+   "title": "Mudkip ☆ (EX Team Rocket Returns 107)",
+   "name": "Mudkip ☆",
+   "star": true,
+   "tier": "rare",
+   "set": "EX Team Rocket Returns",
+   "setLink": "",
+   "num": "107/109",
+   "tcgdexId": "ex7-107",
+   "card": {
+    "id": "ex7-107",
+    "localId": "107",
+    "name": "Mudkip ☆",
+    "image": "https://assets.tcgdex.net/en/ex/ex7/107",
+    "setId": "ex7"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": []
+}

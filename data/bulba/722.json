@@ -1,0 +1,503 @@
+{
+ "dexId": 722,
+ "name": "Rowlet",
+ "source": "Bulbapedia",
+ "page": "Rowlet (TCG)",
+ "fetchedAt": "2026-11-28T15:22:26.249Z",
+ "cards": [
+  {
+   "title": "Rowlet (SM Promo 1)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM01",
+   "tcgdexId": "smp-SM01",
+   "card": {
+    "id": "smp-SM01",
+    "localId": "SM01",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM01",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Sun & Moon 9)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Sun & Moon",
+   "setLink": "",
+   "num": "9/149",
+   "tcgdexId": "sm1-9",
+   "card": {
+    "id": "sm1-9",
+    "localId": "9",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sm/sm1/9",
+    "setId": "sm1"
+   },
+   "versions": [
+    {
+     "name": "Water Web Holo",
+     "sig": "waterweb",
+     "note": "Water Web Holo Alola Collection (Solgaleo version) exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Decidueye-GX Premium Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Rowlet (Sun & Moon 9)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM22",
+   "tcgdexId": "smp-SM22",
+   "card": {
+    "id": "smp-SM22",
+    "localId": "SM22",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM22",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Sun & Moon 9)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2017",
+   "setLink": "",
+   "num": "1/12",
+   "tcgdexId": "2017sm-1",
+   "card": {
+    "id": "2017sm-1",
+    "localId": "1",
+    "name": "Rowlet",
+    "image": null,
+    "setId": "2017sm"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Sun & Moon 9)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Hidden Fates",
+   "setLink": "",
+   "num": "SV2/SV94",
+   "tcgdexId": "sma-SV2",
+   "card": {
+    "id": "sma-SV2",
+    "localId": "SV2",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sm/sma/SV2",
+    "setId": "sma"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Sun & Moon 9)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "7/25",
+   "tcgdexId": "2021swsh-7",
+   "card": {
+    "id": "2021swsh-7",
+    "localId": "7",
+    "name": "Rowlet",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (SM Promo 153)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM153",
+   "tcgdexId": "smp-SM153",
+   "card": {
+    "id": "smp-SM153",
+    "localId": "SM153",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM153",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Cosmic Eclipse 17)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "17/236",
+   "tcgdexId": "sm12-17",
+   "card": {
+    "id": "sm12-17",
+    "localId": "17",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/17",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Cosmic Eclipse 18)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "18/236",
+   "tcgdexId": "sm12-18",
+   "card": {
+    "id": "sm12-18",
+    "localId": "18",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/18",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Darkness Ablaze 11)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Darkness Ablaze",
+   "setLink": "",
+   "num": "011/189",
+   "tcgdexId": "swsh3-11",
+   "card": {
+    "id": "swsh3-11",
+    "localId": "11",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh3/11",
+    "setId": "swsh3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Darkness Ablaze 11)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Fates",
+   "setLink": "",
+   "num": "006/072",
+   "tcgdexId": "swsh4.5-6",
+   "card": {
+    "id": "swsh4.5-6",
+    "localId": "6",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh4.5/6",
+    "setId": "swsh4.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Darkness Ablaze 11)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Fates",
+   "setLink": "",
+   "num": "SV001/SV122",
+   "tcgdexId": "swsh4.5sv-SV001",
+   "card": {
+    "id": "swsh4.5sv-SV001",
+    "localId": "SV001",
+    "name": "Rowlet",
+    "image": null,
+    "setId": "swsh4.5sv"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/4/47/RowletShiningFatesSV1.jpg"
+  },
+  {
+   "title": "Rowlet (Darkness Ablaze 11)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2022",
+   "setLink": "",
+   "num": "2/15",
+   "tcgdexId": "2022swsh-2",
+   "card": {
+    "id": "2022swsh-2",
+    "localId": "2",
+    "name": "Rowlet",
+    "image": null,
+    "setId": "2022swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (SWSH Promo 220)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH220",
+   "tcgdexId": "swshp-SWSH220",
+   "card": {
+    "id": "swshp-SWSH220",
+    "localId": "SWSH220",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH220",
+    "setId": "swshp"
+   },
+   "versions": [
+    {
+     "name": "Mirror Holo",
+     "sig": "mirror",
+     "note": "Mirror Holofoil Collector Bundle / Spring 2022 Collector Chest",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holofoil Spring 2022 Collector Chest [2023 Rerelease]",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Rowlet (SWSH Promo 220)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Astral Radiance",
+   "setLink": "",
+   "num": "019/189",
+   "tcgdexId": "swsh10-019",
+   "card": {
+    "id": "swsh10-019",
+    "localId": "019",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh10/019",
+    "setId": "swsh10"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Obsidian Flames 13)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Obsidian Flames",
+   "setLink": "",
+   "num": "013/197",
+   "tcgdexId": "sv03-013",
+   "card": {
+    "id": "sv03-013",
+    "localId": "013",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sv/sv03/013",
+    "setId": "sv03"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Decidueye ex Box exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Rowlet (Shrouded Fable 3)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Shrouded Fable",
+   "setLink": "",
+   "num": "003/064",
+   "tcgdexId": "sv06.5-003",
+   "card": {
+    "id": "sv06.5-003",
+    "localId": "003",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/sv/sv06.5/003",
+    "setId": "sv06.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (MEP Promo 43)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "043",
+   "tcgdexId": "mep-043",
+   "card": {
+    "id": "mep-043",
+    "localId": "043",
+    "name": "Rowlet",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/5/5b/RowletMEPPromo43.jpg"
+  },
+  {
+   "title": "Rowlet (Perfect Order 10)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Perfect Order",
+   "setLink": "",
+   "num": "010/088",
+   "tcgdexId": "me03-010",
+   "card": {
+    "id": "me03-010",
+    "localId": "010",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/me/me03/010",
+    "setId": "me03"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet (Perfect Order 10)",
+   "name": "Rowlet",
+   "star": false,
+   "tier": "core",
+   "set": "Perfect Order",
+   "setLink": "",
+   "num": "090/088",
+   "tcgdexId": "me03-090",
+   "card": {
+    "id": "me03-090",
+    "localId": "090",
+    "name": "Rowlet",
+    "image": "https://assets.tcgdex.net/en/me/me03/090",
+    "setId": "me03"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet & Alolan Exeggutor-GX (Unified Minds 1)",
+   "name": "Rowlet & Alolan Exeggutor-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Unified Minds",
+   "setLink": "",
+   "num": "1/236",
+   "tcgdexId": "sm11-1",
+   "card": {
+    "id": "sm11-1",
+    "localId": "1",
+    "name": "Rowlet & Alolan Exeggutor GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm11/1",
+    "setId": "sm11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet & Alolan Exeggutor-GX (Unified Minds 1)",
+   "name": "Rowlet & Alolan Exeggutor-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Unified Minds",
+   "setLink": "",
+   "num": "214/236",
+   "tcgdexId": "sm11-214",
+   "card": {
+    "id": "sm11-214",
+    "localId": "214",
+    "name": "Rowlet & Alolan Exeggutor GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm11/214",
+    "setId": "sm11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet & Alolan Exeggutor-GX (Unified Minds 1)",
+   "name": "Rowlet & Alolan Exeggutor-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Unified Minds",
+   "setLink": "",
+   "num": "215/236",
+   "tcgdexId": "sm11-215",
+   "card": {
+    "id": "sm11-215",
+    "localId": "215",
+    "name": "Rowlet & Alolan Exeggutor GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm11/215",
+    "setId": "sm11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Rowlet & Alolan Exeggutor-GX (Unified Minds 1)",
+   "name": "Rowlet & Alolan Exeggutor-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Unified Minds",
+   "setLink": "",
+   "num": "237/236",
+   "tcgdexId": "sm11-237",
+   "card": {
+    "id": "sm11-237",
+    "localId": "237",
+    "name": "Rowlet & Alolan Exeggutor GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm11/237",
+    "setId": "sm11"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Rowlet · Sun & Moon #9/149",
+   "what": "World Championships Deck: Samurai Sniper",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Rowlet · SM Black Star Promos #SM22",
+   "what": "World Championships Deck: Samurai Sniper",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Rowlet · McDonald's Collection 2017 #1/12",
+   "what": "World Championships Deck: Samurai Sniper",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Rowlet · Hidden Fates #SV2/SV94",
+   "what": "World Championships Deck: Samurai Sniper",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Rowlet · McDonald's Collection 2021 #7/25",
+   "what": "World Championships Deck: Samurai Sniper",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  }
+ ]
+}

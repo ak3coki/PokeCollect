@@ -1,0 +1,335 @@
+{
+ "dexId": 498,
+ "name": "Tepig",
+ "source": "Bulbapedia",
+ "page": "Tepig (TCG)",
+ "fetchedAt": "2026-11-28T15:22:23.483Z",
+ "cards": [
+  {
+   "title": "Tepig (BW Promo 2)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "BW Black Star Promos",
+   "setLink": "",
+   "num": "BW02",
+   "tcgdexId": "bwp-BW02",
+   "card": {
+    "id": "bwp-BW02",
+    "localId": "BW02",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/bw/bwp/BW02",
+    "setId": "bwp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (BW Promo 2)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection",
+   "setLink": "",
+   "num": "3/12",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/6/6d/TepigMcDonaldsCollection3.jpg"
+  },
+  {
+   "title": "Tepig (BW Promo 2)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "13/25",
+   "tcgdexId": "2021swsh-13",
+   "card": {
+    "id": "2021swsh-13",
+    "localId": "13",
+    "name": "Tepig",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (Black & White 15)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "Black & White",
+   "setLink": "",
+   "num": "15/114",
+   "tcgdexId": "bw1-15",
+   "card": {
+    "id": "bw1-15",
+    "localId": "15",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/bw/bw1/15",
+    "setId": "bw1"
+   },
+   "versions": [
+    {
+     "name": "Pokémon League",
+     "sig": "league",
+     "note": "Crosshatch Holo Pokémon League Tepig Season (June 2011)",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Terrific Tepig Box exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Red Frenzy",
+     "sig": "deck:red frenzy",
+     "note": "Deck : Red Frenzy",
+     "tier": "core"
+    },
+    {
+     "name": "World Championships Deck: Twinboar",
+     "sig": "wcd:twinboar",
+     "note": "World Championships Deck: Twinboar",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Tepig (Black & White 16)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "Black & White",
+   "setLink": "",
+   "num": "16/114",
+   "tcgdexId": "bw1-16",
+   "card": {
+    "id": "bw1-16",
+    "localId": "16",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/bw/bw1/16",
+    "setId": "bw1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (Black & White 16)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "25/113",
+   "tcgdexId": "bw11-25",
+   "card": {
+    "id": "bw11-25",
+    "localId": "25",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/25",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (BW Promo 7)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "BW Black Star Promos",
+   "setLink": "",
+   "num": "BW07",
+   "tcgdexId": "bwp-BW07",
+   "card": {
+    "id": "bwp-BW07",
+    "localId": "BW07",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/bw/bwp/BW07",
+    "setId": "bwp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (Boundaries Crossed 24)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "Boundaries Crossed",
+   "setLink": "",
+   "num": "24/149",
+   "tcgdexId": "bw7-24",
+   "card": {
+    "id": "bw7-24",
+    "localId": "24",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/bw/bw7/24",
+    "setId": "bw7"
+   },
+   "versions": [
+    {
+     "name": "Deck : Black & White - Basic Red",
+     "sig": "deck:black & white - basic red",
+     "note": "Deck : Black & White - Basic Red",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Tepig (Cosmic Eclipse 31)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "31/236",
+   "tcgdexId": "sm12-31",
+   "card": {
+    "id": "sm12-31",
+    "localId": "31",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/31",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (Battle Styles 23)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "Battle Styles",
+   "setLink": "",
+   "num": "023/163",
+   "tcgdexId": "swsh5-23",
+   "card": {
+    "id": "swsh5-23",
+    "localId": "23",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh5/23",
+    "setId": "swsh5"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Spring 2021 Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Tepig (Battle Styles 23)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH172",
+   "tcgdexId": "swshp-SWSH172",
+   "card": {
+    "id": "swshp-SWSH172",
+    "localId": "SWSH172",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH172",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (White Flare 11)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "White Flare",
+   "setLink": "",
+   "num": "011/086",
+   "tcgdexId": "sv10.5w-011",
+   "card": {
+    "id": "sv10.5w-011",
+    "localId": "011",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/sv/sv10.5w/011",
+    "setId": "sv10.5w"
+   },
+   "versions": [
+    {
+     "name": "Tinsel Holo",
+     "sig": "tinsel",
+     "note": "Tinsel Holo Black Bolt & White Flare Poster Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Tepig (White Flare 11)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "White Flare",
+   "setLink": "",
+   "num": "096/086",
+   "tcgdexId": "sv10.5w-096",
+   "card": {
+    "id": "sv10.5w-096",
+    "localId": "096",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/sv/sv10.5w/096",
+    "setId": "sv10.5w"
+   },
+   "versions": []
+  },
+  {
+   "title": "Tepig (Ascended Heroes 29)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "Ascended Heroes",
+   "setLink": "",
+   "num": "029/217",
+   "tcgdexId": "me02.5-029",
+   "card": {
+    "id": "me02.5-029",
+    "localId": "029",
+    "name": "Tepig",
+    "image": "https://assets.tcgdex.net/en/me/me02.5/029",
+    "setId": "me02.5"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Pixel Cosmos Holofoil Ascended Heroes First Partners Deluxe Pin Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Tepig (MEP Promo 50)",
+   "name": "Tepig",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "050",
+   "tcgdexId": "mep-050",
+   "card": {
+    "id": "mep-050",
+    "localId": "050",
+    "name": "Tepig",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/c/c2/TepigMEPPromo50.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Tepig · McDonald's Collection #3/12",
+   "what": "carte",
+   "reason": "Set « McDonald's Collection » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

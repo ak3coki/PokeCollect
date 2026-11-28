@@ -1,0 +1,241 @@
+{
+ "dexId": 650,
+ "name": "Chespin",
+ "source": "Bulbapedia",
+ "page": "Chespin (TCG)",
+ "fetchedAt": "2026-11-28T15:22:24.101Z",
+ "cards": [
+  {
+   "title": "Chespin (XY Promo 1)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY01",
+   "tcgdexId": "xyp-XY01",
+   "card": {
+    "id": "xyp-XY01",
+    "localId": "XY01",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY01",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (XY Promo 1)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "Kalos Starter Set",
+   "setLink": "",
+   "num": "3/39",
+   "tcgdexId": "xy0-3",
+   "card": {
+    "id": "xy0-3",
+    "localId": "3",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/xy/xy0/3",
+    "setId": "xy0"
+   },
+   "versions": [
+    {
+     "name": "Sheen Holo",
+     "sig": "sheen",
+     "note": "Sheen Holo Chespin Deck Deluxe exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chespin (XY Promo 1)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2014",
+   "setLink": "",
+   "num": "2/12",
+   "tcgdexId": "2014xy-2",
+   "card": {
+    "id": "2014xy-2",
+    "localId": "2",
+    "name": "Chespin",
+    "image": null,
+    "setId": "2014xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (XY Promo 1)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "6/25",
+   "tcgdexId": "2021swsh-6",
+   "card": {
+    "id": "2021swsh-6",
+    "localId": "6",
+    "name": "Chespin",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (XY 12)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "XY",
+   "setLink": "",
+   "num": "12/146",
+   "tcgdexId": "xy1-12",
+   "card": {
+    "id": "xy1-12",
+    "localId": "12",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/xy/xy1/12",
+    "setId": "xy1"
+   },
+   "versions": [
+    {
+     "name": "Deck : X & Y - Basic Green",
+     "sig": "deck:x & y - basic green",
+     "note": "Deck : X & Y - Basic Green",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chespin (BREAKthrough 7)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKthrough",
+   "setLink": "",
+   "num": "7/162",
+   "tcgdexId": "xy8-7",
+   "card": {
+    "id": "xy8-7",
+    "localId": "7",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/xy/xy8/7",
+    "setId": "xy8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (BREAKthrough 8)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKthrough",
+   "setLink": "",
+   "num": "8/162",
+   "tcgdexId": "xy8-8",
+   "card": {
+    "id": "xy8-8",
+    "localId": "8",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/xy/xy8/8",
+    "setId": "xy8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (BREAKthrough 9)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKthrough",
+   "setLink": "",
+   "num": "9/162",
+   "tcgdexId": "xy8-9",
+   "card": {
+    "id": "xy8-9",
+    "localId": "9",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/xy/xy8/9",
+    "setId": "xy8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (XY Promo 88)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY88",
+   "tcgdexId": "xyp-XY88",
+   "card": {
+    "id": "xyp-XY88",
+    "localId": "XY88",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY88",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (Chaos Rising 5)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "Chaos Rising",
+   "setLink": "",
+   "num": "005/086",
+   "tcgdexId": "me04-005",
+   "card": {
+    "id": "me04-005",
+    "localId": "005",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/me/me04/005",
+    "setId": "me04"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (Chaos Rising 5)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "Chaos Rising",
+   "setLink": "",
+   "num": "087/086",
+   "tcgdexId": "me04-087",
+   "card": {
+    "id": "me04-087",
+    "localId": "087",
+    "name": "Chespin",
+    "image": "https://assets.tcgdex.net/en/me/me04/087",
+    "setId": "me04"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chespin (MEP Promo 58)",
+   "name": "Chespin",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "058",
+   "tcgdexId": "mep-058",
+   "card": {
+    "id": "mep-058",
+    "localId": "058",
+    "name": "Chespin",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/b/bb/ChespinMEPPromo58.jpg"
+  }
+ ],
+ "toCheck": []
+}

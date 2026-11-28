@@ -1,0 +1,687 @@
+{
+ "dexId": 7,
+ "name": "Squirtle",
+ "source": "Bulbapedia",
+ "page": "Squirtle (TCG)",
+ "fetchedAt": "2026-11-28T15:22:15.028Z",
+ "cards": [
+  {
+   "title": "Squirtle (Base Set 63)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Base Set",
+   "setLink": "",
+   "num": "63/102",
+   "tcgdexId": "base1-63",
+   "card": {
+    "id": "base1-63",
+    "localId": "63",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/base/base1/63",
+    "setId": "base1"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Kanto First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (Base Set 63)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Base Set 2",
+   "setLink": "",
+   "num": "93/130",
+   "tcgdexId": "base4-93",
+   "card": {
+    "id": "base4-93",
+    "localId": "93",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/base/base4/93",
+    "setId": "base4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Base Set 63)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Collection",
+   "setLink": "",
+   "num": "95/110",
+   "tcgdexId": "lc-95",
+   "card": {
+    "id": "lc-95",
+    "localId": "95",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/lc/lc/95",
+    "setId": "lc"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Base Set 63)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Blastoise & Suicune ex Deck",
+   "setLink": "Pokémon Trading Card Game Classic",
+   "num": "001/034",
+   "tcgdexId": null,
+   "card": null,
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Team Rocket 68)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Team Rocket",
+   "setLink": "",
+   "num": "68/82",
+   "tcgdexId": "base5-68",
+   "card": {
+    "id": "base5-68",
+    "localId": "68",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/base/base5/68",
+    "setId": "base5"
+   },
+   "versions": [
+    {
+     "name": "Deck : Mad Petals Deck",
+     "sig": "deck:mad petals deck",
+     "note": "Deck : Mad Petals Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Fireball Deck",
+     "sig": "deck:fireball deck",
+     "note": "Deck : Fireball Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Water Gang Deck",
+     "sig": "deck:water gang deck",
+     "note": "Deck : Water Gang Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Rain Dance Confusion Deck",
+     "sig": "deck:rain dance confusion deck",
+     "note": "Deck : Rain Dance Confusion Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (Expedition 131)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "131/165",
+   "tcgdexId": "ecard1-131",
+   "card": {
+    "id": "ecard1-131",
+    "localId": "131",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/131",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Expedition 132)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "132/165",
+   "tcgdexId": "ecard1-132",
+   "card": {
+    "id": "ecard1-132",
+    "localId": "132",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/132",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (EX Team Magma vs Team Aqua 46)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "EX Team Magma vs Team Aqua",
+   "setLink": "",
+   "num": "46/95",
+   "tcgdexId": "ex4-46",
+   "card": {
+    "id": "ex4-46",
+    "localId": "46",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/ex/ex4/46",
+    "setId": "ex4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (EX Team Magma vs Team Aqua 46)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 4",
+   "setLink": "",
+   "num": "14/17",
+   "tcgdexId": "pop4-14",
+   "card": {
+    "id": "pop4-14",
+    "localId": "14",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/pop/pop4/14",
+    "setId": "pop4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (EX FireRed & LeafGreen 82)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "EX FireRed & LeafGreen",
+   "setLink": "",
+   "num": "82/112",
+   "tcgdexId": "ex6-82",
+   "card": {
+    "id": "ex6-82",
+    "localId": "82",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/ex/ex6/82",
+    "setId": "ex6"
+   },
+   "versions": [
+    {
+     "name": "World Championships Deck: B-L-S",
+     "sig": "wcd:bls",
+     "note": "World Championships Deck: B-L-S",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (EX FireRed & LeafGreen 83)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "EX FireRed & LeafGreen",
+   "setLink": "",
+   "num": "83/112",
+   "tcgdexId": "ex6-83",
+   "card": {
+    "id": "ex6-83",
+    "localId": "83",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/ex/ex6/83",
+    "setId": "ex6"
+   },
+   "versions": [
+    {
+     "name": "World Championships Deck: B-L-S",
+     "sig": "wcd:bls",
+     "note": "World Championships Deck: B-L-S",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (EX Crystal Guardians 63)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "63/100",
+   "tcgdexId": "ex14-63",
+   "card": {
+    "id": "ex14-63",
+    "localId": "63",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/63",
+    "setId": "ex14"
+   },
+   "versions": [
+    {
+     "name": "City Championships",
+     "sig": "city",
+     "note": "City Championships 2007",
+     "tier": "rare"
+    },
+    {
+     "name": "Deck : Storm Surge",
+     "sig": "deck:storm surge",
+     "note": "Deck : Storm Surge",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (EX Crystal Guardians 64)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "64/100",
+   "tcgdexId": "ex14-64",
+   "card": {
+    "id": "ex14-64",
+    "localId": "64",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/64",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Secret Wonders 112)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Secret Wonders",
+   "setLink": "",
+   "num": "112/132",
+   "tcgdexId": "dp3-112",
+   "card": {
+    "id": "dp3-112",
+    "localId": "112",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/dp/dp3/112",
+    "setId": "dp3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Platinum 96)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Platinum",
+   "setLink": "",
+   "num": "96/127",
+   "tcgdexId": "pl1-96",
+   "card": {
+    "id": "pl1-96",
+    "localId": "96",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/pl/pl1/96",
+    "setId": "pl1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Unleashed 63)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Unleashed",
+   "setLink": "",
+   "num": "63/95",
+   "tcgdexId": "hgss2-63",
+   "card": {
+    "id": "hgss2-63",
+    "localId": "63",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/hgss/hgss2/63",
+    "setId": "hgss2"
+   },
+   "versions": [
+    {
+     "name": "Deck : Basic Blue",
+     "sig": "deck:basic blue",
+     "note": "Deck : Basic Blue",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (Boundaries Crossed 29)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Boundaries Crossed",
+   "setLink": "",
+   "num": "29/149",
+   "tcgdexId": "bw7-29",
+   "card": {
+    "id": "bw7-29",
+    "localId": "29",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/bw/bw7/29",
+    "setId": "bw7"
+   },
+   "versions": [
+    {
+     "name": "Deck : Ice Shock",
+     "sig": "deck:ice shock",
+     "note": "Deck : Ice Shock",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Battle Arena Decks: Rayquaza vs. Keldeo",
+     "sig": "deck:battle arena decks: rayquaza vs. keldeo",
+     "note": "Deck : Battle Arena Decks: Rayquaza vs. Keldeo",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (Plasma Storm 24)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Plasma Storm",
+   "setLink": "",
+   "num": "24/135",
+   "tcgdexId": "bw8-24",
+   "card": {
+    "id": "bw8-24",
+    "localId": "24",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/bw/bw8/24",
+    "setId": "bw8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Plasma Blast 14)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Plasma Blast",
+   "setLink": "",
+   "num": "14/101",
+   "tcgdexId": "bw10-14",
+   "card": {
+    "id": "bw10-14",
+    "localId": "14",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/bw/bw10/14",
+    "setId": "bw10"
+   },
+   "versions": [
+    {
+     "name": "Deck : Solar Strike",
+     "sig": "deck:solar strike",
+     "note": "Deck : Solar Strike",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (Team Up 22)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Team Up",
+   "setLink": "",
+   "num": "22/181",
+   "tcgdexId": "sm9-22",
+   "card": {
+    "id": "sm9-22",
+    "localId": "22",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/sm/sm9/22",
+    "setId": "sm9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Team Up 23)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Team Up",
+   "setLink": "",
+   "num": "23/181",
+   "tcgdexId": "sm9-23",
+   "card": {
+    "id": "sm9-23",
+    "localId": "23",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/sm/sm9/23",
+    "setId": "sm9"
+   },
+   "versions": [
+    {
+     "name": "Deck : Torrential Cannon",
+     "sig": "deck:torrential cannon",
+     "note": "Deck : Torrential Cannon",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (Unbroken Bonds 33)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Unbroken Bonds",
+   "setLink": "",
+   "num": "33/214",
+   "tcgdexId": "sm10-33",
+   "card": {
+    "id": "sm10-33",
+    "localId": "33",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/sm/sm10/33",
+    "setId": "sm10"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Blastoise-GX Premium Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (Unbroken Bonds 33)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "17/25",
+   "tcgdexId": "2021swsh-17",
+   "card": {
+    "id": "2021swsh-17",
+    "localId": "17",
+    "name": "Squirtle",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Pokémon GO 15)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Pokémon GO",
+   "setLink": "",
+   "num": "015/078",
+   "tcgdexId": "swsh10.5-015",
+   "card": {
+    "id": "swsh10.5-015",
+    "localId": "015",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh10.5/015",
+    "setId": "swsh10.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (Pokémon GO 15)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH233",
+   "tcgdexId": "swshp-SWSH233",
+   "card": {
+    "id": "swshp-SWSH233",
+    "localId": "SWSH233",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH233",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (151 7)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "151",
+   "setLink": "",
+   "num": "007/165",
+   "tcgdexId": "sv03.5-007",
+   "card": {
+    "id": "sv03.5-007",
+    "localId": "007",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/sv/sv03.5/007",
+    "setId": "sv03.5"
+   },
+   "versions": [
+    {
+     "name": "Pokémon Center · Reverse Holo",
+     "sig": "pokemoncenter+reverse",
+     "note": "Reverse Holo \"Pokémon Center\" stamp 151 preorder promo",
+     "tier": "core"
+    },
+    {
+     "name": "Reverse Holo",
+     "sig": "cosmos+reverse",
+     "note": "Cosmos Reverse Holo 151 Mini Tin 5-Pack Costco exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Squirtle (151 7)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "151",
+   "setLink": "",
+   "num": "170/165",
+   "tcgdexId": "sv03.5-170",
+   "card": {
+    "id": "sv03.5-170",
+    "localId": "170",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/sv/sv03.5/170",
+    "setId": "sv03.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (151 7)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Stellar Crown",
+   "setLink": "",
+   "num": "148/142",
+   "tcgdexId": "sv07-148",
+   "card": {
+    "id": "sv07-148",
+    "localId": "148",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/sv/sv07/148",
+    "setId": "sv07"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (SVP Promo 48)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "048",
+   "tcgdexId": "svp-048",
+   "card": {
+    "id": "svp-048",
+    "localId": "048",
+    "name": "Squirtle",
+    "image": "https://assets.tcgdex.net/en/sv/svp/048",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Squirtle (MEP Promo 39)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "039",
+   "tcgdexId": "mep-039",
+   "card": {
+    "id": "mep-039",
+    "localId": "039",
+    "name": "Squirtle",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/e/e9/SquirtleMEPPromo39.jpg"
+  },
+  {
+   "title": "Squirtle (Aura Seeker 14)",
+   "name": "Squirtle",
+   "star": false,
+   "tier": "core",
+   "set": "Flowing Fists",
+   "setLink": "",
+   "num": "014/080-->",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/4/41/SquirtleAuraSeeker14.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Squirtle · Blastoise & Suicune ex Deck (Pokémon Trading Card Game Classic) #001/034",
+   "what": "carte",
+   "reason": "Set « Pokémon Trading Card Game Classic » introuvable dans TCGdex (deck ou set absent)"
+  },
+  {
+   "card": "Squirtle · Plasma Blast #14/101",
+   "what": "stamp promo",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  },
+  {
+   "card": "Squirtle · Flowing Fists #014/080-->",
+   "what": "carte",
+   "reason": "Set « Flowing Fists » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

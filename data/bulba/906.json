@@ -1,0 +1,303 @@
+{
+ "dexId": 906,
+ "name": "Sprigatito",
+ "source": "Bulbapedia",
+ "page": "Sprigatito (TCG)",
+ "fetchedAt": "2026-11-28T15:22:27.935Z",
+ "cards": [
+  {
+   "title": "Sprigatito (SVP Promo 1)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "001",
+   "tcgdexId": "svp-001",
+   "card": {
+    "id": "svp-001",
+    "localId": "001",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/sv/svp/001",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito (Scarlet & Violet 13)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "Scarlet & Violet",
+   "setLink": "",
+   "num": "013/198",
+   "tcgdexId": "sv01-013",
+   "card": {
+    "id": "sv01-013",
+    "localId": "013",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/sv/sv01/013",
+    "setId": "sv01"
+   },
+   "versions": [
+    {
+     "name": "Mirage Holo",
+     "sig": "mirage",
+     "note": "Mirage Holo Paldea Collection exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Asia",
+     "sig": "asia",
+     "note": "Pokémon Trading Card Game Beginner's Session exclusive (Malaysia/Singapore)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Sprigatito (Scarlet & Violet 13)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2023",
+   "setLink": "",
+   "num": "001/015",
+   "tcgdexId": "2023sv-1",
+   "card": {
+    "id": "2023sv-1",
+    "localId": "1",
+    "name": "Sprigatito",
+    "image": null,
+    "setId": "2023sv"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito (Scarlet & Violet 13)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "191",
+   "tcgdexId": "svp-191",
+   "card": {
+    "id": "svp-191",
+    "localId": "191",
+    "name": "Sprigatito",
+    "image": null,
+    "setId": "svp"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/9/9e/SprigatitoSVPPromo191.jpg"
+  },
+  {
+   "title": "Sprigatito (Paldea Evolved 12)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "012/193",
+   "tcgdexId": "sv02-012",
+   "card": {
+    "id": "sv02-012",
+    "localId": "012",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/012",
+    "setId": "sv02"
+   },
+   "versions": [
+    {
+     "name": "Trick or Trade",
+     "sig": "trickortrade",
+     "note": "Pikachu jack-o'-lantern stamp Trick or Trade BOOster Bundle 2024 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "GameStop",
+     "sig": "gamestop",
+     "note": "Pokémon Horizons Logo GameStop exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Sprigatito (Paldea Evolved 12)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "196/193",
+   "tcgdexId": "sv02-196",
+   "card": {
+    "id": "sv02-196",
+    "localId": "196",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/196",
+    "setId": "sv02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito (Paldea Evolved 12)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "076",
+   "tcgdexId": "svp-076",
+   "card": {
+    "id": "svp-076",
+    "localId": "076",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/sv/svp/076",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito (Paldea Evolved 13)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "013/193",
+   "tcgdexId": "sv02-013",
+   "card": {
+    "id": "sv02-013",
+    "localId": "013",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/013",
+    "setId": "sv02"
+   },
+   "versions": [
+    {
+     "name": "Mirage Holo",
+     "sig": "mirage",
+     "note": "Mirage Holo Summer 2023 Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Sprigatito (Journey Together 16)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "Journey Together",
+   "setLink": "",
+   "num": "016/159",
+   "tcgdexId": "sv09-016",
+   "card": {
+    "id": "sv09-016",
+    "localId": "016",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/sv/sv09/016",
+    "setId": "sv09"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito (MEP Promo 61)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "061",
+   "tcgdexId": "mep-061",
+   "card": {
+    "id": "mep-061",
+    "localId": "061",
+    "name": "Sprigatito",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/d/d6/SprigatitoMEPPromo61.jpg"
+  },
+  {
+   "title": "Sprigatito (Delta Reign 12)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "Delta Reign",
+   "setLink": "",
+   "num": "012/103",
+   "tcgdexId": "me06-012",
+   "card": {
+    "id": "me06-012",
+    "localId": "012",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/me/me06/012",
+    "setId": "me06"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito (Delta Reign 12)",
+   "name": "Sprigatito",
+   "star": false,
+   "tier": "core",
+   "set": "Delta Reign",
+   "setLink": "",
+   "num": "105/103",
+   "tcgdexId": "me06-105",
+   "card": {
+    "id": "me06-105",
+    "localId": "105",
+    "name": "Sprigatito",
+    "image": "https://assets.tcgdex.net/en/me/me06/105",
+    "setId": "me06"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito ex (SVP Promo 87)",
+   "name": "Sprigatito ex",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "087",
+   "tcgdexId": "svp-087",
+   "card": {
+    "id": "svp-087",
+    "localId": "087",
+    "name": "Sprigatito ex",
+    "image": "https://assets.tcgdex.net/en/sv/svp/087",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sprigatito ex (SVP Promo 87)",
+   "name": "Sprigatito ex",
+   "star": false,
+   "tier": "core",
+   "set": "Ascended Heroes",
+   "setLink": "",
+   "num": "251/217",
+   "tcgdexId": "me02.5-251",
+   "card": {
+    "id": "me02.5-251",
+    "localId": "251",
+    "name": "Sprigatito ex",
+    "image": "https://assets.tcgdex.net/en/me/me02.5/251",
+    "setId": "me02.5"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Sprigatito ex · SVP Black Star Promos #087",
+   "what": "[Sprigatito ex (SVP Promo 87)|Sprigatito Paldea Adventure Chest",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  }
+ ]
+}

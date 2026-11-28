@@ -1,0 +1,598 @@
+{
+ "dexId": 252,
+ "name": "Treecko",
+ "source": "Bulbapedia",
+ "page": "Treecko (TCG)",
+ "fetchedAt": "2026-11-28T15:22:19.360Z",
+ "cards": [
+  {
+   "title": "Treecko (EX Ruby & Sapphire 75)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "EX Ruby & Sapphire",
+   "setLink": "",
+   "num": "75/109",
+   "tcgdexId": "ex1-75",
+   "card": {
+    "id": "ex1-75",
+    "localId": "75",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/ex/ex1/75",
+    "setId": "ex1"
+   },
+   "versions": [
+    {
+     "name": "Deck : Sapphire",
+     "sig": "deck:sapphire",
+     "note": "Deck : Sapphire",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (EX Ruby & Sapphire 76)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "EX Ruby & Sapphire",
+   "setLink": "",
+   "num": "76/109",
+   "tcgdexId": "ex1-76",
+   "card": {
+    "id": "ex1-76",
+    "localId": "76",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/ex/ex1/76",
+    "setId": "ex1"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Hoenn First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (EX Ruby & Sapphire 76)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "003",
+   "tcgdexId": "np-3",
+   "card": {
+    "id": "np-3",
+    "localId": "3",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/pop/np/3",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (EX Ruby & Sapphire 76)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "007",
+   "tcgdexId": "np-7",
+   "card": {
+    "id": "np-7",
+    "localId": "7",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/pop/np/7",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (EX Dragon 80)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "EX Dragon",
+   "setLink": "",
+   "num": "80/97",
+   "tcgdexId": "ex3-80",
+   "card": {
+    "id": "ex3-80",
+    "localId": "80",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/ex/ex3/80",
+    "setId": "ex3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (Nintendo Promo 16)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Nintendo Black Star Promos",
+   "setLink": "",
+   "num": "016",
+   "tcgdexId": "np-16",
+   "card": {
+    "id": "np-16",
+    "localId": "16",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/pop/np/16",
+    "setId": "np"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (Creator Contest 1)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Poké Card Creator Pack",
+   "setLink": "",
+   "num": "1/5",
+   "tcgdexId": "ex5.5-1",
+   "card": {
+    "id": "ex5.5-1",
+    "localId": "1",
+    "name": "Treecko",
+    "image": null,
+    "setId": "ex5.5"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/0/05/TreeckoCreatorContest1.png"
+  },
+  {
+   "title": "Treecko (EX Emerald 70)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "EX Emerald",
+   "setLink": "",
+   "num": "70/106",
+   "tcgdexId": "ex9-70",
+   "card": {
+    "id": "ex9-70",
+    "localId": "70",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/ex/ex9/70",
+    "setId": "ex9"
+   },
+   "versions": [
+    {
+     "name": "GenCon",
+     "sig": "gencon",
+     "note": "GenCon 2006 promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Deck : Hydrobloom",
+     "sig": "deck:hydrobloom",
+     "note": "Deck : Hydrobloom",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Meganium ex Epic Collection Deck",
+     "sig": "deck:meganium ex epic collection deck",
+     "note": "Deck : Meganium ex Epic Collection Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (EX Crystal Guardians 67)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "67/100",
+   "tcgdexId": "ex14-67",
+   "card": {
+    "id": "ex14-67",
+    "localId": "67",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/67",
+    "setId": "ex14"
+   },
+   "versions": [
+    {
+     "name": "Deck : Green Cyclone",
+     "sig": "deck:green cyclone",
+     "note": "Deck : Green Cyclone",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko δ (EX Crystal Guardians 68)",
+   "name": "Treecko δ",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "68/100",
+   "tcgdexId": "ex14-68",
+   "card": {
+    "id": "ex14-68",
+    "localId": "68",
+    "name": "Treecko δ",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/68",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko δ (EX Crystal Guardians 68)",
+   "name": "Treecko δ",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 4",
+   "setLink": "",
+   "num": "15/17",
+   "tcgdexId": "pop4-15",
+   "card": {
+    "id": "pop4-15",
+    "localId": "15",
+    "name": "Treecko δ",
+    "image": "https://assets.tcgdex.net/en/pop/pop4/15",
+    "setId": "pop4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (Great Encounters 90)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Great Encounters",
+   "setLink": "",
+   "num": "90/106",
+   "tcgdexId": "dp4-90",
+   "card": {
+    "id": "dp4-90",
+    "localId": "90",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/dp/dp4/90",
+    "setId": "dp4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (Stormfront 79)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Stormfront",
+   "setLink": "",
+   "num": "79/100",
+   "tcgdexId": "dp7-79",
+   "card": {
+    "id": "dp7-79",
+    "localId": "79",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/dp/dp7/79",
+    "setId": "dp7"
+   },
+   "versions": [
+    {
+     "name": "Deck : Raging Sea",
+     "sig": "deck:raging sea",
+     "note": "Deck : Raging Sea",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (Arceus 78)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Arceus",
+   "setLink": "Platinum: Arceus",
+   "num": "78/99",
+   "tcgdexId": "pl4-78",
+   "card": {
+    "id": "pl4-78",
+    "localId": "78",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/pl/pl4/78",
+    "setId": "pl4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (Arceus 79)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Arceus",
+   "setLink": "Platinum: Arceus",
+   "num": "79/99",
+   "tcgdexId": "pl4-79",
+   "card": {
+    "id": "pl4-79",
+    "localId": "79",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/pl/pl4/79",
+    "setId": "pl4"
+   },
+   "versions": [
+    {
+     "name": "Deck : Flamemaster",
+     "sig": "deck:flamemaster",
+     "note": "Deck : Flamemaster",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (Plasma Freeze 6)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Plasma Freeze",
+   "setLink": "",
+   "num": "6/116",
+   "tcgdexId": "bw9-6",
+   "card": {
+    "id": "bw9-6",
+    "localId": "6",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/bw/bw9/6",
+    "setId": "bw9"
+   },
+   "versions": [
+    {
+     "name": "Deck : Psy Crusher",
+     "sig": "deck:psy crusher",
+     "note": "Deck : Psy Crusher",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (XY Promo 36)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY36",
+   "tcgdexId": "xyp-XY36",
+   "card": {
+    "id": "xyp-XY36",
+    "localId": "XY36",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY36",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (XY Promo 36)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Primal Clash",
+   "setLink": "",
+   "num": "6/160",
+   "tcgdexId": "xy5-6",
+   "card": {
+    "id": "xy5-6",
+    "localId": "6",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/xy/xy5/6",
+    "setId": "xy5"
+   },
+   "versions": [
+    {
+     "name": "Sheen Holo",
+     "sig": "sheen",
+     "note": "Sheen Holo Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (XY Promo 36)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Latias Half Deck",
+   "setLink": "XY Trainer Kit: Latias & Latios",
+   "num": "7/30",
+   "tcgdexId": "tk-xy-latia-7",
+   "card": {
+    "id": "tk-xy-latia-7",
+    "localId": "7",
+    "name": "Treecko",
+    "image": null,
+    "setId": "tk-xy-latia"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (XY Promo 36)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Latias Half Deck",
+   "setLink": "XY Trainer Kit: Latias & Latios",
+   "num": "24/30",
+   "tcgdexId": "tk-xy-latia-24",
+   "card": {
+    "id": "tk-xy-latia-24",
+    "localId": "24",
+    "name": "Treecko",
+    "image": null,
+    "setId": "tk-xy-latia"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (XY Promo 36)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2015",
+   "setLink": "",
+   "num": "1/12",
+   "tcgdexId": "2015xy-1",
+   "card": {
+    "id": "2015xy-1",
+    "localId": "1",
+    "name": "Treecko",
+    "image": null,
+    "setId": "2015xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (XY Promo 36)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "3/25",
+   "tcgdexId": "2021swsh-3",
+   "card": {
+    "id": "2021swsh-3",
+    "localId": "3",
+    "name": "Treecko",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (Celestial Storm 7)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Celestial Storm",
+   "setLink": "",
+   "num": "7/168",
+   "tcgdexId": "sm7-7",
+   "card": {
+    "id": "sm7-7",
+    "localId": "7",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/sm/sm7/7",
+    "setId": "sm7"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (Celestial Storm 8)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Celestial Storm",
+   "setLink": "",
+   "num": "8/168",
+   "tcgdexId": "sm7-8",
+   "card": {
+    "id": "sm7-8",
+    "localId": "8",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/sm/sm7/8",
+    "setId": "sm7"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "cosmos+reverse",
+     "note": "Cosmos Reverse Holo \"Celestial Storm\" stamp and exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Leaf Charge",
+     "sig": "deck:leaf charge",
+     "note": "Deck : Leaf Charge",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Treecko (Lost Thunder 20)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Lost Thunder",
+   "setLink": "",
+   "num": "20/214",
+   "tcgdexId": "sm8-20",
+   "card": {
+    "id": "sm8-20",
+    "localId": "20",
+    "name": "Treecko",
+    "image": "https://assets.tcgdex.net/en/sm/sm8/20",
+    "setId": "sm8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Treecko (MEP Promo 55)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "055",
+   "tcgdexId": "mep-055",
+   "card": {
+    "id": "mep-055",
+    "localId": "055",
+    "name": "Treecko",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/3/38/TreeckoMEPPromo55.jpg"
+  },
+  {
+   "title": "Treecko (Aura Seeker 6)",
+   "name": "Treecko",
+   "star": false,
+   "tier": "core",
+   "set": "Flowing Fists",
+   "setLink": "",
+   "num": "006/080-->",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/7/7f/TreeckoAuraSeeker6.jpg"
+  },
+  {
+   "title": "Treecko ☆ (EX Team Rocket Returns 109)",
+   "name": "Treecko ☆",
+   "star": true,
+   "tier": "rare",
+   "set": "EX Team Rocket Returns",
+   "setLink": "",
+   "num": "109/109",
+   "tcgdexId": "ex7-109",
+   "card": {
+    "id": "ex7-109",
+    "localId": "109",
+    "name": "Treecko ☆",
+    "image": "https://assets.tcgdex.net/en/ex/ex7/109",
+    "setId": "ex7"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Treecko · Flowing Fists #006/080-->",
+   "what": "carte",
+   "reason": "Set « Flowing Fists » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

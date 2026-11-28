@@ -1,0 +1,382 @@
+{
+ "dexId": 495,
+ "name": "Snivy",
+ "source": "Bulbapedia",
+ "page": "Snivy (TCG)",
+ "fetchedAt": "2026-11-28T15:22:22.887Z",
+ "cards": [
+  {
+   "title": "Snivy (BW Promo 1)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "BW Black Star Promos",
+   "setLink": "",
+   "num": "BW01",
+   "tcgdexId": "bwp-BW01",
+   "card": {
+    "id": "bwp-BW01",
+    "localId": "BW01",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/bw/bwp/BW01",
+    "setId": "bwp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (BW Promo 1)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection",
+   "setLink": "",
+   "num": "1/12",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/6/67/SnivyMcDonaldsCollection1.jpg"
+  },
+  {
+   "title": "Snivy (BW Promo 1)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "5/25",
+   "tcgdexId": "2021swsh-5",
+   "card": {
+    "id": "2021swsh-5",
+    "localId": "5",
+    "name": "Snivy",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (Black & White 1)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Black & White",
+   "setLink": "",
+   "num": "1/114",
+   "tcgdexId": "bw1-1",
+   "card": {
+    "id": "bw1-1",
+    "localId": "1",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/bw/bw1/1",
+    "setId": "bw1"
+   },
+   "versions": [
+    {
+     "name": "Pokémon League",
+     "sig": "league",
+     "note": "Crosshatch Holo Pokémon League Snivy Season (May 2011)",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Super Snivy Box exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Green Tornado",
+     "sig": "deck:green tornado",
+     "note": "Deck : Green Tornado",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Snivy (Black & White 2)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Black & White",
+   "setLink": "",
+   "num": "2/114",
+   "tcgdexId": "bw1-2",
+   "card": {
+    "id": "bw1-2",
+    "localId": "2",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/bw/bw1/2",
+    "setId": "bw1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (Black & White 2)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "6/113",
+   "tcgdexId": "bw11-6",
+   "card": {
+    "id": "bw11-6",
+    "localId": "6",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/6",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (BW Promo 6)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "BW Black Star Promos",
+   "setLink": "",
+   "num": "BW06",
+   "tcgdexId": "bwp-BW06",
+   "card": {
+    "id": "bwp-BW06",
+    "localId": "BW06",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/bw/bwp/BW06",
+    "setId": "bwp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (Boundaries Crossed 11)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Boundaries Crossed",
+   "setLink": "",
+   "num": "11/149",
+   "tcgdexId": "bw7-11",
+   "card": {
+    "id": "bw7-11",
+    "localId": "11",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/bw/bw7/11",
+    "setId": "bw7"
+   },
+   "versions": [
+    {
+     "name": "Deck : Black & White - Basic Green",
+     "sig": "deck:black & white - basic green",
+     "note": "Deck : Black & White - Basic Green",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Snivy (Legendary Treasures RC1)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "RC1/RC25",
+   "tcgdexId": "bw11-RC1",
+   "card": {
+    "id": "bw11-RC1",
+    "localId": "RC1",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/RC1",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (Fates Collide 5)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Fates Collide",
+   "setLink": "",
+   "num": "5/124",
+   "tcgdexId": "xy10-5",
+   "card": {
+    "id": "xy10-5",
+    "localId": "5",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/xy/xy10/5",
+    "setId": "xy10"
+   },
+   "versions": [
+    {
+     "name": "Deck : Battle Ruler",
+     "sig": "deck:battle ruler",
+     "note": "Deck : Battle Ruler",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Snivy (Black Bolt 1)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Black Bolt",
+   "setLink": "",
+   "num": "001/086",
+   "tcgdexId": "sv10.5b-001",
+   "card": {
+    "id": "sv10.5b-001",
+    "localId": "001",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/sv/sv10.5b/001",
+    "setId": "sv10.5b"
+   },
+   "versions": [
+    {
+     "name": "Tinsel Holo",
+     "sig": "tinsel",
+     "note": "Tinsel Holo Black Bolt & White Flare Poster Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Snivy (Black Bolt 1)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Black Bolt",
+   "setLink": "",
+   "num": "087/086",
+   "tcgdexId": "sv10.5b-087",
+   "card": {
+    "id": "sv10.5b-087",
+    "localId": "087",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/sv/sv10.5b/087",
+    "setId": "sv10.5b"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (Perfect Order 4)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "Perfect Order",
+   "setLink": "",
+   "num": "004/088",
+   "tcgdexId": "me03-004",
+   "card": {
+    "id": "me03-004",
+    "localId": "004",
+    "name": "Snivy",
+    "image": "https://assets.tcgdex.net/en/me/me03/004",
+    "setId": "me03"
+   },
+   "versions": []
+  },
+  {
+   "title": "Snivy (MEP Promo 49)",
+   "name": "Snivy",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "049",
+   "tcgdexId": "mep-049",
+   "card": {
+    "id": "mep-049",
+    "localId": "049",
+    "name": "Snivy",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/2/2f/SnivyMEPPromo49.jpg"
+  },
+  {
+   "title": "Venusaur & Snivy-GX (Cosmic Eclipse 1)",
+   "name": "Venusaur & Snivy-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "1/236",
+   "tcgdexId": "sm12-1",
+   "card": {
+    "id": "sm12-1",
+    "localId": "1",
+    "name": "Venusaur & Snivy GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/1",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Venusaur & Snivy-GX (Cosmic Eclipse 1)",
+   "name": "Venusaur & Snivy-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "210/236",
+   "tcgdexId": "sm12-210",
+   "card": {
+    "id": "sm12-210",
+    "localId": "210",
+    "name": "Venusaur & Snivy GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/210",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Venusaur & Snivy-GX (Cosmic Eclipse 1)",
+   "name": "Venusaur & Snivy-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "249/236",
+   "tcgdexId": "sm12-249",
+   "card": {
+    "id": "sm12-249",
+    "localId": "249",
+    "name": "Venusaur & Snivy GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/249",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Venusaur & Snivy-GX (Cosmic Eclipse 1)",
+   "name": "Venusaur & Snivy-GX",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM229",
+   "tcgdexId": "smp-SM229",
+   "card": {
+    "id": "smp-SM229",
+    "localId": "SM229",
+    "name": "Venusaur & Snivy GX",
+    "image": null,
+    "setId": "smp"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/c/cb/VenusaurSnivyGXSMPromo229.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Snivy · McDonald's Collection #1/12",
+   "what": "carte",
+   "reason": "Set « McDonald's Collection » introuvable dans TCGdex (deck ou set absent)"
+  },
+  {
+   "card": "Venusaur & Snivy-GX · SM Black Star Promos #SM229",
+   "what": "Tag Team Generations Premium Collection",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  }
+ ]
+}

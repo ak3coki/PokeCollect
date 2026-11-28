@@ -1,0 +1,303 @@
+{
+ "dexId": 725,
+ "name": "Litten",
+ "source": "Bulbapedia",
+ "page": "Litten (TCG)",
+ "fetchedAt": "2026-11-28T15:22:26.634Z",
+ "cards": [
+  {
+   "title": "Litten (SM Promo 2)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM02",
+   "tcgdexId": "smp-SM02",
+   "card": {
+    "id": "smp-SM02",
+    "localId": "SM02",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM02",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Sun & Moon 24)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Sun & Moon",
+   "setLink": "",
+   "num": "24/149",
+   "tcgdexId": "sm1-24",
+   "card": {
+    "id": "sm1-24",
+    "localId": "24",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sm/sm1/24",
+    "setId": "sm1"
+   },
+   "versions": [
+    {
+     "name": "Water Web Holo",
+     "sig": "waterweb",
+     "note": "Water Web Holo Alola Collection (Lunala version) exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Incineroar-GX Premium Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Litten (Sun & Moon 24)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM23",
+   "tcgdexId": "smp-SM23",
+   "card": {
+    "id": "smp-SM23",
+    "localId": "SM23",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM23",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Sun & Moon 24)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2017",
+   "setLink": "",
+   "num": "3/12",
+   "tcgdexId": "2017sm-3",
+   "card": {
+    "id": "2017sm-3",
+    "localId": "3",
+    "name": "Litten",
+    "image": null,
+    "setId": "2017sm"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Sun & Moon 24)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "15/25",
+   "tcgdexId": "2021swsh-15",
+   "card": {
+    "id": "2021swsh-15",
+    "localId": "15",
+    "name": "Litten",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (SM Promo 8)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM08",
+   "tcgdexId": "smp-SM08",
+   "card": {
+    "id": "smp-SM08",
+    "localId": "SM08",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM08",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Dragon Majesty 12)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Dragon Majesty",
+   "setLink": "",
+   "num": "12/70",
+   "tcgdexId": "sm7.5-12",
+   "card": {
+    "id": "sm7.5-12",
+    "localId": "12",
+    "name": "Litten",
+    "image": null,
+    "setId": "sm7.5"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/c/c7/LittenDragonMajesty12.jpg"
+  },
+  {
+   "title": "Litten (Shining Legends 15)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Legends",
+   "setLink": "",
+   "num": "15/73",
+   "tcgdexId": "sm3.5-15",
+   "card": {
+    "id": "sm3.5-15",
+    "localId": "15",
+    "name": "Litten",
+    "image": null,
+    "setId": "sm3.5"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/a/a1/LittenShiningLegends15.jpg"
+  },
+  {
+   "title": "Litten (Team Up 20)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Team Up",
+   "setLink": "",
+   "num": "20/181",
+   "tcgdexId": "sm9-20",
+   "card": {
+    "id": "sm9-20",
+    "localId": "20",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sm/sm9/20",
+    "setId": "sm9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Unbroken Bonds 26)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Unbroken Bonds",
+   "setLink": "",
+   "num": "26/214",
+   "tcgdexId": "sm10-26",
+   "card": {
+    "id": "sm10-26",
+    "localId": "26",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sm/sm10/26",
+    "setId": "sm10"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Unbroken Bonds 27)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Unbroken Bonds",
+   "setLink": "",
+   "num": "27/214",
+   "tcgdexId": "sm10-27",
+   "card": {
+    "id": "sm10-27",
+    "localId": "27",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sm/sm10/27",
+    "setId": "sm10"
+   },
+   "versions": [
+    {
+     "name": "Deck : Battle Mind",
+     "sig": "deck:battle mind",
+     "note": "Deck : Battle Mind",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Litten (Silver Tempest 30)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Silver Tempest",
+   "setLink": "",
+   "num": "030/195",
+   "tcgdexId": "swsh12-030",
+   "card": {
+    "id": "swsh12-030",
+    "localId": "030",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh12/030",
+    "setId": "swsh12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Temporal Forces 32)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Temporal Forces",
+   "setLink": "",
+   "num": "032/162",
+   "tcgdexId": "sv05-032",
+   "card": {
+    "id": "sv05-032",
+    "localId": "032",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sv/sv05/032",
+    "setId": "sv05"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (Temporal Forces 32)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "Temporal Forces",
+   "setLink": "",
+   "num": "167/162",
+   "tcgdexId": "sv05-167",
+   "card": {
+    "id": "sv05-167",
+    "localId": "167",
+    "name": "Litten",
+    "image": "https://assets.tcgdex.net/en/sv/sv05/167",
+    "setId": "sv05"
+   },
+   "versions": []
+  },
+  {
+   "title": "Litten (MEP Promo 44)",
+   "name": "Litten",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "044",
+   "tcgdexId": "mep-044",
+   "card": {
+    "id": "mep-044",
+    "localId": "044",
+    "name": "Litten",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/9/92/LittenMEPPromo44.jpg"
+  }
+ ],
+ "toCheck": []
+}

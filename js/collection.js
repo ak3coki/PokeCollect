@@ -123,9 +123,9 @@ export const FAMILIES = [
   { id: 'play', label: 'Tampons Play! Pokémon / League / Championships (y compris Staff)',
     re: /play! pok|league|championship|staff|prerelease/i },
   { id: 'stores', label: 'Tampons magasins et événements',
-    re: /eb games|gamestop|toys .?r.? us|build-a-bear|burger king|pok[eé]mon center|wizard world|distributor meeting|pok[eé]mon day|calendar|trick or trade|beginner.s session|tcg gym/i },
-  { id: 'holo', label: 'Holos spéciaux (Cosmos, Tinsel, Sheen, Sequin, Ball…)',
-    re: /cosmos|tinsel|sheen|sequin|vertical line|ball holo|cracked ice|galaxy|mirror|crosshatch|confetti/i },
+    re: /eb games|gamestop|toys .?r.? us|build-a-bear|burger king|pok[eé]mon center|wizard world|gen ?con|distributor meeting|pok[eé]mon day|calendar|trick or trade|beginner.s session|tcg gym/i },
+  { id: 'holo', label: 'Holos spéciaux (Cosmos, Tinsel, Sheen, Water Web, Mirage…)',
+    re: /cosmos|tinsel|sheen|sequin|vertical line|ball holo|cracked ice|galaxy|mirror|crosshatch|confetti|water web|mirage/i },
 ];
 export const familyOf = name => FAMILIES.find(f => f.re.test(name))?.id ?? null;
 export const isFamilyHidden = v => v.custom && getState().settings.hiddenFamilies.includes(familyOf(v.label));

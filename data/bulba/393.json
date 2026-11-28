@@ -1,0 +1,637 @@
+{
+ "dexId": 393,
+ "name": "Piplup",
+ "source": "Bulbapedia",
+ "page": "Piplup (TCG)",
+ "fetchedAt": "2026-11-28T15:22:22.435Z",
+ "cards": [
+  {
+   "title": "Piplup (Diamond & Pearl 93)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Diamond & Pearl",
+   "setLink": "",
+   "num": "93/130",
+   "tcgdexId": "dp1-93",
+   "card": {
+    "id": "dp1-93",
+    "localId": "93",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/dp/dp1/93",
+    "setId": "dp1"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holofoil North American 2007 Spring Collector's Tins/Special Edition Blisters/Classic Trio Boxes exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Distributor Meeting",
+     "sig": "distributor",
+     "note": "San Diego 07 annual distributor meeting promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Pokémon Day",
+     "sig": "pokemonday",
+     "note": "Italian Pokémon Day 2008 promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Burger King · Reverse Holo",
+     "sig": "burgerking+reverse",
+     "note": "Reverse Holo \"Diamond & Pearl\" stamp Burger King Collection 2008",
+     "tier": "rare"
+    },
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Sinnoh First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Piplup (Diamond & Pearl 93)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "DP Black Star Promos",
+   "setLink": "",
+   "num": "DP03",
+   "tcgdexId": "dpp-DP03",
+   "card": {
+    "id": "dpp-DP03",
+    "localId": "DP03",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/dp/dpp/DP03",
+    "setId": "dpp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Diamond & Pearl 93)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 6",
+   "setLink": "",
+   "num": "15/17",
+   "tcgdexId": "pop6-15",
+   "card": {
+    "id": "pop6-15",
+    "localId": "15",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/pop/pop6/15",
+    "setId": "pop6"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Starter Blisters (May 2008) / Diamond & Pearl Collection (August 2008)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Piplup (Diamond & Pearl 93)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Manaphy Half Deck",
+   "setLink": "Diamond & Pearl Trainer Kit",
+   "num": "5/12",
+   "tcgdexId": "tk-dp-m-5",
+   "card": {
+    "id": "tk-dp-m-5",
+    "localId": "5",
+    "name": "Piplup",
+    "image": null,
+    "setId": "tk-dp-m"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Diamond & Pearl 93)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 8",
+   "setLink": "",
+   "num": "15/17",
+   "tcgdexId": "pop8-15",
+   "card": {
+    "id": "pop8-15",
+    "localId": "15",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/pop/pop8/15",
+    "setId": "pop8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Majestic Dawn 71)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Majestic Dawn",
+   "setLink": "",
+   "num": "71/100",
+   "tcgdexId": "dp5-71",
+   "card": {
+    "id": "dp5-71",
+    "localId": "71",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/dp/dp5/71",
+    "setId": "dp5"
+   },
+   "versions": [
+    {
+     "name": "Burger King · Reverse Holo",
+     "sig": "burgerking+reverse",
+     "note": "Reverse Holo \"Platinum\" stamp Burger King Collection 2009",
+     "tier": "rare"
+    },
+    {
+     "name": "Deck : Polar Frost",
+     "sig": "deck:polar frost",
+     "note": "Deck : Polar Frost",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Piplup (Majestic Dawn 72)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Majestic Dawn",
+   "setLink": "",
+   "num": "72/100",
+   "tcgdexId": "dp5-72",
+   "card": {
+    "id": "dp5-72",
+    "localId": "72",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/dp/dp5/72",
+    "setId": "dp5"
+   },
+   "versions": [
+    {
+     "name": "Calendar",
+     "sig": "calendar",
+     "note": "Gold snowflake stamp Pokémon Countdown Calendar exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "World Championships Deck: Empotech",
+     "sig": "wcd:empotech",
+     "note": "World Championships Deck: Empotech",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Piplup (Platinum 85)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Platinum",
+   "setLink": "",
+   "num": "85/127",
+   "tcgdexId": "pl1-85",
+   "card": {
+    "id": "pl1-85",
+    "localId": "85",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/pl/pl1/85",
+    "setId": "pl1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (POP Series 9 16)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 9",
+   "setLink": "",
+   "num": "16/17",
+   "tcgdexId": "pop9-16",
+   "card": {
+    "id": "pop9-16",
+    "localId": "16",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/pop/pop9/16",
+    "setId": "pop9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Supreme Victors 121)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Supreme Victors",
+   "setLink": "",
+   "num": "121/147",
+   "tcgdexId": "pl3-121",
+   "card": {
+    "id": "pl3-121",
+    "localId": "121",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/pl/pl3/121",
+    "setId": "pl3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Dark Explorers 27)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Dark Explorers",
+   "setLink": "",
+   "num": "27/108",
+   "tcgdexId": "bw5-27",
+   "card": {
+    "id": "bw5-27",
+    "localId": "27",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/bw/bw5/27",
+    "setId": "bw5"
+   },
+   "versions": [
+    {
+     "name": "Deck : Shadows",
+     "sig": "deck:shadows",
+     "note": "Deck : Shadows",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Battle Arena Decks—Mega Charizard X vs. Mega Blastoise",
+     "sig": "deck:battle arena decks—mega charizard x vs. mega blastoise",
+     "note": "Deck : Battle Arena Decks—Mega Charizard X vs. Mega Blastoise",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Piplup (Legendary Treasures 33)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "33/113",
+   "tcgdexId": "bw11-33",
+   "card": {
+    "id": "bw11-33",
+    "localId": "33",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/33",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Legendary Treasures RC6)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "RC6/RC25",
+   "tcgdexId": "bw11-RC6",
+   "card": {
+    "id": "bw11-RC6",
+    "localId": "RC6",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/RC6",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (BREAKthrough 36)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKthrough",
+   "setLink": "",
+   "num": "36/162",
+   "tcgdexId": "xy8-36",
+   "card": {
+    "id": "xy8-36",
+    "localId": "36",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/xy/xy8/36",
+    "setId": "xy8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (BREAKthrough 36)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Suicune Half Deck",
+   "setLink": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "num": "16/30",
+   "tcgdexId": "tk-xy-su-16",
+   "card": {
+    "id": "tk-xy-su-16",
+    "localId": "16",
+    "name": "Piplup",
+    "image": null,
+    "setId": "tk-xy-su"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Ultra Prism 31)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Ultra Prism",
+   "setLink": "",
+   "num": "31/156",
+   "tcgdexId": "sm5-31",
+   "card": {
+    "id": "sm5-31",
+    "localId": "31",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/sm/sm5/31",
+    "setId": "sm5"
+   },
+   "versions": [
+    {
+     "name": "Deck : Imperial Command",
+     "sig": "deck:imperial command",
+     "note": "Deck : Imperial Command",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Piplup (Ultra Prism 32)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Ultra Prism",
+   "setLink": "",
+   "num": "32/156",
+   "tcgdexId": "sm5-32",
+   "card": {
+    "id": "sm5-32",
+    "localId": "32",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/sm/sm5/32",
+    "setId": "sm5"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo stamp exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Piplup (Ultra Prism 32)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "20/25",
+   "tcgdexId": "2021swsh-20",
+   "card": {
+    "id": "2021swsh-20",
+    "localId": "20",
+    "name": "Piplup",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Cosmic Eclipse 54)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "54/236",
+   "tcgdexId": "sm12-54",
+   "card": {
+    "id": "sm12-54",
+    "localId": "54",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/54",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Cosmic Eclipse 54)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "239/236",
+   "tcgdexId": "sm12-239",
+   "card": {
+    "id": "sm12-239",
+    "localId": "239",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/239",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Brilliant Stars 35)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Brilliant Stars",
+   "setLink": "",
+   "num": "035/172",
+   "tcgdexId": "swsh9-035",
+   "card": {
+    "id": "swsh9-035",
+    "localId": "035",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh9/035",
+    "setId": "swsh9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Phantasmal Flames 27)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Phantasmal Flames",
+   "setLink": "",
+   "num": "027/094",
+   "tcgdexId": "me02-027",
+   "card": {
+    "id": "me02-027",
+    "localId": "027",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/me/me02/027",
+    "setId": "me02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (Phantasmal Flames 27)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "Phantasmal Flames",
+   "setLink": "",
+   "num": "098/094",
+   "tcgdexId": "me02-098",
+   "card": {
+    "id": "me02-098",
+    "localId": "098",
+    "name": "Piplup",
+    "image": "https://assets.tcgdex.net/en/me/me02/098",
+    "setId": "me02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Piplup (MEP Promo 42)",
+   "name": "Piplup",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "042",
+   "tcgdexId": "mep-042",
+   "card": {
+    "id": "mep-042",
+    "localId": "042",
+    "name": "Piplup",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/5/5f/PiplupMEPPromo42.jpg"
+  },
+  {
+   "title": "Blastoise & Piplup-GX (Cosmic Eclipse 38)",
+   "name": "Blastoise & Piplup-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "38/236",
+   "tcgdexId": "sm12-38",
+   "card": {
+    "id": "sm12-38",
+    "localId": "38",
+    "name": "Blastoise & Piplup GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/38",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Blastoise & Piplup-GX (Cosmic Eclipse 38)",
+   "name": "Blastoise & Piplup-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "214/236",
+   "tcgdexId": "sm12-214",
+   "card": {
+    "id": "sm12-214",
+    "localId": "214",
+    "name": "Blastoise & Piplup GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/214",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Blastoise & Piplup-GX (Cosmic Eclipse 38)",
+   "name": "Blastoise & Piplup-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "215/236",
+   "tcgdexId": "sm12-215",
+   "card": {
+    "id": "sm12-215",
+    "localId": "215",
+    "name": "Blastoise & Piplup GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/215",
+    "setId": "sm12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Blastoise & Piplup-GX (Cosmic Eclipse 38)",
+   "name": "Blastoise & Piplup-GX",
+   "star": false,
+   "tier": "core",
+   "set": "Cosmic Eclipse",
+   "setLink": "",
+   "num": "253/236",
+   "tcgdexId": "sm12-253",
+   "card": {
+    "id": "sm12-253",
+    "localId": "253",
+    "name": "Blastoise & Piplup GX",
+    "image": "https://assets.tcgdex.net/en/sm/sm12/253",
+    "setId": "sm12"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Piplup · Diamond & Pearl #93/130",
+   "what": "World Championships Deck: Swift Empoleon",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Piplup · DP Black Star Promos #DP03",
+   "what": "World Championships Deck: Swift Empoleon",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Piplup · POP Series 6 #15/17",
+   "what": "World Championships Deck: Swift Empoleon",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Piplup · Manaphy Half Deck (Diamond & Pearl Trainer Kit) #5/12",
+   "what": "World Championships Deck: Swift Empoleon",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Piplup · POP Series 8 #15/17",
+   "what": "World Championships Deck: Swift Empoleon",
+   "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Piplup · Ultra Prism #32/156",
+   "what": "stamp promo",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  }
+ ]
+}

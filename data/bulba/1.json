@@ -1,0 +1,625 @@
+{
+ "dexId": 1,
+ "name": "Bulbasaur",
+ "source": "Bulbapedia",
+ "page": "Bulbasaur (TCG)",
+ "fetchedAt": "2026-11-28T15:22:12.633Z",
+ "cards": [
+  {
+   "title": "Bulbasaur (Base Set 44)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Base Set",
+   "setLink": "",
+   "num": "44/102",
+   "tcgdexId": "base1-44",
+   "card": {
+    "id": "base1-44",
+    "localId": "44",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/base/base1/44",
+    "setId": "base1"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Series|First Partner Packs|Kanto First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (Base Set 44)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Base Set 2",
+   "setLink": "",
+   "num": "67/130",
+   "tcgdexId": "base4-67",
+   "card": {
+    "id": "base4-67",
+    "localId": "67",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/base/base4/67",
+    "setId": "base4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Base Set 44)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Collection",
+   "setLink": "",
+   "num": "68/110",
+   "tcgdexId": "lc-68",
+   "card": {
+    "id": "lc-68",
+    "localId": "68",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/lc/lc/68",
+    "setId": "lc"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Base Set 44)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Venusaur & Lugia ex Deck",
+   "setLink": "Pokémon Trading Card Game Classic",
+   "num": "001/034",
+   "tcgdexId": null,
+   "card": null,
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Expedition 94)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "94/165",
+   "tcgdexId": "ecard1-94",
+   "card": {
+    "id": "ecard1-94",
+    "localId": "94",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/94",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Expedition 95)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "95/165",
+   "tcgdexId": "ecard1-95",
+   "card": {
+    "id": "ecard1-95",
+    "localId": "95",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/95",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (EX Team Magma vs Team Aqua 39)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "EX Team Magma vs Team Aqua",
+   "setLink": "",
+   "num": "39/95",
+   "tcgdexId": "ex4-39",
+   "card": {
+    "id": "ex4-39",
+    "localId": "39",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/ex/ex4/39",
+    "setId": "ex4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (EX FireRed & LeafGreen 54)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "EX FireRed & LeafGreen",
+   "setLink": "",
+   "num": "54/112",
+   "tcgdexId": "ex6-54",
+   "card": {
+    "id": "ex6-54",
+    "localId": "54",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/ex/ex6/54",
+    "setId": "ex6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (EX FireRed & LeafGreen 55)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "EX FireRed & LeafGreen",
+   "setLink": "",
+   "num": "55/112",
+   "tcgdexId": "ex6-55",
+   "card": {
+    "id": "ex6-55",
+    "localId": "55",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/ex/ex6/55",
+    "setId": "ex6"
+   },
+   "versions": [
+    {
+     "name": "Deck : LeafGreen",
+     "sig": "deck:leafgreen",
+     "note": "Deck : LeafGreen",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (POP Series 2 12)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 2",
+   "setLink": "",
+   "num": "12/17",
+   "tcgdexId": "pop2-12",
+   "card": {
+    "id": "pop2-12",
+    "localId": "12",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/pop/pop2/12",
+    "setId": "pop2"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (EX Crystal Guardians 45)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "45/100",
+   "tcgdexId": "ex14-45",
+   "card": {
+    "id": "ex14-45",
+    "localId": "45",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/45",
+    "setId": "ex14"
+   },
+   "versions": [
+    {
+     "name": "Deck : Green Cyclone",
+     "sig": "deck:green cyclone",
+     "note": "Deck : Green Cyclone",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (EX Crystal Guardians 46)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "46/100",
+   "tcgdexId": "ex14-46",
+   "card": {
+    "id": "ex14-46",
+    "localId": "46",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/46",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Secret Wonders 77)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Secret Wonders",
+   "setLink": "",
+   "num": "77/132",
+   "tcgdexId": "dp3-77",
+   "card": {
+    "id": "dp3-77",
+    "localId": "77",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/dp/dp3/77",
+    "setId": "dp3"
+   },
+   "versions": [
+    {
+     "name": "Deck : Lavaflow",
+     "sig": "deck:lavaflow",
+     "note": "Deck : Lavaflow",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (Supreme Victors 93)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Supreme Victors",
+   "setLink": "",
+   "num": "93/147",
+   "tcgdexId": "pl3-93",
+   "card": {
+    "id": "pl3-93",
+    "localId": "93",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/pl/pl3/93",
+    "setId": "pl3"
+   },
+   "versions": [
+    {
+     "name": "Deck : Ignition",
+     "sig": "deck:ignition",
+     "note": "Deck : Ignition",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (Dark Explorers 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Dark Explorers",
+   "setLink": "",
+   "num": "1/108",
+   "tcgdexId": "bw5-1",
+   "card": {
+    "id": "bw5-1",
+    "localId": "1",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/bw/bw5/1",
+    "setId": "bw5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Shining Legends 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Legends",
+   "setLink": "",
+   "num": "1/73",
+   "tcgdexId": "sm3.5-1",
+   "card": {
+    "id": "sm3.5-1",
+    "localId": "1",
+    "name": "Bulbasaur",
+    "image": null,
+    "setId": "sm3.5"
+   },
+   "versions": [
+    {
+     "name": "Sequin Holo",
+     "sig": "sequin",
+     "note": "Sequin Holo General Mills Let's Go, Kanto! Mini Packs exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (Shining Legends 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "1/25",
+   "tcgdexId": "2021swsh-1",
+   "card": {
+    "id": "2021swsh-1",
+    "localId": "1",
+    "name": "Bulbasaur",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Detective Pikachu 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Detective Pikachu",
+   "setLink": "",
+   "num": "1/18",
+   "tcgdexId": "det1-1",
+   "card": {
+    "id": "det1-1",
+    "localId": "1",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/sm/det1/1",
+    "setId": "det1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (SM Promo 198)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM198",
+   "tcgdexId": "smp-SM198",
+   "card": {
+    "id": "smp-SM198",
+    "localId": "SM198",
+    "name": "Bulbasaur",
+    "image": null,
+    "setId": "smp"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/1/1d/BulbasaurSMPromo198.jpg"
+  },
+  {
+   "title": "Bulbasaur (Pokémon GO 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Pokémon GO",
+   "setLink": "",
+   "num": "001/078",
+   "tcgdexId": "swsh10.5-001",
+   "card": {
+    "id": "swsh10.5-001",
+    "localId": "001",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh10.5/001",
+    "setId": "swsh10.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Pokémon GO 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH231",
+   "tcgdexId": "swshp-SWSH231",
+   "card": {
+    "id": "swshp-SWSH231",
+    "localId": "SWSH231",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH231",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (SWSH Promo 303)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH303",
+   "tcgdexId": "swshp-SWSH303",
+   "card": {
+    "id": "swshp-SWSH303",
+    "localId": "SWSH303",
+    "name": "Bulbasaur",
+    "image": null,
+    "setId": "swshp"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/6/69/BulbasaurSWSHPromo303.jpg"
+  },
+  {
+   "title": "Bulbasaur (151 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "151",
+   "setLink": "",
+   "num": "001/165",
+   "tcgdexId": "sv03.5-001",
+   "card": {
+    "id": "sv03.5-001",
+    "localId": "001",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/sv/sv03.5/001",
+    "setId": "sv03.5"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "reverse",
+     "note": "Reverse Holo \"Scarlet & Violet—151\" stamp Best Buy gift with purchase exclusive (USA)",
+     "tier": "core"
+    },
+    {
+     "name": "Reverse Holo",
+     "sig": "cosmos+reverse",
+     "note": "Cosmos Reverse Holo 151 Mini Tin 5-Pack Costco exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (151 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "151",
+   "setLink": "",
+   "num": "166/165",
+   "tcgdexId": "sv03.5-166",
+   "card": {
+    "id": "sv03.5-166",
+    "localId": "166",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/sv/sv03.5/166",
+    "setId": "sv03.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (151 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Stellar Crown",
+   "setLink": "",
+   "num": "143/142",
+   "tcgdexId": "sv07-143",
+   "card": {
+    "id": "sv07-143",
+    "localId": "143",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/sv/sv07/143",
+    "setId": "sv07"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (SVP Promo 46)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "046",
+   "tcgdexId": "svp-046",
+   "card": {
+    "id": "svp-046",
+    "localId": "046",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/sv/svp/046",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (Mega Evolution 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Mega Evolution",
+   "setLink": "",
+   "num": "001/132",
+   "tcgdexId": "me01-001",
+   "card": {
+    "id": "me01-001",
+    "localId": "001",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/me/me01/001",
+    "setId": "me01"
+   },
+   "versions": [
+    {
+     "name": "Pokémon Day",
+     "sig": "pokemonday",
+     "note": "In-store Events \"Pokémon Day 2026\" logo",
+     "tier": "rare"
+    }
+   ]
+  },
+  {
+   "title": "Bulbasaur (Mega Evolution 1)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Mega Evolution",
+   "setLink": "",
+   "num": "133/132",
+   "tcgdexId": "me01-133",
+   "card": {
+    "id": "me01-133",
+    "localId": "133",
+    "name": "Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/me/me01/133",
+    "setId": "me01"
+   },
+   "versions": []
+  },
+  {
+   "title": "Bulbasaur (MEP Promo 37)",
+   "name": "Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "037",
+   "tcgdexId": "mep-037",
+   "card": {
+    "id": "mep-037",
+    "localId": "037",
+    "name": "Bulbasaur",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/3/32/BulbasaurMEPPromo37.jpg"
+  },
+  {
+   "title": "Erika's Bulbasaur (Gym Challenge 39)",
+   "name": "Erika's Bulbasaur",
+   "star": false,
+   "tier": "core",
+   "set": "Gym Challenge",
+   "setLink": "",
+   "num": "39/132",
+   "tcgdexId": "gym2-39",
+   "card": {
+    "id": "gym2-39",
+    "localId": "39",
+    "name": "Erika's Bulbasaur",
+    "image": "https://assets.tcgdex.net/en/gym/gym2/39",
+    "setId": "gym2"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Bulbasaur · Venusaur & Lugia ex Deck (Pokémon Trading Card Game Classic) #001/034",
+   "what": "carte",
+   "reason": "Set « Pokémon Trading Card Game Classic » introuvable dans TCGdex (deck ou set absent)"
+  },
+  {
+   "card": "Bulbasaur · Dark Explorers #1/108",
+   "what": "stamp promo",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  },
+  {
+   "card": "Bulbasaur · Mega Evolution #133/132",
+   "what": "\"Mega Evolution\" Stamp (Enhanced Booster Display Box Box Topper)",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  }
+ ]
+}

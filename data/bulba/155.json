@@ -1,0 +1,484 @@
+{
+ "dexId": 155,
+ "name": "Cyndaquil",
+ "source": "Bulbapedia",
+ "page": "Cyndaquil (TCG)",
+ "fetchedAt": "2026-11-28T15:22:17.702Z",
+ "cards": [
+  {
+   "title": "Cyndaquil (Neo Genesis 56)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Neo Genesis",
+   "setLink": "",
+   "num": "56/111",
+   "tcgdexId": "neo1-56",
+   "card": {
+    "id": "neo1-56",
+    "localId": "56",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/neo/neo1/56",
+    "setId": "neo1"
+   },
+   "versions": [
+    {
+     "name": "Deck : Hotfoot",
+     "sig": "deck:hotfoot",
+     "note": "Deck : Hotfoot",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (Neo Genesis 57)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Neo Genesis",
+   "setLink": "",
+   "num": "57/111",
+   "tcgdexId": "neo1-57",
+   "card": {
+    "id": "neo1-57",
+    "localId": "57",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/neo/neo1/57",
+    "setId": "neo1"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Johto First Partner Pack",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Hotfoot",
+     "sig": "deck:hotfoot",
+     "note": "Deck : Hotfoot",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Dark",
+     "sig": "deck:dark",
+     "note": "Deck : Dark",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (Neo Destiny 61)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Neo Destiny",
+   "setLink": "",
+   "num": "61/105",
+   "tcgdexId": "neo4-61",
+   "card": {
+    "id": "neo4-61",
+    "localId": "61",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/neo/neo4/61",
+    "setId": "neo4"
+   },
+   "versions": [
+    {
+     "name": "Deck : Dark",
+     "sig": "deck:dark",
+     "note": "Deck : Dark",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (Expedition 104)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "104/165",
+   "tcgdexId": "ecard1-104",
+   "card": {
+    "id": "ecard1-104",
+    "localId": "104",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/104",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Cyndaquil (Expedition 105)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "105/165",
+   "tcgdexId": "ecard1-105",
+   "card": {
+    "id": "ecard1-105",
+    "localId": "105",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/105",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Cyndaquil (EX Sandstorm 59)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "EX Sandstorm",
+   "setLink": "",
+   "num": "59/100",
+   "tcgdexId": "ex2-59",
+   "card": {
+    "id": "ex2-59",
+    "localId": "59",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/ex/ex2/59",
+    "setId": "ex2"
+   },
+   "versions": [
+    {
+     "name": "Deck : Caravan",
+     "sig": "deck:caravan",
+     "note": "Deck : Caravan",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (EX Hidden Legends 59)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "EX Hidden Legends",
+   "setLink": "",
+   "num": "59/101",
+   "tcgdexId": "ex5-59",
+   "card": {
+    "id": "ex5-59",
+    "localId": "59",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/ex/ex5/59",
+    "setId": "ex5"
+   },
+   "versions": [
+    {
+     "name": "Deck : EX Battle Stadium",
+     "sig": "deck:ex battle stadium",
+     "note": "Deck : EX Battle Stadium",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (EX Unseen Forces 54)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "EX Unseen Forces",
+   "setLink": "",
+   "num": "54/115",
+   "tcgdexId": "ex10-54",
+   "card": {
+    "id": "ex10-54",
+    "localId": "54",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/ex/ex10/54",
+    "setId": "ex10"
+   },
+   "versions": [
+    {
+     "name": "Deck : Golden Sky",
+     "sig": "deck:golden sky",
+     "note": "Deck : Golden Sky",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Typhlosion ex Epic Collection Deck",
+     "sig": "deck:typhlosion ex epic collection deck",
+     "note": "Deck : Typhlosion ex Epic Collection Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil δ (EX Dragon Frontiers 45)",
+   "name": "Cyndaquil δ",
+   "star": false,
+   "tier": "core",
+   "set": "EX Dragon Frontiers",
+   "setLink": "",
+   "num": "45/101",
+   "tcgdexId": "ex15-45",
+   "card": {
+    "id": "ex15-45",
+    "localId": "45",
+    "name": "Cyndaquil δ",
+    "image": "https://assets.tcgdex.net/en/ex/ex15/45",
+    "setId": "ex15"
+   },
+   "versions": [
+    {
+     "name": "Deck : Shadow Blaze",
+     "sig": "deck:shadow blaze",
+     "note": "Deck : Shadow Blaze",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (Mysterious Treasures 79)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Mysterious Treasures",
+   "setLink": "",
+   "num": "79/123",
+   "tcgdexId": "dp2-79",
+   "card": {
+    "id": "dp2-79",
+    "localId": "79",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/dp/dp2/79",
+    "setId": "dp2"
+   },
+   "versions": []
+  },
+  {
+   "title": "Cyndaquil (HeartGold & SoulSilver 61)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "HeartGold & SoulSilver",
+   "setLink": "",
+   "num": "61/123",
+   "tcgdexId": "hgss1-61",
+   "card": {
+    "id": "hgss1-61",
+    "localId": "61",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/hgss/hgss1/61",
+    "setId": "hgss1"
+   },
+   "versions": [
+    {
+     "name": "Deck : Ember Spark",
+     "sig": "deck:ember spark",
+     "note": "Deck : Ember Spark",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Basic Red",
+     "sig": "deck:basic red",
+     "note": "Deck : Basic Red",
+     "tier": "core"
+    },
+    {
+     "name": "World Championships Deck: Reshiphlosion",
+     "sig": "wcd:reshiphlosion",
+     "note": "World Championships Deck: Reshiphlosion",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (Call of Legends 55)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Call of Legends",
+   "setLink": "",
+   "num": "55/95",
+   "tcgdexId": "col1-55",
+   "card": {
+    "id": "col1-55",
+    "localId": "55",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/col/col1/55",
+    "setId": "col1"
+   },
+   "versions": [
+    {
+     "name": "Deck : Recon",
+     "sig": "deck:recon",
+     "note": "Deck : Recon",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (BREAKthrough 18)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKthrough",
+   "setLink": "",
+   "num": "18/162",
+   "tcgdexId": "xy8-18",
+   "card": {
+    "id": "xy8-18",
+    "localId": "18",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/xy/xy8/18",
+    "setId": "xy8"
+   },
+   "versions": [
+    {
+     "name": "Deck : Burning Spark",
+     "sig": "deck:burning spark",
+     "note": "Deck : Burning Spark",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (Lost Thunder 39)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Lost Thunder",
+   "setLink": "",
+   "num": "39/214",
+   "tcgdexId": "sm8-39",
+   "card": {
+    "id": "sm8-39",
+    "localId": "39",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/sm/sm8/39",
+    "setId": "sm8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Cyndaquil (Lost Thunder 40)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Lost Thunder",
+   "setLink": "",
+   "num": "40/214",
+   "tcgdexId": "sm8-40",
+   "card": {
+    "id": "sm8-40",
+    "localId": "40",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/sm/sm8/40",
+    "setId": "sm8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Cyndaquil (Lost Thunder 40)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "10/25",
+   "tcgdexId": "2021swsh-10",
+   "card": {
+    "id": "2021swsh-10",
+    "localId": "10",
+    "name": "Cyndaquil",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Cyndaquil (SWSH Promo 221)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH221",
+   "tcgdexId": "swshp-SWSH221",
+   "card": {
+    "id": "swshp-SWSH221",
+    "localId": "SWSH221",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH221",
+    "setId": "swshp"
+   },
+   "versions": [
+    {
+     "name": "Mirror Holo",
+     "sig": "mirror",
+     "note": "Mirror Holofoil Collector Bundle / Spring 2022 Collector Chest",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holofoil Spring 2022 Collector Chest [2023 Rerelease]",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Cyndaquil (SWSH Promo 221)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Astral Radiance",
+   "setLink": "",
+   "num": "023/189",
+   "tcgdexId": "swsh10-023",
+   "card": {
+    "id": "swsh10-023",
+    "localId": "023",
+    "name": "Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh10/023",
+    "setId": "swsh10"
+   },
+   "versions": []
+  },
+  {
+   "title": "Cyndaquil (MEP Promo 47)",
+   "name": "Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "047",
+   "tcgdexId": "mep-047",
+   "card": {
+    "id": "mep-047",
+    "localId": "047",
+    "name": "Cyndaquil",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/f/fb/CyndaquilMEPPromo47.jpg"
+  },
+  {
+   "title": "Ethan's Cyndaquil (Destined Rivals 32)",
+   "name": "Ethan's Cyndaquil",
+   "star": false,
+   "tier": "core",
+   "set": "Destined Rivals",
+   "setLink": "",
+   "num": "032/182",
+   "tcgdexId": "sv10-032",
+   "card": {
+    "id": "sv10-032",
+    "localId": "032",
+    "name": "Ethan's Cyndaquil",
+    "image": "https://assets.tcgdex.net/en/sv/sv10/032",
+    "setId": "sv10"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": []
+}

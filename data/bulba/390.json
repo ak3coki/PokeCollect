@@ -1,0 +1,404 @@
+{
+ "dexId": 390,
+ "name": "Chimchar",
+ "source": "Bulbapedia",
+ "page": "Chimchar (TCG)",
+ "fetchedAt": "2026-11-28T15:22:21.833Z",
+ "cards": [
+  {
+   "title": "Chimchar (Diamond & Pearl 76)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Diamond & Pearl",
+   "setLink": "",
+   "num": "76/130",
+   "tcgdexId": "dp1-76",
+   "card": {
+    "id": "dp1-76",
+    "localId": "76",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/dp/dp1/76",
+    "setId": "dp1"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holofoil North American 2007 Spring Collector's Tins/Special Edition Blisters/Classic Trio Boxes exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Pokémon Day",
+     "sig": "pokemonday",
+     "note": "Italian Pokémon Day 2008 promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Burger King · Reverse Holo",
+     "sig": "burgerking+reverse",
+     "note": "Reverse Holo \"Diamond & Pearl\" stamp Burger King Collection 2008",
+     "tier": "rare"
+    },
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Series|First Partner Packs|Sinnoh First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Diamond & Pearl 76)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "DP Black Star Promos",
+   "setLink": "",
+   "num": "DP02",
+   "tcgdexId": "dpp-DP02",
+   "card": {
+    "id": "dpp-DP02",
+    "localId": "DP02",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/dp/dpp/DP02",
+    "setId": "dpp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chimchar (Diamond & Pearl 76)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 6",
+   "setLink": "",
+   "num": "14/17",
+   "tcgdexId": "pop6-14",
+   "card": {
+    "id": "pop6-14",
+    "localId": "14",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/pop/pop6/14",
+    "setId": "pop6"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Starter Blisters (May 2008) / Diamond & Pearl Collection (August 2008)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Diamond & Pearl 76)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 8",
+   "setLink": "",
+   "num": "12/17",
+   "tcgdexId": "pop8-12",
+   "card": {
+    "id": "pop8-12",
+    "localId": "12",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/pop/pop8/12",
+    "setId": "pop8"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "crackedice+reverse",
+     "note": "Cracked Ice Reverse Holo Trainer's Challenge Box (end of October 2009)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Majestic Dawn 56)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Majestic Dawn",
+   "setLink": "",
+   "num": "56/100",
+   "tcgdexId": "dp5-56",
+   "card": {
+    "id": "dp5-56",
+    "localId": "56",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/dp/dp5/56",
+    "setId": "dp5"
+   },
+   "versions": [
+    {
+     "name": "Burger King · Reverse Holo",
+     "sig": "burgerking+reverse",
+     "note": "Reverse Holo \"Platinum\" stamp Burger King Collection 2009",
+     "tier": "rare"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Majestic Dawn 57)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Majestic Dawn",
+   "setLink": "",
+   "num": "57/100",
+   "tcgdexId": "dp5-57",
+   "card": {
+    "id": "dp5-57",
+    "localId": "57",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/dp/dp5/57",
+    "setId": "dp5"
+   },
+   "versions": [
+    {
+     "name": "Calendar",
+     "sig": "calendar",
+     "note": "Gold snowflake stamp Pokémon Countdown Calendar exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Platinum 70)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Platinum",
+   "setLink": "",
+   "num": "70/127",
+   "tcgdexId": "pl1-70",
+   "card": {
+    "id": "pl1-70",
+    "localId": "70",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/pl/pl1/70",
+    "setId": "pl1"
+   },
+   "versions": [
+    {
+     "name": "Deck : Flourish",
+     "sig": "deck:flourish",
+     "note": "Deck : Flourish",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (POP Series 9 13)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 9",
+   "setLink": "",
+   "num": "13/17",
+   "tcgdexId": "pop9-13",
+   "card": {
+    "id": "pop9-13",
+    "localId": "13",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/pop/pop9/13",
+    "setId": "pop9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chimchar (Supreme Victors 97)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Supreme Victors",
+   "setLink": "",
+   "num": "97/147",
+   "tcgdexId": "pl3-97",
+   "card": {
+    "id": "pl3-97",
+    "localId": "97",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/pl/pl3/97",
+    "setId": "pl3"
+   },
+   "versions": [
+    {
+     "name": "Deck : Ignition",
+     "sig": "deck:ignition",
+     "note": "Deck : Ignition",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Plasma Storm 15)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Plasma Storm",
+   "setLink": "",
+   "num": "15/135",
+   "tcgdexId": "bw8-15",
+   "card": {
+    "id": "bw8-15",
+    "localId": "15",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/bw/bw8/15",
+    "setId": "bw8"
+   },
+   "versions": [
+    {
+     "name": "Deck : Plasma Claw",
+     "sig": "deck:plasma claw",
+     "note": "Deck : Plasma Claw",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Moltres Legendary Battle Deck",
+     "sig": "deck:moltres legendary battle deck",
+     "note": "Deck : Moltres Legendary Battle Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Steam Siege 18)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Steam Siege",
+   "setLink": "",
+   "num": "18/114",
+   "tcgdexId": "xy11-18",
+   "card": {
+    "id": "xy11-18",
+    "localId": "18",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/xy/xy11/18",
+    "setId": "xy11"
+   },
+   "versions": [
+    {
+     "name": "Deck : Gears of Fire",
+     "sig": "deck:gears of fire",
+     "note": "Deck : Gears of Fire",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chimchar (Ultra Prism 20)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Ultra Prism",
+   "setLink": "",
+   "num": "20/156",
+   "tcgdexId": "sm5-20",
+   "card": {
+    "id": "sm5-20",
+    "localId": "20",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/sm/sm5/20",
+    "setId": "sm5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chimchar (Ultra Prism 21)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Ultra Prism",
+   "setLink": "",
+   "num": "21/156",
+   "tcgdexId": "sm5-21",
+   "card": {
+    "id": "sm5-21",
+    "localId": "21",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/sm/sm5/21",
+    "setId": "sm5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chimchar (Ultra Prism 21)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "12/25",
+   "tcgdexId": "2021swsh-12",
+   "card": {
+    "id": "2021swsh-12",
+    "localId": "12",
+    "name": "Chimchar",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chimchar (Brilliant Stars 24)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Brilliant Stars",
+   "setLink": "",
+   "num": "024/172",
+   "tcgdexId": "swsh9-024",
+   "card": {
+    "id": "swsh9-024",
+    "localId": "024",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh9/024",
+    "setId": "swsh9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chimchar (Twilight Masquerade 31)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "Twilight Masquerade",
+   "setLink": "",
+   "num": "031/167",
+   "tcgdexId": "sv06-031",
+   "card": {
+    "id": "sv06-031",
+    "localId": "031",
+    "name": "Chimchar",
+    "image": "https://assets.tcgdex.net/en/sv/sv06/031",
+    "setId": "sv06"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chimchar (MEP Promo 41)",
+   "name": "Chimchar",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "041",
+   "tcgdexId": "mep-041",
+   "card": {
+    "id": "mep-041",
+    "localId": "041",
+    "name": "Chimchar",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/d/de/ChimcharMEPPromo41.jpg"
+  }
+ ],
+ "toCheck": []
+}

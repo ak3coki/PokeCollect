@@ -1,0 +1,243 @@
+{
+ "dexId": 810,
+ "name": "Grookey",
+ "source": "Bulbapedia",
+ "page": "Grookey (TCG)",
+ "fetchedAt": "2026-11-28T15:22:27.129Z",
+ "cards": [
+  {
+   "title": "Grookey (SWSH Promo 1)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH001",
+   "tcgdexId": "swshp-SWSH001",
+   "card": {
+    "id": "swshp-SWSH001",
+    "localId": "SWSH001",
+    "name": "Grookey",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH001",
+    "setId": "swshp"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Series|First Partner Packs|Galar First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Grookey (SWSH Promo 1)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "8/25",
+   "tcgdexId": "2021swsh-8",
+   "card": {
+    "id": "2021swsh-8",
+    "localId": "8",
+    "name": "Grookey",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Grookey (Sword & Shield 10)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "Sword & Shield",
+   "setLink": "",
+   "num": "010/202",
+   "tcgdexId": "swsh1-10",
+   "card": {
+    "id": "swsh1-10",
+    "localId": "10",
+    "name": "Grookey",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh1/10",
+    "setId": "swsh1"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Spring 2020 Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Grookey (Sword & Shield 10)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Fates",
+   "setLink": "",
+   "num": "011/072",
+   "tcgdexId": "swsh4.5-11",
+   "card": {
+    "id": "swsh4.5-11",
+    "localId": "11",
+    "name": "Grookey",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh4.5/11",
+    "setId": "swsh4.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Grookey (Sword & Shield 10)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Fates",
+   "setLink": "",
+   "num": "SV004/SV122",
+   "tcgdexId": "swsh4.5sv-SV004",
+   "card": {
+    "id": "swsh4.5sv-SV004",
+    "localId": "SV004",
+    "name": "Grookey",
+    "image": null,
+    "setId": "swsh4.5sv"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/b/ba/GrookeyShiningFatesSV4.jpg"
+  },
+  {
+   "title": "Grookey (Sword & Shield 11)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "Sword & Shield",
+   "setLink": "",
+   "num": "011/202",
+   "tcgdexId": "swsh1-11",
+   "card": {
+    "id": "swsh1-11",
+    "localId": "11",
+    "name": "Grookey",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh1/11",
+    "setId": "swsh1"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "reverse",
+     "note": "Reverse Holo Pokémon Play stamp exclusive (store events)",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Rillaboom Theme Deck",
+     "sig": "deck:rillaboom theme deck",
+     "note": "Deck : Rillaboom Theme Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Grookey (SWSH Promo 70)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH070",
+   "tcgdexId": "swshp-SWSH070",
+   "card": {
+    "id": "swshp-SWSH070",
+    "localId": "SWSH070",
+    "name": "Grookey",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH070",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Grookey (Chilling Reign 16)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "Chilling Reign",
+   "setLink": "",
+   "num": "016/198",
+   "tcgdexId": "swsh6-16",
+   "card": {
+    "id": "swsh6-16",
+    "localId": "16",
+    "name": "Grookey",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh6/16",
+    "setId": "swsh6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Grookey (Twilight Masquerade 14)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "Twilight Masquerade",
+   "setLink": "",
+   "num": "014/167",
+   "tcgdexId": "sv06-014",
+   "card": {
+    "id": "sv06-014",
+    "localId": "014",
+    "name": "Grookey",
+    "image": "https://assets.tcgdex.net/en/sv/sv06/014",
+    "setId": "sv06"
+   },
+   "versions": []
+  },
+  {
+   "title": "Grookey (MEP Promo 52)",
+   "name": "Grookey",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "052",
+   "tcgdexId": "mep-052",
+   "card": {
+    "id": "mep-052",
+    "localId": "052",
+    "name": "Grookey",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/4/48/GrookeyMEPPromo52.jpg"
+  },
+  {
+   "title": "Grookey on the Ball (Pokémon Futsal 3)",
+   "name": "Grookey on the Ball",
+   "star": false,
+   "tier": "core",
+   "set": "Pokémon Futsal",
+   "setLink": "",
+   "num": "003/005",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/2/2f/GrookeyBallPok%C3%A9monFutsal3.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Grookey · Sword & Shield #011/202",
+   "what": "Line Holo Galar Collection exclusive",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  },
+  {
+   "card": "Grookey on the Ball · Pokémon Futsal #003/005",
+   "what": "carte",
+   "reason": "Set « Pokémon Futsal » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

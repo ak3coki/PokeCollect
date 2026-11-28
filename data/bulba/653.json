@@ -1,0 +1,336 @@
+{
+ "dexId": 653,
+ "name": "Fennekin",
+ "source": "Bulbapedia",
+ "page": "Fennekin (TCG)",
+ "fetchedAt": "2026-11-28T15:22:24.480Z",
+ "cards": [
+  {
+   "title": "Fennekin (XY Promo 2)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY02",
+   "tcgdexId": "xyp-XY02",
+   "card": {
+    "id": "xyp-XY02",
+    "localId": "XY02",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY02",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (XY Promo 2)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "Kalos Starter Set",
+   "setLink": "",
+   "num": "8/39",
+   "tcgdexId": "xy0-8",
+   "card": {
+    "id": "xy0-8",
+    "localId": "8",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/xy/xy0/8",
+    "setId": "xy0"
+   },
+   "versions": [
+    {
+     "name": "Sheen Holo",
+     "sig": "sheen",
+     "note": "Sheen Holo Fennekin Deck Deluxe exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fennekin (XY Promo 2)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2014",
+   "setLink": "",
+   "num": "3/12",
+   "tcgdexId": "2014xy-3",
+   "card": {
+    "id": "2014xy-3",
+    "localId": "3",
+    "name": "Fennekin",
+    "image": null,
+    "setId": "2014xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (XY Promo 2)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "14/25",
+   "tcgdexId": "2021swsh-14",
+   "card": {
+    "id": "2021swsh-14",
+    "localId": "14",
+    "name": "Fennekin",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (XY 24)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "XY",
+   "setLink": "",
+   "num": "24/146",
+   "tcgdexId": "xy1-24",
+   "card": {
+    "id": "xy1-24",
+    "localId": "24",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/xy/xy1/24",
+    "setId": "xy1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (XY 24)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2016",
+   "setLink": "",
+   "num": "3/12",
+   "tcgdexId": "2016xy-3",
+   "card": {
+    "id": "2016xy-3",
+    "localId": "3",
+    "name": "Fennekin",
+    "image": null,
+    "setId": "2016xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (BREAKthrough 25)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKthrough",
+   "setLink": "",
+   "num": "25/162",
+   "tcgdexId": "xy8-25",
+   "card": {
+    "id": "xy8-25",
+    "localId": "25",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/xy/xy8/25",
+    "setId": "xy8"
+   },
+   "versions": [
+    {
+     "name": "Deck : Burning Spark",
+     "sig": "deck:burning spark",
+     "note": "Deck : Burning Spark",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fennekin (Fates Collide 10)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "Fates Collide",
+   "setLink": "",
+   "num": "10/124",
+   "tcgdexId": "xy10-10",
+   "card": {
+    "id": "xy10-10",
+    "localId": "10",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/xy/xy10/10",
+    "setId": "xy10"
+   },
+   "versions": [
+    {
+     "name": "Pokémon League · Reverse Holo",
+     "sig": "league+reverse",
+     "note": "Reverse Holo Pokémon League promo",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Sky Guardian",
+     "sig": "deck:sky guardian",
+     "note": "Deck : Sky Guardian",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Battle Arena Decks—Mega Charizard X vs. Mega Blastoise",
+     "sig": "deck:battle arena decks—mega charizard x vs. mega blastoise",
+     "note": "Deck : Battle Arena Decks—Mega Charizard X vs. Mega Blastoise",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fennekin (Fates Collide 11)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "Fates Collide",
+   "setLink": "",
+   "num": "11/124",
+   "tcgdexId": "xy10-11",
+   "card": {
+    "id": "xy10-11",
+    "localId": "11",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/xy/xy10/11",
+    "setId": "xy10"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (Forbidden Light 14)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "Forbidden Light",
+   "setLink": "",
+   "num": "14/131",
+   "tcgdexId": "sm6-14",
+   "card": {
+    "id": "sm6-14",
+    "localId": "14",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/sm/sm6/14",
+    "setId": "sm6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (Forbidden Light 15)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "Forbidden Light",
+   "setLink": "",
+   "num": "15/131",
+   "tcgdexId": "sm6-15",
+   "card": {
+    "id": "sm6-15",
+    "localId": "15",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/sm/sm6/15",
+    "setId": "sm6"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo \"Forbidden Light\" stamp exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fennekin (Silver Tempest 25)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "Silver Tempest",
+   "setLink": "",
+   "num": "025/195",
+   "tcgdexId": "swsh12-025",
+   "card": {
+    "id": "swsh12-025",
+    "localId": "025",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh12/025",
+    "setId": "swsh12"
+   },
+   "versions": []
+  },
+  {
+   "title": "Fennekin (Chaos Rising 11)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "Chaos Rising",
+   "setLink": "",
+   "num": "011/086",
+   "tcgdexId": "me04-011",
+   "card": {
+    "id": "me04-011",
+    "localId": "011",
+    "name": "Fennekin",
+    "image": "https://assets.tcgdex.net/en/me/me04/011",
+    "setId": "me04"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "reverse",
+     "note": "Reverse Holo Pokémon 30th Anniversary stamped Espeon ex 30th Celebration Battle Deck exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Fennekin (Chaos Rising 11)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "080",
+   "tcgdexId": "mep-080",
+   "card": {
+    "id": "mep-080",
+    "localId": "080",
+    "name": "Fennekin",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [
+    {
+     "name": "Pokémon Center",
+     "sig": "pokemoncenter",
+     "note": "Pokémon Center Chaos Rising Pokémon Center Elite Trainer Box",
+     "tier": "core"
+    }
+   ],
+   "image": "https://archives.bulbagarden.net/media/upload/3/32/FennekinMEPPromo80.jpg"
+  },
+  {
+   "title": "Fennekin (MEP Promo 59)",
+   "name": "Fennekin",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "059",
+   "tcgdexId": "mep-059",
+   "card": {
+    "id": "mep-059",
+    "localId": "059",
+    "name": "Fennekin",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/5/5b/FennekinMEPPromo59.jpg"
+  }
+ ],
+ "toCheck": []
+}

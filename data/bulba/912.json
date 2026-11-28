@@ -1,0 +1,206 @@
+{
+ "dexId": 912,
+ "name": "Quaxly",
+ "source": "Bulbapedia",
+ "page": "Quaxly (TCG)",
+ "fetchedAt": "2026-11-28T15:22:28.469Z",
+ "cards": [
+  {
+   "title": "Quaxly (SVP Promo 3)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "003",
+   "tcgdexId": "svp-003",
+   "card": {
+    "id": "svp-003",
+    "localId": "003",
+    "name": "Quaxly",
+    "image": "https://assets.tcgdex.net/en/sv/svp/003",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Quaxly (Scarlet & Violet 52)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "Scarlet & Violet",
+   "setLink": "",
+   "num": "052/198",
+   "tcgdexId": "sv01-052",
+   "card": {
+    "id": "sv01-052",
+    "localId": "052",
+    "name": "Quaxly",
+    "image": "https://assets.tcgdex.net/en/sv/sv01/052",
+    "setId": "sv01"
+   },
+   "versions": [
+    {
+     "name": "Mirage Holo",
+     "sig": "mirage",
+     "note": "Mirage Holo Paldea Collection exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Asia",
+     "sig": "asia",
+     "note": "Pokémon Trading Card Game Beginner's Session exclusive (Malaysia/Singapore)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Quaxly (Scarlet & Violet 52)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2023",
+   "setLink": "",
+   "num": "003/015",
+   "tcgdexId": "2023sv-3",
+   "card": {
+    "id": "2023sv-3",
+    "localId": "3",
+    "name": "Quaxly",
+    "image": null,
+    "setId": "2023sv"
+   },
+   "versions": []
+  },
+  {
+   "title": "Quaxly (Paldea Evolved 49)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "049/193",
+   "tcgdexId": "sv02-049",
+   "card": {
+    "id": "sv02-049",
+    "localId": "049",
+    "name": "Quaxly",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/049",
+    "setId": "sv02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Quaxly (Paldea Evolved 49)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "206/193",
+   "tcgdexId": "sv02-206",
+   "card": {
+    "id": "sv02-206",
+    "localId": "206",
+    "name": "Quaxly",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/206",
+    "setId": "sv02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Quaxly (Paldea Evolved 50)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "Paldea Evolved",
+   "setLink": "",
+   "num": "050/193",
+   "tcgdexId": "sv02-050",
+   "card": {
+    "id": "sv02-050",
+    "localId": "050",
+    "name": "Quaxly",
+    "image": "https://assets.tcgdex.net/en/sv/sv02/050",
+    "setId": "sv02"
+   },
+   "versions": [
+    {
+     "name": "Mirage Holo",
+     "sig": "mirage",
+     "note": "Mirage Holo Summer 2023 Collector Chest exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Trick or Trade",
+     "sig": "trickortrade",
+     "note": "Pikachu jack-o'-lantern stamp Trick or Trade BOOster Bundle 2024 exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Quaxly (Paldea Evolved 50)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "082",
+   "tcgdexId": "svp-082",
+   "card": {
+    "id": "svp-082",
+    "localId": "082",
+    "name": "Quaxly",
+    "image": "https://assets.tcgdex.net/en/sv/svp/082",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Quaxly (Surging Sparks 50)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "Surging Sparks",
+   "setLink": "",
+   "num": "050/191",
+   "tcgdexId": "sv08-050",
+   "card": {
+    "id": "sv08-050",
+    "localId": "050",
+    "name": "Quaxly",
+    "image": "https://assets.tcgdex.net/en/sv/sv08/050",
+    "setId": "sv08"
+   },
+   "versions": [
+    {
+     "name": "Pokémon Center",
+     "sig": "pokemoncenter",
+     "note": "Pokémon Horizons Logo Pokémon Center exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Quaxly (MEP Promo 63)",
+   "name": "Quaxly",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "063",
+   "tcgdexId": "mep-063",
+   "card": {
+    "id": "mep-063",
+    "localId": "063",
+    "name": "Quaxly",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/d/d9/QuaxlyMEPPromo63.jpg"
+  }
+ ],
+ "toCheck": []
+}

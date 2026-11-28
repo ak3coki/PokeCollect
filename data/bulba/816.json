@@ -1,0 +1,250 @@
+{
+ "dexId": 816,
+ "name": "Sobble",
+ "source": "Bulbapedia",
+ "page": "Sobble (TCG)",
+ "fetchedAt": "2026-11-28T15:22:27.671Z",
+ "cards": [
+  {
+   "title": "Sobble (SWSH Promo 3)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH003",
+   "tcgdexId": "swshp-SWSH003",
+   "card": {
+    "id": "swshp-SWSH003",
+    "localId": "SWSH003",
+    "name": "Sobble",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH003",
+    "setId": "swshp"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Galar First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Sobble (SWSH Promo 3)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "24/25",
+   "tcgdexId": "2021swsh-24",
+   "card": {
+    "id": "2021swsh-24",
+    "localId": "24",
+    "name": "Sobble",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sobble (Sword & Shield 54)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "Sword & Shield",
+   "setLink": "",
+   "num": "054/202",
+   "tcgdexId": "swsh1-54",
+   "card": {
+    "id": "swsh1-54",
+    "localId": "54",
+    "name": "Sobble",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh1/54",
+    "setId": "swsh1"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Spring 2020 Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Sobble (Sword & Shield 54)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Fates",
+   "setLink": "",
+   "num": "SV025/SV122",
+   "tcgdexId": "swsh4.5sv-SV025",
+   "card": {
+    "id": "swsh4.5sv-SV025",
+    "localId": "SV025",
+    "name": "Sobble",
+    "image": null,
+    "setId": "swsh4.5sv"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/9/95/SobbleShiningFatesSV25.jpg"
+  },
+  {
+   "title": "Sobble (Sword & Shield 55)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "Sword & Shield",
+   "setLink": "",
+   "num": "055/202",
+   "tcgdexId": "swsh1-55",
+   "card": {
+    "id": "swsh1-55",
+    "localId": "55",
+    "name": "Sobble",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh1/55",
+    "setId": "swsh1"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "reverse",
+     "note": "Reverse Holo Pokémon Play stamp exclusive (store events)",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Inteleon Theme Deck",
+     "sig": "deck:inteleon theme deck",
+     "note": "Deck : Inteleon Theme Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Inteleon VMAX League Battle Deck",
+     "sig": "deck:inteleon vmax league battle deck",
+     "note": "Deck : Inteleon VMAX League Battle Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Sobble (SWSH Promo 73)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH073",
+   "tcgdexId": "swshp-SWSH073",
+   "card": {
+    "id": "swshp-SWSH073",
+    "localId": "SWSH073",
+    "name": "Sobble",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH073",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sobble (Chilling Reign 41)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "Chilling Reign",
+   "setLink": "",
+   "num": "041/198",
+   "tcgdexId": "swsh6-41",
+   "card": {
+    "id": "swsh6-41",
+    "localId": "41",
+    "name": "Sobble",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh6/41",
+    "setId": "swsh6"
+   },
+   "versions": [
+    {
+     "name": "Deck : Ice Rider Calyrex VMAX League Battle Deck",
+     "sig": "deck:ice rider calyrex vmax league battle deck",
+     "note": "Deck : Ice Rider Calyrex VMAX League Battle Deck",
+     "tier": "core"
+    },
+    {
+     "name": "World Championships Deck: Cheryl Again",
+     "sig": "wcd:cherylagain",
+     "note": "World Championships Deck: Cheryl Again",
+     "tier": "core"
+    },
+    {
+     "name": "World Championships Deck: Ice Rider Palkia",
+     "sig": "wcd:iceriderpalkia",
+     "note": "World Championships Deck: Ice Rider Palkia",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Sobble (Mega Evolution 39)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "Mega Evolution",
+   "setLink": "",
+   "num": "039/132",
+   "tcgdexId": "me01-039",
+   "card": {
+    "id": "me01-039",
+    "localId": "039",
+    "name": "Sobble",
+    "image": "https://assets.tcgdex.net/en/me/me01/039",
+    "setId": "me01"
+   },
+   "versions": []
+  },
+  {
+   "title": "Sobble (MEP Promo 54)",
+   "name": "Sobble",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "054",
+   "tcgdexId": "mep-054",
+   "card": {
+    "id": "mep-054",
+    "localId": "054",
+    "name": "Sobble",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/3/37/SobbleMEPPromo54.jpg"
+  },
+  {
+   "title": "Sobble on the Ball (Pokémon Futsal 5)",
+   "name": "Sobble on the Ball",
+   "star": false,
+   "tier": "core",
+   "set": "Pokémon Futsal",
+   "setLink": "",
+   "num": "005/005",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/5/53/SobbleBallPok%C3%A9monFutsal5.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Sobble · Sword & Shield #055/202",
+   "what": "Line Holo Galar Collection exclusive",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  },
+  {
+   "card": "Sobble on the Ball · Pokémon Futsal #005/005",
+   "what": "carte",
+   "reason": "Set « Pokémon Futsal » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

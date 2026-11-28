@@ -1,0 +1,433 @@
+{
+ "dexId": 387,
+ "name": "Turtwig",
+ "source": "Bulbapedia",
+ "page": "Turtwig (TCG)",
+ "fetchedAt": "2026-11-28T15:22:21.347Z",
+ "cards": [
+  {
+   "title": "Turtwig (Diamond & Pearl 103)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Diamond & Pearl",
+   "setLink": "",
+   "num": "103/130",
+   "tcgdexId": "dp1-103",
+   "card": {
+    "id": "dp1-103",
+    "localId": "103",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/dp/dp1/103",
+    "setId": "dp1"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holofoil North American 2007 Spring Collector's Tins/Special Edition Blisters/Classic Trio Boxes exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Distributor Meeting",
+     "sig": "distributor",
+     "note": "New York 08 annual distributor meeting promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Pokémon Day",
+     "sig": "pokemonday",
+     "note": "Italian Pokémon Day 2008 promo",
+     "tier": "rare"
+    },
+    {
+     "name": "Burger King · Reverse Holo",
+     "sig": "burgerking+reverse",
+     "note": "Reverse Holo \"Diamond & Pearl\" stamp Burger King Collection 2008",
+     "tier": "rare"
+    },
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Sinnoh First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Turtwig (Diamond & Pearl 103)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "DP Black Star Promos",
+   "setLink": "",
+   "num": "DP01",
+   "tcgdexId": "dpp-DP01",
+   "card": {
+    "id": "dpp-DP01",
+    "localId": "DP01",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/dp/dpp/DP01",
+    "setId": "dpp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Diamond & Pearl 103)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 6",
+   "setLink": "",
+   "num": "17/17",
+   "tcgdexId": "pop6-17",
+   "card": {
+    "id": "pop6-17",
+    "localId": "17",
+    "name": "Turtwig",
+    "image": null,
+    "setId": "pop6"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Starter Blisters (May 2008) / Diamond & Pearl Collection (August 2008)",
+     "tier": "core"
+    }
+   ],
+   "image": "https://archives.bulbagarden.net/media/upload/d/d7/Turtwig17POPSeries6.jpg"
+  },
+  {
+   "title": "Turtwig (Diamond & Pearl 103)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 8",
+   "setLink": "",
+   "num": "17/17",
+   "tcgdexId": "pop8-17",
+   "card": {
+    "id": "pop8-17",
+    "localId": "17",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/pop/pop8/17",
+    "setId": "pop8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Majestic Dawn 77)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Majestic Dawn",
+   "setLink": "",
+   "num": "77/100",
+   "tcgdexId": "dp5-77",
+   "card": {
+    "id": "dp5-77",
+    "localId": "77",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/dp/dp5/77",
+    "setId": "dp5"
+   },
+   "versions": [
+    {
+     "name": "Burger King · Reverse Holo",
+     "sig": "burgerking+reverse",
+     "note": "Reverse Holo \"Platinum\" stamp Burger King Collection 2009",
+     "tier": "rare"
+    },
+    {
+     "name": "Deck : Forest Force",
+     "sig": "deck:forest force",
+     "note": "Deck : Forest Force",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Turtwig (Majestic Dawn 78)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Majestic Dawn",
+   "setLink": "",
+   "num": "78/100",
+   "tcgdexId": "dp5-78",
+   "card": {
+    "id": "dp5-78",
+    "localId": "78",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/dp/dp5/78",
+    "setId": "dp5"
+   },
+   "versions": [
+    {
+     "name": "Calendar",
+     "sig": "calendar",
+     "note": "Gold snowflake stamp Pokémon Countdown Calendar exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Turtwig (Platinum 101)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Platinum",
+   "setLink": "",
+   "num": "101/127",
+   "tcgdexId": "pl1-101",
+   "card": {
+    "id": "pl1-101",
+    "localId": "101",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/pl/pl1/101",
+    "setId": "pl1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (POP Series 9 17)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 9",
+   "setLink": "",
+   "num": "17/17",
+   "tcgdexId": "pop9-17",
+   "card": {
+    "id": "pop9-17",
+    "localId": "17",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/pop/pop9/17",
+    "setId": "pop9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Supreme Victors 131)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Supreme Victors",
+   "setLink": "",
+   "num": "131/147",
+   "tcgdexId": "pl3-131",
+   "card": {
+    "id": "pl3-131",
+    "localId": "131",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/pl/pl3/131",
+    "setId": "pl3"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Unleashed 67)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Unleashed",
+   "setLink": "",
+   "num": "67/95",
+   "tcgdexId": "hgss2-67",
+   "card": {
+    "id": "hgss2-67",
+    "localId": "67",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/hgss/hgss2/67",
+    "setId": "hgss2"
+   },
+   "versions": [
+    {
+     "name": "Deck : Steel Sentinel",
+     "sig": "deck:steel sentinel",
+     "note": "Deck : Steel Sentinel",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Basic Green",
+     "sig": "deck:basic green",
+     "note": "Deck : Basic Green",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Turtwig (Plasma Storm 1)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Plasma Storm",
+   "setLink": "",
+   "num": "1/135",
+   "tcgdexId": "bw8-1",
+   "card": {
+    "id": "bw8-1",
+    "localId": "1",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/bw/bw8/1",
+    "setId": "bw8"
+   },
+   "versions": [
+    {
+     "name": "Deck : Plasma Shadow",
+     "sig": "deck:plasma shadow",
+     "note": "Deck : Plasma Shadow",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Turtwig (Ultra Prism 6)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Ultra Prism",
+   "setLink": "",
+   "num": "6/156",
+   "tcgdexId": "sm5-6",
+   "card": {
+    "id": "sm5-6",
+    "localId": "6",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/sm/sm5/6",
+    "setId": "sm5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Ultra Prism 7)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Ultra Prism",
+   "setLink": "",
+   "num": "7/156",
+   "tcgdexId": "sm5-7",
+   "card": {
+    "id": "sm5-7",
+    "localId": "7",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/sm/sm5/7",
+    "setId": "sm5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Ultra Prism 7)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "4/25",
+   "tcgdexId": "2021swsh-4",
+   "card": {
+    "id": "2021swsh-4",
+    "localId": "4",
+    "name": "Turtwig",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Brilliant Stars 6)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Brilliant Stars",
+   "setLink": "",
+   "num": "006/172",
+   "tcgdexId": "swsh9-006",
+   "card": {
+    "id": "swsh9-006",
+    "localId": "006",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh9/006",
+    "setId": "swsh9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (Brilliant Stars 6)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Crown Zenith",
+   "setLink": "",
+   "num": "GG31/GG70",
+   "tcgdexId": "swsh12.5gg-GG31",
+   "card": {
+    "id": "swsh12.5gg-GG31",
+    "localId": "GG31",
+    "name": "Turtwig",
+    "image": null,
+    "setId": "swsh12.5gg"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/2/27/TurtwigCrownZenithGG31.jpg"
+  },
+  {
+   "title": "Turtwig (Temporal Forces 10)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "Temporal Forces",
+   "setLink": "",
+   "num": "010/162",
+   "tcgdexId": "sv05-010",
+   "card": {
+    "id": "sv05-010",
+    "localId": "010",
+    "name": "Turtwig",
+    "image": "https://assets.tcgdex.net/en/sv/sv05/010",
+    "setId": "sv05"
+   },
+   "versions": []
+  },
+  {
+   "title": "Turtwig (MEP Promo 40)",
+   "name": "Turtwig",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "040",
+   "tcgdexId": "mep-040",
+   "card": {
+    "id": "mep-040",
+    "localId": "040",
+    "name": "Turtwig",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/b/ba/TurtwigMEPPromo40.jpg"
+  },
+  {
+   "title": "Turtwig GL (Rising Rivals 85)",
+   "name": "Turtwig GL",
+   "star": false,
+   "tier": "core",
+   "set": "Rising Rivals",
+   "setLink": "",
+   "num": "85/111",
+   "tcgdexId": "pl2-85",
+   "card": {
+    "id": "pl2-85",
+    "localId": "85",
+    "name": "Turtwig GL",
+    "image": "https://assets.tcgdex.net/en/pl/pl2/85",
+    "setId": "pl2"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": []
+}

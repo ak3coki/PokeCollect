@@ -1,0 +1,1063 @@
+{
+ "dexId": 4,
+ "name": "Charmander",
+ "source": "Bulbapedia",
+ "page": "Charmander (TCG)",
+ "fetchedAt": "2026-11-28T15:22:14.040Z",
+ "cards": [
+  {
+   "title": "Charmander (Base Set 46)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Base Set",
+   "setLink": "",
+   "num": "46/102",
+   "tcgdexId": "base1-46",
+   "card": {
+    "id": "base1-46",
+    "localId": "46",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/base/base1/46",
+    "setId": "base1"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Kanto First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Base Set 46)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Base Set 2",
+   "setLink": "",
+   "num": "69/130",
+   "tcgdexId": "base4-69",
+   "card": {
+    "id": "base4-69",
+    "localId": "69",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/base/base4/69",
+    "setId": "base4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Base Set 46)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Collection",
+   "setLink": "",
+   "num": "70/110",
+   "tcgdexId": "lc-70",
+   "card": {
+    "id": "lc-70",
+    "localId": "70",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/lc/lc/70",
+    "setId": "lc"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Base Set 46)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Stormfront",
+   "setLink": "",
+   "num": "101/100",
+   "tcgdexId": "dp7-101",
+   "card": {
+    "id": "dp7-101",
+    "localId": "101",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/dp/dp7/101",
+    "setId": "dp7"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Base Set 46)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Charizard & Ho-Oh ex Deck",
+   "setLink": "Pokémon Trading Card Game Classic",
+   "num": "001/034",
+   "tcgdexId": null,
+   "card": null,
+   "versions": []
+  },
+  {
+   "title": "Charmander (Team Rocket 50)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Team Rocket",
+   "setLink": "",
+   "num": "50/82",
+   "tcgdexId": "base5-50",
+   "card": {
+    "id": "base5-50",
+    "localId": "50",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/base/base5/50",
+    "setId": "base5"
+   },
+   "versions": [
+    {
+     "name": "Deck : Gaze Upon the Power of Fire! Deck",
+     "sig": "deck:gaze upon the power of fire! deck",
+     "note": "Deck : Gaze Upon the Power of Fire! Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Fireball Deck",
+     "sig": "deck:fireball deck",
+     "note": "Deck : Fireball Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Eevee Showdown Deck",
+     "sig": "deck:eevee showdown deck",
+     "note": "Deck : Eevee Showdown Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Eternal Fire Deck",
+     "sig": "deck:eternal fire deck",
+     "note": "Deck : Eternal Fire Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Bad Guys Deck",
+     "sig": "deck:bad guys deck",
+     "note": "Deck : Bad Guys Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Great Dragon Deck",
+     "sig": "deck:great dragon deck",
+     "note": "Deck : Great Dragon Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Evil Charizard! Deck",
+     "sig": "deck:evil charizard! deck",
+     "note": "Deck : Evil Charizard! Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Burn Up! Deck",
+     "sig": "deck:burn up! deck",
+     "note": "Deck : Burn Up! Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Expedition 97)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "97/165",
+   "tcgdexId": "ecard1-97",
+   "card": {
+    "id": "ecard1-97",
+    "localId": "97",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/97",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Expedition 98)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "98/165",
+   "tcgdexId": "ecard1-98",
+   "card": {
+    "id": "ecard1-98",
+    "localId": "98",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/98",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (EX Dragon 98)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "EX Dragon",
+   "setLink": "",
+   "num": "98/97",
+   "tcgdexId": "ex3-98",
+   "card": {
+    "id": "ex3-98",
+    "localId": "98",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ex/ex3/98",
+    "setId": "ex3"
+   },
+   "versions": [
+    {
+     "name": "City Championships",
+     "sig": "city",
+     "note": "City Championships 2004",
+     "tier": "rare"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (EX Dragon 98)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "EX FireRed & LeafGreen",
+   "setLink": "",
+   "num": "113/112",
+   "tcgdexId": "ex6-113",
+   "card": {
+    "id": "ex6-113",
+    "localId": "113",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ex/ex6/113",
+    "setId": "ex6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (EX FireRed & LeafGreen 57)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "EX FireRed & LeafGreen",
+   "setLink": "",
+   "num": "57/112",
+   "tcgdexId": "ex6-57",
+   "card": {
+    "id": "ex6-57",
+    "localId": "57",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ex/ex6/57",
+    "setId": "ex6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (EX FireRed & LeafGreen 58)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "EX FireRed & LeafGreen",
+   "setLink": "",
+   "num": "58/112",
+   "tcgdexId": "ex6-58",
+   "card": {
+    "id": "ex6-58",
+    "localId": "58",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ex/ex6/58",
+    "setId": "ex6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (EX FireRed & LeafGreen 58)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Minun Half Deck",
+   "setLink": "EX Trainer Kit 2",
+   "num": "2/12",
+   "tcgdexId": "tk-ex-m-2",
+   "card": {
+    "id": "tk-ex-m-2",
+    "localId": "2",
+    "name": "Charmander",
+    "image": null,
+    "setId": "tk-ex-m"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (EX Crystal Guardians 48)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "48/100",
+   "tcgdexId": "ex14-48",
+   "card": {
+    "id": "ex14-48",
+    "localId": "48",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/48",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander δ (EX Crystal Guardians 49)",
+   "name": "Charmander δ",
+   "star": false,
+   "tier": "core",
+   "set": "EX Crystal Guardians",
+   "setLink": "",
+   "num": "49/100",
+   "tcgdexId": "ex14-49",
+   "card": {
+    "id": "ex14-49",
+    "localId": "49",
+    "name": "Charmander δ",
+    "image": "https://assets.tcgdex.net/en/ex/ex14/49",
+    "setId": "ex14"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander δ (EX Crystal Guardians 49)",
+   "name": "Charmander δ",
+   "star": false,
+   "tier": "core",
+   "set": "POP Series 5",
+   "setLink": "",
+   "num": "10/17",
+   "tcgdexId": "pop5-10",
+   "card": {
+    "id": "pop5-10",
+    "localId": "10",
+    "name": "Charmander δ",
+    "image": "https://assets.tcgdex.net/en/pop/pop5/10",
+    "setId": "pop5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (EX Power Keepers 48)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "EX Power Keepers",
+   "setLink": "",
+   "num": "48/108",
+   "tcgdexId": "ex16-48",
+   "card": {
+    "id": "ex16-48",
+    "localId": "48",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/ex/ex16/48",
+    "setId": "ex16"
+   },
+   "versions": [
+    {
+     "name": "Deck : Dark Blast",
+     "sig": "deck:dark blast",
+     "note": "Deck : Dark Blast",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Secret Wonders 82)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Secret Wonders",
+   "setLink": "",
+   "num": "82/132",
+   "tcgdexId": "dp3-82",
+   "card": {
+    "id": "dp3-82",
+    "localId": "82",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/dp/dp3/82",
+    "setId": "dp3"
+   },
+   "versions": [
+    {
+     "name": "Deck : Lavaflow",
+     "sig": "deck:lavaflow",
+     "note": "Deck : Lavaflow",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Arceus 59)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Arceus",
+   "setLink": "Platinum: Arceus",
+   "num": "59/99",
+   "tcgdexId": "pl4-59",
+   "card": {
+    "id": "pl4-59",
+    "localId": "59",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/pl/pl4/59",
+    "setId": "pl4"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Boundaries Crossed 18)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Boundaries Crossed",
+   "setLink": "",
+   "num": "18/149",
+   "tcgdexId": "bw7-18",
+   "card": {
+    "id": "bw7-18",
+    "localId": "18",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/bw/bw7/18",
+    "setId": "bw7"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Boundaries Crossed 18)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Legendary Treasures",
+   "setLink": "",
+   "num": "17/113",
+   "tcgdexId": "bw11-17",
+   "card": {
+    "id": "bw11-17",
+    "localId": "17",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/bw/bw11/17",
+    "setId": "bw11"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Generations RC3)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Generations",
+   "setLink": "",
+   "num": "RC3/RC32",
+   "tcgdexId": "g1-RC3",
+   "card": {
+    "id": "g1-RC3",
+    "localId": "RC3",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/xy/g1/RC3",
+    "setId": "g1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Evolutions 9)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Evolutions",
+   "setLink": "",
+   "num": "9/108",
+   "tcgdexId": "xy12-9",
+   "card": {
+    "id": "xy12-9",
+    "localId": "9",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/xy/xy12/9",
+    "setId": "xy12"
+   },
+   "versions": [
+    {
+     "name": "Toys \"R\" Us",
+     "sig": "toysrus",
+     "note": "Cosmos Holo \"Toys R Us\" stamp exclusive (October 30, 2016)",
+     "tier": "rare"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Burning Shadows 18)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Burning Shadows",
+   "setLink": "",
+   "num": "18/147",
+   "tcgdexId": "sm3-18",
+   "card": {
+    "id": "sm3-18",
+    "localId": "18",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sm/sm3/18",
+    "setId": "sm3"
+   },
+   "versions": [
+    {
+     "name": "Water Web Holo",
+     "sig": "waterweb",
+     "note": "Water Web Holo Charizard-GX Premium Collection exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "\"1\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "sig": "ba:1charizarddeckstampbattleacademy2020exclusive",
+     "note": "\"1\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "\"16\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "sig": "ba:16charizarddeckstampbattleacademy2020exclusive",
+     "note": "\"16\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "\"42\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "sig": "ba:42charizarddeckstampbattleacademy2020exclusive",
+     "note": "\"42\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "\"56\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "sig": "ba:56charizarddeckstampbattleacademy2020exclusive",
+     "note": "\"56\" Charizard Deck stamp Battle Academy 2020 exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Burning Shadows 18)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Yellow A Alternate cards",
+   "setLink": "",
+   "num": "18a/147",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/b/b1/CharmanderBurningShadows18a.jpg"
+  },
+  {
+   "title": "Charmander (Burning Shadows 18)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "9/25",
+   "tcgdexId": "2021swsh-9",
+   "card": {
+    "id": "2021swsh-9",
+    "localId": "9",
+    "name": "Charmander",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Dragon Majesty 1)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Dragon Majesty",
+   "setLink": "",
+   "num": "1/70",
+   "tcgdexId": "sm7.5-1",
+   "card": {
+    "id": "sm7.5-1",
+    "localId": "1",
+    "name": "Charmander",
+    "image": null,
+    "setId": "sm7.5"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/1/18/CharmanderDragonMajesty1.jpg"
+  },
+  {
+   "title": "Charmander (Dragon Majesty 1)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Hidden Fates",
+   "setLink": "",
+   "num": "SV6/SV94",
+   "tcgdexId": "sma-SV6",
+   "card": {
+    "id": "sma-SV6",
+    "localId": "SV6",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sm/sma/SV6",
+    "setId": "sma"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Team Up 11)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Team Up",
+   "setLink": "",
+   "num": "11/181",
+   "tcgdexId": "sm9-11",
+   "card": {
+    "id": "sm9-11",
+    "localId": "11",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sm/sm9/11",
+    "setId": "sm9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Team Up 12)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Team Up",
+   "setLink": "",
+   "num": "12/181",
+   "tcgdexId": "sm9-12",
+   "card": {
+    "id": "sm9-12",
+    "localId": "12",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sm/sm9/12",
+    "setId": "sm9"
+   },
+   "versions": [
+    {
+     "name": "Deck : Relentless Flame",
+     "sig": "deck:relentless flame",
+     "note": "Deck : Relentless Flame",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Hidden Fates 7)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Hidden Fates",
+   "setLink": "",
+   "num": "7/68",
+   "tcgdexId": "sm115-7",
+   "card": {
+    "id": "sm115-7",
+    "localId": "7",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sm/sm115/7",
+    "setId": "sm115"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Detective Pikachu 4)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Detective Pikachu",
+   "setLink": "",
+   "num": "4/18",
+   "tcgdexId": "det1-4",
+   "card": {
+    "id": "det1-4",
+    "localId": "4",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sm/det1/4",
+    "setId": "det1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Vivid Voltage 23)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Vivid Voltage",
+   "setLink": "",
+   "num": "023/185",
+   "tcgdexId": "swsh4-23",
+   "card": {
+    "id": "swsh4-23",
+    "localId": "23",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh4/23",
+    "setId": "swsh4"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "cosmos+reverse",
+     "note": "Cosmos Reverse Holo Kanto Friends Mini Tin 5-Pack exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Vivid Voltage 23)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH092",
+   "tcgdexId": "swshp-SWSH092",
+   "card": {
+    "id": "swshp-SWSH092",
+    "localId": "SWSH092",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH092",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Pokémon GO 8)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Pokémon GO",
+   "setLink": "",
+   "num": "008/078",
+   "tcgdexId": "swsh10.5-008",
+   "card": {
+    "id": "swsh10.5-008",
+    "localId": "008",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh10.5/008",
+    "setId": "swsh10.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Pokémon GO 8)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH232",
+   "tcgdexId": "swshp-SWSH232",
+   "card": {
+    "id": "swshp-SWSH232",
+    "localId": "SWSH232",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH232",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Obsidian Flames 26)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Obsidian Flames",
+   "setLink": "",
+   "num": "026/197",
+   "tcgdexId": "sv03-026",
+   "card": {
+    "id": "sv03-026",
+    "localId": "026",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sv/sv03/026",
+    "setId": "sv03"
+   },
+   "versions": [
+    {
+     "name": "Mirage Holo",
+     "sig": "mirage",
+     "note": "Mirage Holo Charizard ex Premium Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (Obsidian Flames 26)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "044",
+   "tcgdexId": "svp-044",
+   "card": {
+    "id": "svp-044",
+    "localId": "044",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sv/svp/044",
+    "setId": "svp"
+   },
+   "versions": [
+    {
+     "name": "Pokémon Center",
+     "sig": "pokemoncenter",
+     "note": "Pokémon Center Obsidian Flames Pokémon Center Elite Trainer Box",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (151 4)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "151",
+   "setLink": "",
+   "num": "004/165",
+   "tcgdexId": "sv03.5-004",
+   "card": {
+    "id": "sv03.5-004",
+    "localId": "004",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sv/sv03.5/004",
+    "setId": "sv03.5"
+   },
+   "versions": [
+    {
+     "name": "GameStop · Reverse Holo",
+     "sig": "gamestop+reverse",
+     "note": "Reverse Holo \"GameStop\" stamp gift with purchase exclusive (USA & Canada)",
+     "tier": "core"
+    },
+    {
+     "name": "EB Games · Reverse Holo",
+     "sig": "ebgames+reverse",
+     "note": "Reverse Holo \"EB Games\" stamp gift with purchase exclusive (Australia & NZ)",
+     "tier": "core"
+    },
+    {
+     "name": "Reverse Holo",
+     "sig": "cosmos+reverse",
+     "note": "Cosmos Reverse Holo 151 Mini Tin 5-Pack Costco exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Charizard ex Super-Premium Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (151 4)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "151",
+   "setLink": "",
+   "num": "168/165",
+   "tcgdexId": "sv03.5-168",
+   "card": {
+    "id": "sv03.5-168",
+    "localId": "168",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sv/sv03.5/168",
+    "setId": "sv03.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (151 4)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Paldean Fates",
+   "setLink": "",
+   "num": "007/091",
+   "tcgdexId": "sv04.5-007",
+   "card": {
+    "id": "sv04.5-007",
+    "localId": "007",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sv/sv04.5/007",
+    "setId": "sv04.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (151 4)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Paldean Fates",
+   "setLink": "",
+   "num": "109/091",
+   "tcgdexId": "sv04.5-109",
+   "card": {
+    "id": "sv04.5-109",
+    "localId": "109",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sv/sv04.5/109",
+    "setId": "sv04.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (SVP Promo 47)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "SVP Black Star Promos",
+   "setLink": "",
+   "num": "047",
+   "tcgdexId": "svp-047",
+   "card": {
+    "id": "svp-047",
+    "localId": "047",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/sv/svp/047",
+    "setId": "svp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Phantasmal Flames 11)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Phantasmal Flames",
+   "setLink": "",
+   "num": "011/094",
+   "tcgdexId": "me02-011",
+   "card": {
+    "id": "me02-011",
+    "localId": "011",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/me/me02/011",
+    "setId": "me02"
+   },
+   "versions": []
+  },
+  {
+   "title": "Charmander (Ascended Heroes 20)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Ascended Heroes",
+   "setLink": "",
+   "num": "020/217",
+   "tcgdexId": "me02.5-020",
+   "card": {
+    "id": "me02.5-020",
+    "localId": "020",
+    "name": "Charmander",
+    "image": "https://assets.tcgdex.net/en/me/me02.5/020",
+    "setId": "me02.5"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Pixel Cosmos Holofoil Series|Ascended Heroes Tech Sticker Collections|Mega Charizard Y Tech Sticker Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Charmander (MEP Promo 38)",
+   "name": "Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "038",
+   "tcgdexId": "mep-038",
+   "card": {
+    "id": "mep-038",
+    "localId": "038",
+    "name": "Charmander",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/b/b3/CharmanderMEPPromo38.jpg"
+  },
+  {
+   "title": "Blaine's Charmander (Gym Heroes 61)",
+   "name": "Blaine's Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Gym Heroes",
+   "setLink": "",
+   "num": "61/132",
+   "tcgdexId": "gym1-61",
+   "card": {
+    "id": "gym1-61",
+    "localId": "61",
+    "name": "Blaine's Charmander",
+    "image": "https://assets.tcgdex.net/en/gym/gym1/61",
+    "setId": "gym1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Blaine's Charmander (Gym Challenge 60)",
+   "name": "Blaine's Charmander",
+   "star": false,
+   "tier": "core",
+   "set": "Gym Challenge",
+   "setLink": "",
+   "num": "60/132",
+   "tcgdexId": "gym2-60",
+   "card": {
+    "id": "gym2-60",
+    "localId": "60",
+    "name": "Blaine's Charmander",
+    "image": "https://assets.tcgdex.net/en/gym/gym2/60",
+    "setId": "gym2"
+   },
+   "versions": [
+    {
+     "name": "Deck : Blaine",
+     "sig": "deck:blaine",
+     "note": "Deck : Blaine",
+     "tier": "core"
+    }
+   ]
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Charmander · Charizard & Ho-Oh ex Deck (Pokémon Trading Card Game Classic) #001/034",
+   "what": "carte",
+   "reason": "Set « Pokémon Trading Card Game Classic » introuvable dans TCGdex (deck ou set absent)"
+  },
+  {
+   "card": "Charmander · Legendary Treasures #17/113",
+   "what": "stamp promo",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  },
+  {
+   "card": "Charmander · Yellow A Alternate cards #18a/147",
+   "what": "carte",
+   "reason": "Set « Yellow A Alternate cards » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

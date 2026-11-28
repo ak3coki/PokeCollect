@@ -1,0 +1,297 @@
+{
+ "dexId": 813,
+ "name": "Scorbunny",
+ "source": "Bulbapedia",
+ "page": "Scorbunny (TCG)",
+ "fetchedAt": "2026-11-28T15:22:27.444Z",
+ "cards": [
+  {
+   "title": "Scorbunny (SWSH Promo 2)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH002",
+   "tcgdexId": "swshp-SWSH002",
+   "card": {
+    "id": "swshp-SWSH002",
+    "localId": "SWSH002",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH002",
+    "setId": "swshp"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Galar First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Scorbunny (SWSH Promo 2)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "16/25",
+   "tcgdexId": "2021swsh-16",
+   "card": {
+    "id": "2021swsh-16",
+    "localId": "16",
+    "name": "Scorbunny",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (Sword & Shield 31)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Sword & Shield",
+   "setLink": "",
+   "num": "031/202",
+   "tcgdexId": "swsh1-31",
+   "card": {
+    "id": "swsh1-31",
+    "localId": "31",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh1/31",
+    "setId": "swsh1"
+   },
+   "versions": [
+    {
+     "name": "Reverse Holo",
+     "sig": "reverse",
+     "note": "Reverse Holo Pokémon Play stamp exclusive (store events)",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Cinderace Theme Deck",
+     "sig": "deck:cinderace theme deck",
+     "note": "Deck : Cinderace Theme Deck",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Scorbunny (Sword & Shield 30)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Sword & Shield",
+   "setLink": "",
+   "num": "030/202",
+   "tcgdexId": "swsh1-30",
+   "card": {
+    "id": "swsh1-30",
+    "localId": "30",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh1/30",
+    "setId": "swsh1"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Spring 2020 Collector Chest exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Scorbunny (Sword & Shield 30)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Shining Fates",
+   "setLink": "",
+   "num": "SV015/SV122",
+   "tcgdexId": "swsh4.5sv-SV015",
+   "card": {
+    "id": "swsh4.5sv-SV015",
+    "localId": "SV015",
+    "name": "Scorbunny",
+    "image": null,
+    "setId": "swsh4.5sv"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/5/5b/ScorbunnyShiningFatesSV15.jpg"
+  },
+  {
+   "title": "Scorbunny (SWSH Promo 71)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH071",
+   "tcgdexId": "swshp-SWSH071",
+   "card": {
+    "id": "swshp-SWSH071",
+    "localId": "SWSH071",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH071",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (Chilling Reign 26)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Chilling Reign",
+   "setLink": "",
+   "num": "026/198",
+   "tcgdexId": "swsh6-26",
+   "card": {
+    "id": "swsh6-26",
+    "localId": "26",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/swsh/swsh6/26",
+    "setId": "swsh6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (SWSH Promo 244)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "SWSH Black Star Promos",
+   "setLink": "",
+   "num": "SWSH244",
+   "tcgdexId": "swshp-SWSH244",
+   "card": {
+    "id": "swshp-SWSH244",
+    "localId": "SWSH244",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/swsh/swshp/SWSH244",
+    "setId": "swshp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (Stellar Crown 26)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Stellar Crown",
+   "setLink": "",
+   "num": "026/142",
+   "tcgdexId": "sv07-026",
+   "card": {
+    "id": "sv07-026",
+    "localId": "026",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/sv/sv07/026",
+    "setId": "sv07"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (Stellar Crown 26)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Ascended Heroes",
+   "setLink": "",
+   "num": "036/217",
+   "tcgdexId": "me02.5-036",
+   "card": {
+    "id": "me02.5-036",
+    "localId": "036",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/me/me02.5/036",
+    "setId": "me02.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (Stellar Crown 26)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Ascended Heroes",
+   "setLink": "",
+   "num": "225/217",
+   "tcgdexId": "me02.5-225",
+   "card": {
+    "id": "me02.5-225",
+    "localId": "225",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/me/me02.5/225",
+    "setId": "me02.5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (Mega Evolution 26)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "Mega Evolution",
+   "setLink": "",
+   "num": "026/132",
+   "tcgdexId": "me01-026",
+   "card": {
+    "id": "me01-026",
+    "localId": "026",
+    "name": "Scorbunny",
+    "image": "https://assets.tcgdex.net/en/me/me01/026",
+    "setId": "me01"
+   },
+   "versions": []
+  },
+  {
+   "title": "Scorbunny (MEP Promo 53)",
+   "name": "Scorbunny",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "053",
+   "tcgdexId": "mep-053",
+   "card": {
+    "id": "mep-053",
+    "localId": "053",
+    "name": "Scorbunny",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/e/e5/ScorbunnyMEPPromo53.jpg"
+  },
+  {
+   "title": "Scorbunny on the Ball (Pokémon Futsal 4)",
+   "name": "Scorbunny on the Ball",
+   "star": false,
+   "tier": "core",
+   "set": "Pokémon Futsal",
+   "setLink": "",
+   "num": "004/005",
+   "tcgdexId": null,
+   "card": null,
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/c/c0/ScorbunnyBallPok%C3%A9monFutsal4.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Scorbunny · Sword & Shield #031/202",
+   "what": "Line Holo Galar Collection exclusive",
+   "reason": "Version non reconnue (aucun mot-clé connu)"
+  },
+  {
+   "card": "Scorbunny on the Ball · Pokémon Futsal #004/005",
+   "what": "carte",
+   "reason": "Set « Pokémon Futsal » introuvable dans TCGdex (deck ou set absent)"
+  }
+ ]
+}

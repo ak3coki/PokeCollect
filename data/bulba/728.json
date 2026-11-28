@@ -1,0 +1,186 @@
+{
+ "dexId": 728,
+ "name": "Popplio",
+ "source": "Bulbapedia",
+ "page": "Popplio (TCG)",
+ "fetchedAt": "2026-11-28T15:22:26.858Z",
+ "cards": [
+  {
+   "title": "Popplio (SM Promo 3)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM03",
+   "tcgdexId": "smp-SM03",
+   "card": {
+    "id": "smp-SM03",
+    "localId": "SM03",
+    "name": "Popplio",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM03",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Popplio (Sun & Moon 39)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "Sun & Moon",
+   "setLink": "",
+   "num": "39/149",
+   "tcgdexId": "sm1-39",
+   "card": {
+    "id": "sm1-39",
+    "localId": "39",
+    "name": "Popplio",
+    "image": "https://assets.tcgdex.net/en/sm/sm1/39",
+    "setId": "sm1"
+   },
+   "versions": [
+    {
+     "name": "Water Web Holo",
+     "sig": "waterweb",
+     "note": "Water Web Holo Alola Collection (Solgaleo version) exclusive",
+     "tier": "core"
+    },
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Primarina-GX Premium Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Popplio (Sun & Moon 39)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "SM Black Star Promos",
+   "setLink": "",
+   "num": "SM24",
+   "tcgdexId": "smp-SM24",
+   "card": {
+    "id": "smp-SM24",
+    "localId": "SM24",
+    "name": "Popplio",
+    "image": "https://assets.tcgdex.net/en/sm/smp/SM24",
+    "setId": "smp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Popplio (Sun & Moon 39)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2017",
+   "setLink": "",
+   "num": "4/12",
+   "tcgdexId": "2017sm-4",
+   "card": {
+    "id": "2017sm-4",
+    "localId": "4",
+    "name": "Popplio",
+    "image": null,
+    "setId": "2017sm"
+   },
+   "versions": []
+  },
+  {
+   "title": "Popplio (Sun & Moon 39)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "23/25",
+   "tcgdexId": "2021swsh-23",
+   "card": {
+    "id": "2021swsh-23",
+    "localId": "23",
+    "name": "Popplio",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Popplio (Lost Thunder 64)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "Lost Thunder",
+   "setLink": "",
+   "num": "64/214",
+   "tcgdexId": "sm8-64",
+   "card": {
+    "id": "sm8-64",
+    "localId": "64",
+    "name": "Popplio",
+    "image": "https://assets.tcgdex.net/en/sm/sm8/64",
+    "setId": "sm8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Popplio (Lost Thunder 65)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "Lost Thunder",
+   "setLink": "",
+   "num": "65/214",
+   "tcgdexId": "sm8-65",
+   "card": {
+    "id": "sm8-65",
+    "localId": "65",
+    "name": "Popplio",
+    "image": "https://assets.tcgdex.net/en/sm/sm8/65",
+    "setId": "sm8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Popplio (MEP Promo 45)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "045",
+   "tcgdexId": "mep-045",
+   "card": {
+    "id": "mep-045",
+    "localId": "045",
+    "name": "Popplio",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/9/9c/PopplioMEPPromo45.jpg"
+  },
+  {
+   "title": "Popplio (Pitch Black 18)",
+   "name": "Popplio",
+   "star": false,
+   "tier": "core",
+   "set": "Pitch Black",
+   "setLink": "",
+   "num": "018/084",
+   "tcgdexId": "me05-018",
+   "card": {
+    "id": "me05-018",
+    "localId": "018",
+    "name": "Popplio",
+    "image": "https://assets.tcgdex.net/en/me/me05/018",
+    "setId": "me05"
+   },
+   "versions": []
+  }
+ ],
+ "toCheck": []
+}

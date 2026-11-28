@@ -1,0 +1,409 @@
+{
+ "dexId": 656,
+ "name": "Froakie",
+ "source": "Bulbapedia",
+ "page": "Froakie (TCG)",
+ "fetchedAt": "2026-11-28T15:22:25.236Z",
+ "cards": [
+  {
+   "title": "Froakie (XY Promo 3)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY03",
+   "tcgdexId": "xyp-XY03",
+   "card": {
+    "id": "xyp-XY03",
+    "localId": "XY03",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY03",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (XY Promo 3)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Kalos Starter Set",
+   "setLink": "",
+   "num": "12/39",
+   "tcgdexId": "xy0-12",
+   "card": {
+    "id": "xy0-12",
+    "localId": "12",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/xy/xy0/12",
+    "setId": "xy0"
+   },
+   "versions": [
+    {
+     "name": "Sheen Holo",
+     "sig": "sheen",
+     "note": "Sheen Holo Froakie Deck Deluxe exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Froakie (XY Promo 3)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2014",
+   "setLink": "",
+   "num": "4/12",
+   "tcgdexId": "2014xy-4",
+   "card": {
+    "id": "2014xy-4",
+    "localId": "4",
+    "name": "Froakie",
+    "image": null,
+    "setId": "2014xy"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (XY Promo 3)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "22/25",
+   "tcgdexId": "2021swsh-22",
+   "card": {
+    "id": "2021swsh-22",
+    "localId": "22",
+    "name": "Froakie",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (XY 39)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "XY",
+   "setLink": "",
+   "num": "39/146",
+   "tcgdexId": "xy1-39",
+   "card": {
+    "id": "xy1-39",
+    "localId": "39",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/xy/xy1/39",
+    "setId": "xy1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (BREAKthrough 46)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKthrough",
+   "setLink": "",
+   "num": "46/162",
+   "tcgdexId": "xy8-46",
+   "card": {
+    "id": "xy8-46",
+    "localId": "46",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/xy/xy8/46",
+    "setId": "xy8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (BREAKthrough 46)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Suicune Half Deck",
+   "setLink": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "num": "11/30",
+   "tcgdexId": "tk-xy-su-11",
+   "card": {
+    "id": "tk-xy-su-11",
+    "localId": "11",
+    "name": "Froakie",
+    "image": null,
+    "setId": "tk-xy-su"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (BREAKthrough 46)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Suicune Half Deck",
+   "setLink": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "num": "23/30",
+   "tcgdexId": "tk-xy-su-23",
+   "card": {
+    "id": "tk-xy-su-23",
+    "localId": "23",
+    "name": "Froakie",
+    "image": null,
+    "setId": "tk-xy-su"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (BREAKpoint 38)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKpoint",
+   "setLink": "",
+   "num": "38/122",
+   "tcgdexId": "xy9-38",
+   "card": {
+    "id": "xy9-38",
+    "localId": "38",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/xy/xy9/38",
+    "setId": "xy9"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (BREAKpoint 38)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "XY Black Star Promos",
+   "setLink": "",
+   "num": "XY138",
+   "tcgdexId": "xyp-XY138",
+   "card": {
+    "id": "xyp-XY138",
+    "localId": "XY138",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/xy/xyp/XY138",
+    "setId": "xyp"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (Forbidden Light 21)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Forbidden Light",
+   "setLink": "",
+   "num": "21/131",
+   "tcgdexId": "sm6-21",
+   "card": {
+    "id": "sm6-21",
+    "localId": "21",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/sm/sm6/21",
+    "setId": "sm6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (Forbidden Light 21)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Hidden Fates",
+   "setLink": "",
+   "num": "SV11/SV94",
+   "tcgdexId": "sma-SV11",
+   "card": {
+    "id": "sma-SV11",
+    "localId": "SV11",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/sm/sma/SV11",
+    "setId": "sma"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (Forbidden Light 22)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Forbidden Light",
+   "setLink": "",
+   "num": "22/131",
+   "tcgdexId": "sm6-22",
+   "card": {
+    "id": "sm6-22",
+    "localId": "22",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/sm/sm6/22",
+    "setId": "sm6"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (Unbroken Bonds 51)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Unbroken Bonds",
+   "setLink": "",
+   "num": "51/214",
+   "tcgdexId": "sm10-51",
+   "card": {
+    "id": "sm10-51",
+    "localId": "51",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/sm/sm10/51",
+    "setId": "sm10"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (Obsidian Flames 56)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Obsidian Flames",
+   "setLink": "",
+   "num": "056/197",
+   "tcgdexId": "sv03-056",
+   "card": {
+    "id": "sv03-056",
+    "localId": "056",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/sv/sv03/056",
+    "setId": "sv03"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Cosmos Holo Shrouded Fable Greninja Special Illustration Collection",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Ex Battle Decks—Greninja & Kangaskhan",
+     "sig": "deck:ex battle decks—greninja & kangaskhan",
+     "note": "Deck : Ex Battle Decks—Greninja & Kangaskhan",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Froakie (Twilight Masquerade 56)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Twilight Masquerade",
+   "setLink": "",
+   "num": "056/167",
+   "tcgdexId": "sv06-056",
+   "card": {
+    "id": "sv06-056",
+    "localId": "056",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/sv/sv06/056",
+    "setId": "sv06"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (Stellar Crown 39)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Stellar Crown",
+   "setLink": "",
+   "num": "039/142",
+   "tcgdexId": "sv07-039",
+   "card": {
+    "id": "sv07-039",
+    "localId": "039",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/sv/sv07/039",
+    "setId": "sv07"
+   },
+   "versions": [
+    {
+     "name": "Deck : Froakie (Stellar Crown 39)",
+     "sig": "deck:froakie (stellar crown 39)",
+     "note": "Deck : Froakie (Stellar Crown 39)",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Froakie (Chaos Rising 20)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Chaos Rising",
+   "setLink": "",
+   "num": "020/086",
+   "tcgdexId": "me04-020",
+   "card": {
+    "id": "me04-020",
+    "localId": "020",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/me/me04/020",
+    "setId": "me04"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (Chaos Rising 20)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "Chaos Rising",
+   "setLink": "",
+   "num": "088/086",
+   "tcgdexId": "me04-088",
+   "card": {
+    "id": "me04-088",
+    "localId": "088",
+    "name": "Froakie",
+    "image": "https://assets.tcgdex.net/en/me/me04/088",
+    "setId": "me04"
+   },
+   "versions": []
+  },
+  {
+   "title": "Froakie (MEP Promo 60)",
+   "name": "Froakie",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "060",
+   "tcgdexId": "mep-060",
+   "card": {
+    "id": "mep-060",
+    "localId": "060",
+    "name": "Froakie",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/5/50/FroakieMEPPromo60.jpg"
+  }
+ ],
+ "toCheck": [
+  {
+   "card": "Froakie · BREAKpoint #38/122",
+   "what": "World Championships Deck: Ninja Blitz",
+   "reason": "La page de carte couvre 2 impressions : impossible de savoir laquelle est dans ce deck"
+  },
+  {
+   "card": "Froakie · XY Black Star Promos #XY138",
+   "what": "World Championships Deck: Ninja Blitz",
+   "reason": "La page de carte couvre 2 impressions : impossible de savoir laquelle est dans ce deck"
+  }
+ ]
+}

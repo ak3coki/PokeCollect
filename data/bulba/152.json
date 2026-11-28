@@ -1,0 +1,414 @@
+{
+ "dexId": 152,
+ "name": "Chikorita",
+ "source": "Bulbapedia",
+ "page": "Chikorita (TCG)",
+ "fetchedAt": "2026-11-28T15:22:16.058Z",
+ "cards": [
+  {
+   "title": "Chikorita (Neo Genesis 53)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Neo Genesis",
+   "setLink": "",
+   "num": "53/111",
+   "tcgdexId": "neo1-53",
+   "card": {
+    "id": "neo1-53",
+    "localId": "53",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/neo/neo1/53",
+    "setId": "neo1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Neo Genesis 54)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Neo Genesis",
+   "setLink": "",
+   "num": "54/111",
+   "tcgdexId": "neo1-54",
+   "card": {
+    "id": "neo1-54",
+    "localId": "54",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/neo/neo1/54",
+    "setId": "neo1"
+   },
+   "versions": [
+    {
+     "name": "Jumbo",
+     "sig": "jumbo",
+     "note": "Jumbo Series|First Partner Packs|Johto First Partner Pack",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chikorita (Expedition 99)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "99/165",
+   "tcgdexId": "ecard1-99",
+   "card": {
+    "id": "ecard1-99",
+    "localId": "99",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/99",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Expedition 100)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Expedition",
+   "setLink": "",
+   "num": "100/165",
+   "tcgdexId": "ecard1-100",
+   "card": {
+    "id": "ecard1-100",
+    "localId": "100",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/ecard/ecard1/100",
+    "setId": "ecard1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (EX Hidden Legends 55)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "EX Hidden Legends",
+   "setLink": "",
+   "num": "55/101",
+   "tcgdexId": "ex5-55",
+   "card": {
+    "id": "ex5-55",
+    "localId": "55",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/ex/ex5/55",
+    "setId": "ex5"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (EX Unseen Forces 51)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "EX Unseen Forces",
+   "setLink": "",
+   "num": "51/115",
+   "tcgdexId": "ex10-51",
+   "card": {
+    "id": "ex10-51",
+    "localId": "51",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/ex/ex10/51",
+    "setId": "ex10"
+   },
+   "versions": [
+    {
+     "name": "Deck : Meganium ex Epic Collection Deck",
+     "sig": "deck:meganium ex epic collection deck",
+     "note": "Deck : Meganium ex Epic Collection Deck",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Silvery Ocean",
+     "sig": "deck:silvery ocean",
+     "note": "Deck : Silvery Ocean",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chikorita δ (EX Dragon Frontiers 44)",
+   "name": "Chikorita δ",
+   "star": false,
+   "tier": "core",
+   "set": "EX Dragon Frontiers",
+   "setLink": "",
+   "num": "44/101",
+   "tcgdexId": "ex15-44",
+   "card": {
+    "id": "ex15-44",
+    "localId": "44",
+    "name": "Chikorita δ",
+    "image": "https://assets.tcgdex.net/en/ex/ex15/44",
+    "setId": "ex15"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Mysterious Treasures 77)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Mysterious Treasures",
+   "setLink": "",
+   "num": "77/123",
+   "tcgdexId": "dp2-77",
+   "card": {
+    "id": "dp2-77",
+    "localId": "77",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/dp/dp2/77",
+    "setId": "dp2"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (HeartGold & SoulSilver 59)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "HeartGold & SoulSilver",
+   "setLink": "",
+   "num": "59/123",
+   "tcgdexId": "hgss1-59",
+   "card": {
+    "id": "hgss1-59",
+    "localId": "59",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/hgss/hgss1/59",
+    "setId": "hgss1"
+   },
+   "versions": [
+    {
+     "name": "Deck : Growth Clash",
+     "sig": "deck:growth clash",
+     "note": "Deck : Growth Clash",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Basic Green",
+     "sig": "deck:basic green",
+     "note": "Deck : Basic Green",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chikorita (Call of Legends 53)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Call of Legends",
+   "setLink": "",
+   "num": "53/95",
+   "tcgdexId": "col1-53",
+   "card": {
+    "id": "col1-53",
+    "localId": "53",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/col/col1/53",
+    "setId": "col1"
+   },
+   "versions": [
+    {
+     "name": "Deck : Recon",
+     "sig": "deck:recon",
+     "note": "Deck : Recon",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chikorita (BREAKpoint 1)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "BREAKpoint",
+   "setLink": "",
+   "num": "1/122",
+   "tcgdexId": "xy9-1",
+   "card": {
+    "id": "xy9-1",
+    "localId": "1",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/xy/xy9/1",
+    "setId": "xy9"
+   },
+   "versions": [
+    {
+     "name": "Pokémon League · Reverse Holo",
+     "sig": "league+reverse",
+     "note": "Reverse Holo Pokémon League Promo",
+     "tier": "core"
+    },
+    {
+     "name": "Deck : Wave Slasher",
+     "sig": "deck:wave slasher",
+     "note": "Deck : Wave Slasher",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chikorita (Generations RC1)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Generations",
+   "setLink": "",
+   "num": "RC1/RC32",
+   "tcgdexId": "g1-RC1",
+   "card": {
+    "id": "g1-RC1",
+    "localId": "RC1",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/xy/g1/RC1",
+    "setId": "g1"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Lost Thunder 5)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Lost Thunder",
+   "setLink": "",
+   "num": "5/214",
+   "tcgdexId": "sm8-5",
+   "card": {
+    "id": "sm8-5",
+    "localId": "5",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/sm/sm8/5",
+    "setId": "sm8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Lost Thunder 6)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Lost Thunder",
+   "setLink": "",
+   "num": "6/214",
+   "tcgdexId": "sm8-6",
+   "card": {
+    "id": "sm8-6",
+    "localId": "6",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/sm/sm8/6",
+    "setId": "sm8"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Lost Thunder 6)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "McDonald's Collection 2021",
+   "setLink": "",
+   "num": "2/25",
+   "tcgdexId": "2021swsh-2",
+   "card": {
+    "id": "2021swsh-2",
+    "localId": "2",
+    "name": "Chikorita",
+    "image": null,
+    "setId": "2021swsh"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Mega Evolution 8)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Mega Evolution",
+   "setLink": "",
+   "num": "008/132",
+   "tcgdexId": "me01-008",
+   "card": {
+    "id": "me01-008",
+    "localId": "008",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/me/me01/008",
+    "setId": "me01"
+   },
+   "versions": []
+  },
+  {
+   "title": "Chikorita (Mega Evolution 8)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "069",
+   "tcgdexId": "mep-069",
+   "card": {
+    "id": "mep-069",
+    "localId": "069",
+    "name": "Chikorita",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/d/d6/ChikoritaMEPPromo69.jpg"
+  },
+  {
+   "title": "Chikorita (Ascended Heroes 8)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "Ascended Heroes",
+   "setLink": "",
+   "num": "008/217",
+   "tcgdexId": "me02.5-008",
+   "card": {
+    "id": "me02.5-008",
+    "localId": "008",
+    "name": "Chikorita",
+    "image": "https://assets.tcgdex.net/en/me/me02.5/008",
+    "setId": "me02.5"
+   },
+   "versions": [
+    {
+     "name": "Cosmos Holo",
+     "sig": "cosmos",
+     "note": "Pixel Cosmos Holofoil Ascended Heroes First Partners Deluxe Pin Collection exclusive",
+     "tier": "core"
+    }
+   ]
+  },
+  {
+   "title": "Chikorita (MEP Promo 46)",
+   "name": "Chikorita",
+   "star": false,
+   "tier": "core",
+   "set": "MEP Black Star Promos",
+   "setLink": "",
+   "num": "046",
+   "tcgdexId": "mep-046",
+   "card": {
+    "id": "mep-046",
+    "localId": "046",
+    "name": "Chikorita",
+    "image": null,
+    "setId": "mep"
+   },
+   "versions": [],
+   "image": "https://archives.bulbagarden.net/media/upload/4/41/ChikoritaMEPPromo46.jpg"
+  }
+ ],
+ "toCheck": []
+}
