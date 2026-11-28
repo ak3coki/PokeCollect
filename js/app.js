@@ -32,12 +32,14 @@ function renderHome() {
 }
 
 // Card image, or a placeholder when TCGdex has none (or it fails to load).
-const PLACEHOLDER = '<div class="card-ph">Pas d\'image</div>';
+const PLACEHOLDER = '<div class="card-ph">Pas d’image</div>';
 function thumb(card) {
   const url = imageUrl(card, 'low');
-  return url ? `<img class="card-thumb" src="${url}" alt="" loading="lazy"
-    onerror="this.outerHTML='${PLACEHOLDER.replace(/'/g, "\\'")}'">` : PLACEHOLDER;
+  return url ? `<img class="card-thumb" src="${url}" alt="" loading="lazy">` : PLACEHOLDER;
 }
+document.addEventListener('error', e => {
+  if (e.target.matches?.('img.card-thumb')) e.target.outerHTML = PLACEHOLDER;
+}, true);
 
 // Temporary list; becomes the card grid in step 4.
 async function renderPokemon(dexId) {
