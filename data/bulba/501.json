@@ -3,7 +3,7 @@
  "name": "Oshawott",
  "source": "Bulbapedia",
  "page": "Oshawott (TCG)",
- "fetchedAt": "2026-11-28T17:04:26.941Z",
+ "fetchedAt": "2026-11-28T17:56:57.544Z",
  "cards": [
   {
    "title": "Oshawott (BW Promo 3)",
@@ -31,8 +31,14 @@
    "set": "McDonald's Collection",
    "setLink": "",
    "num": "4/12",
-   "tcgdexId": null,
-   "card": null,
+   "tcgdexId": "2011bw-4",
+   "card": {
+    "id": "2011bw-4",
+    "localId": "4",
+    "name": "Oshawott",
+    "image": null,
+    "setId": "2011bw"
+   },
    "versions": [],
    "image": "https://archives.bulbagarden.net/media/upload/e/eb/OshawottMcDonaldsCollection4.jpg"
   },
@@ -331,11 +337,5 @@
    "image": "https://archives.bulbagarden.net/media/upload/0/02/OshawottMEPPromo51.jpg"
   }
  ],
- "toCheck": [
-  {
-   "card": "Oshawott · McDonald's Collection #4/12",
-   "what": "carte",
-   "reason": "Set « McDonald's Collection » introuvable dans TCGdex (deck ou set absent)"
-  }
- ]
+ "toCheck": []
 }

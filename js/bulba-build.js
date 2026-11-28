@@ -2,7 +2,7 @@
 // code runs in tools/bulba.mjs (Node) and in the app (refresh button).
 //   bulba(params, cacheKey) -> MediaWiki API JSON      tcgdex(path) -> TCGdex API JSON
 //   tdSets: [{ id, name }] (TCGdex sets kept by the app)   aliases: { bulbaSetName: tcgdexSetId }
-import { parsePokemonPage, parseSetSpecials, parseCardImages, deckLinks, normSet, normNum, signature, displayName, tierOf } from './bulba-parse.js';
+import { parsePokemonPage, parseSetSpecials, parseCardImages, isPromoOrigin, isPromoSet, ownSetStamp, deckLinks, normSet, normNum, signature, displayName, tierOf } from './bulba-parse.js';
 
 export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, aliases = {}, onProgress }) {
   const wikitext = async title => (await bulba({ action: 'parse', page: title, prop: 'wikitext', redirects: 1 }, 'page ' + title)).parse?.wikitext ?? null;
@@ -40,8 +40,19 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
     for (const p of b.prints) {
       onProgress?.(++done, total);
       const label = `${b.name} · ${p.setLink ? `${p.set} (${p.setLink})` : p.set} #${p.num}`;
-      const setId = tcgdexSet(p.set, p.setLink, p.num) ?? (p.setLink ? tcgdexSet(p.setLink, '', p.num) : null);
-      const card = setId ? await tcgdexCard(setId, p.num) : null;
+      let setId = tcgdexSet(p.set, p.setLink, p.num) ?? (p.setLink ? tcgdexSet(p.setLink, '', p.num) : null);
+      let card = setId ? await tcgdexCard(setId, p.num) : null;
+      // Set name without its year/edition ("McDonald's Collection", "Pokémon Futsal"): the TCGdex sets whose
+      // name starts with it; kept only if exactly one of them has this number for this Pokémon.
+      if (!setId) {
+        const found = [];
+        for (const s of tdSets.filter(s => normSet(s.name).startsWith(normSet(p.set)) && normSet(p.set).length > 4)) {
+          const c = await tcgdexCard(s.id, p.num);
+          if (c) found.push([s.id, c]);
+        }
+        if (found.length === 1) [[setId, card]] = found;
+      }
+      const setName = tdSets.find(s => s.id === setId)?.name;
       const entry = {
         title: b.title, name: b.name, star: b.star, tier: b.star ? 'rare' : 'core', set: p.set, setLink: p.setLink, num: p.num,
         tcgdexId: card?.id ?? null,
@@ -51,16 +62,22 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
       // Special prints listed on the set page (stamps, special holos, [Staff]…).
       const setPage = await wikitext(`${p.setLink || p.set} (TCG)`);
       for (const s of setPage ? parseSetSpecials(setPage, p.set, p.num, b.name) : []) {
-        const t = [s.marker, s.note].filter(Boolean).join(' ');
+        let t = [s.marker, s.note].filter(Boolean).join(' ');
+        if (ownSetStamp(t, setName ?? p.set)) t = `Expansion Stamp (${t})`;
         const sig = signature(t);
-        if (!sig) { toCheck.push({ card: label, what: t, reason: 'Version non reconnue (aucun mot-clé connu)' }); continue; }
+        if (!sig && isPromoOrigin(t) && isPromoSet(setId)) continue; // e.g. "Premium Collection" on a promo: the promo itself
+        if (!sig) {
+          toCheck.push({ card: label, what: t, kind: /stamp/i.test(t) ? 'vague' : 'version', cardId: card?.id ?? null,
+            reason: /stamp/i.test(t) ? 'Tampon sans précision' : 'Version non reconnue (aucun mot-clé connu)' });
+          continue;
+        }
         entry.versions.push({ name: displayName(t), sig, note: t, tier: tierOf(t, b) });
       }
       // Decks linking to this card page: only certain when the card has a single English print.
       for (const d of decks) {
         const name = d.kind === 'wcd' ? `World Championships Deck: ${d.deck}` : `Deck : ${d.deck}`;
         if (b.prints.length > 1) {
-          if (d.kind === 'wcd') toCheck.push({ card: label, what: name, reason: `La page de carte couvre ${b.prints.length} impressions : impossible de savoir laquelle est dans ce deck` });
+          if (d.kind === 'wcd') toCheck.push({ card: label, what: name, kind: 'wcd', cardId: card?.id ?? null, prints: b.prints.length, reason: `La page de carte couvre ${b.prints.length} impressions : impossible de savoir laquelle est dans ce deck` });
           continue; // theme deck reprints are identical to the set card and excluded by default anyway
         }
         entry.versions.push({ name, sig: d.kind === 'wcd' ? signature(name) : 'deck:' + d.deck.toLowerCase(), note: name, tier: b.star ? 'rare' : 'core' });
@@ -74,8 +91,8 @@ export async function buildCatalogue({ dexId, name, bulba, tcgdex, tdSets, alias
           .map(i => i.file))];
         if (files.length === 1) entry.imageFile = files[0];
       }
-      if (!setId) toCheck.push({ card: label, what: 'carte', reason: `Set « ${p.setLink || p.set} » introuvable dans TCGdex (deck ou set absent)` });
-      else if (!card) toCheck.push({ card: label, what: 'carte', reason: `Numéro ${p.num} introuvable dans le set TCGdex ${setId} (ou nom différent)` });
+      if (!setId) toCheck.push({ card: label, what: 'carte', kind: 'nocard', set: p.set, setLink: p.setLink, num: p.num, reason: `Set « ${p.setLink || p.set} » introuvable dans TCGdex (deck ou set absent)` });
+      else if (!card) toCheck.push({ card: label, what: 'carte', kind: 'nocard', set: p.set, setLink: p.setLink, num: p.num, reason: `Numéro ${p.num} introuvable dans le set TCGdex ${setId} (ou nom différent)` });
       cards.push(entry);
     }
   }

@@ -3,7 +3,7 @@
  "name": "Sobble",
  "source": "Bulbapedia",
  "page": "Sobble (TCG)",
- "fetchedAt": "2026-11-28T17:04:33.021Z",
+ "fetchedAt": "2026-11-28T17:57:02.570Z",
  "cards": [
   {
    "title": "Sobble (SWSH Promo 3)",
@@ -109,6 +109,12 @@
     "setId": "swsh1"
    },
    "versions": [
+    {
+     "name": "Line Holo",
+     "sig": "lineholo",
+     "note": "Line Holo Galar Collection exclusive",
+     "tier": "core"
+    },
     {
      "name": "Reverse Holo",
      "sig": "reverse",
@@ -229,22 +235,16 @@
    "set": "Pokémon Futsal",
    "setLink": "",
    "num": "005/005",
-   "tcgdexId": null,
-   "card": null,
-   "versions": [],
-   "image": "https://archives.bulbagarden.net/media/upload/5/53/SobbleBallPok%C3%A9monFutsal5.jpg"
+   "tcgdexId": "fut2020-5",
+   "card": {
+    "id": "fut2020-5",
+    "localId": "5",
+    "name": "Sobble on the Ball",
+    "image": "https://assets.tcgdex.net/en/swsh/fut2020/5",
+    "setId": "fut2020"
+   },
+   "versions": []
   }
  ],
- "toCheck": [
-  {
-   "card": "Sobble · Sword & Shield #055/202",
-   "what": "Line Holo Galar Collection exclusive",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
-  },
-  {
-   "card": "Sobble on the Ball · Pokémon Futsal #005/005",
-   "what": "carte",
-   "reason": "Set « Pokémon Futsal » introuvable dans TCGdex (deck ou set absent)"
-  }
- ]
+ "toCheck": []
 }

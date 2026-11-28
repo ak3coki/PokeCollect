@@ -3,7 +3,7 @@
  "name": "Charmander",
  "source": "Bulbapedia",
  "page": "Charmander (TCG)",
- "fetchedAt": "2026-11-28T17:04:19.079Z",
+ "fetchedAt": "2026-11-28T17:56:48.718Z",
  "cards": [
   {
    "title": "Charmander (Base Set 46)",
@@ -1047,16 +1047,26 @@
   {
    "card": "Charmander · Charizard & Ho-Oh ex Deck (Pokémon Trading Card Game Classic) #001/034",
    "what": "carte",
+   "kind": "nocard",
+   "set": "Charizard & Ho-Oh ex Deck",
+   "setLink": "Pokémon Trading Card Game Classic",
+   "num": "001/034",
    "reason": "Set « Pokémon Trading Card Game Classic » introuvable dans TCGdex (deck ou set absent)"
   },
   {
    "card": "Charmander · Legendary Treasures #17/113",
    "what": "stamp promo",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
+   "kind": "vague",
+   "cardId": "bw11-17",
+   "reason": "Tampon sans précision"
   },
   {
    "card": "Charmander · Yellow A Alternate cards #18a/147",
    "what": "carte",
+   "kind": "nocard",
+   "set": "Yellow A Alternate cards",
+   "setLink": "",
+   "num": "18a/147",
    "reason": "Set « Yellow A Alternate cards » introuvable dans TCGdex (deck ou set absent)"
   }
  ]

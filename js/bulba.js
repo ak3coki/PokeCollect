@@ -1,6 +1,6 @@
 // Bulbapedia catalogue in the app: a refreshed copy (Cache Storage) wins over the file
 // shipped with the app (data/bulba/<dexId>.json). Refresh = rebuilt in the browser.
-import { BULBA_API } from './bulba-parse.js';
+import { BULBA_API } from './bulba-parse.js'; // version aliases are loaded by collection.js
 import { buildCatalogue } from './bulba-build.js';
 import { getPokemon } from './data.js';
 

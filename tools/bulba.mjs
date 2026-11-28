@@ -3,7 +3,7 @@
 // Polite: one Bulbapedia request per second, pages cached in tools/.cache/.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { BULBA_API } from '../js/bulba-parse.js';
+import { BULBA_API, setVersionAliases } from '../js/bulba-parse.js';
 import { buildCatalogue } from '../js/bulba-build.js';
 
 const UA = 'PokeCollect-personal/1.0 (personal card collection tracker)';
@@ -42,6 +42,7 @@ async function tcgdex(path) {
   }
 }
 
+setVersionAliases(await json('data/version-aliases.json'));
 const known = await json('data/sets.json');
 const aliases = await json('data/bulba-sets.json').catch(() => ({}));
 const tdSets = (await tcgdex('sets')).filter(s => known[s.id]);

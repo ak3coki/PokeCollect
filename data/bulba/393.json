@@ -3,7 +3,7 @@
  "name": "Piplup",
  "source": "Bulbapedia",
  "page": "Piplup (TCG)",
- "fetchedAt": "2026-11-28T17:04:25.841Z",
+ "fetchedAt": "2026-11-28T17:56:55.499Z",
  "cards": [
   {
    "title": "Piplup (Diamond & Pearl 93)",
@@ -606,32 +606,49 @@
   {
    "card": "Piplup · Diamond & Pearl #93/130",
    "what": "World Championships Deck: Swift Empoleon",
+   "kind": "wcd",
+   "cardId": "dp1-93",
+   "prints": 5,
    "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
   },
   {
    "card": "Piplup · DP Black Star Promos #DP03",
    "what": "World Championships Deck: Swift Empoleon",
+   "kind": "wcd",
+   "cardId": "dpp-DP03",
+   "prints": 5,
    "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
   },
   {
    "card": "Piplup · POP Series 6 #15/17",
    "what": "World Championships Deck: Swift Empoleon",
+   "kind": "wcd",
+   "cardId": "pop6-15",
+   "prints": 5,
    "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
   },
   {
    "card": "Piplup · Manaphy Half Deck (Diamond & Pearl Trainer Kit) #5/12",
    "what": "World Championships Deck: Swift Empoleon",
+   "kind": "wcd",
+   "cardId": "tk-dp-m-5",
+   "prints": 5,
    "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
   },
   {
    "card": "Piplup · POP Series 8 #15/17",
    "what": "World Championships Deck: Swift Empoleon",
+   "kind": "wcd",
+   "cardId": "pop8-15",
+   "prints": 5,
    "reason": "La page de carte couvre 5 impressions : impossible de savoir laquelle est dans ce deck"
   },
   {
    "card": "Piplup · Ultra Prism #32/156",
    "what": "stamp promo",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
+   "kind": "vague",
+   "cardId": "sm5-32",
+   "reason": "Tampon sans précision"
   }
  ]
 }

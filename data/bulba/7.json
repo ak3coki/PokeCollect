@@ -3,7 +3,7 @@
  "name": "Squirtle",
  "source": "Bulbapedia",
  "page": "Squirtle (TCG)",
- "fetchedAt": "2026-11-28T17:04:19.962Z",
+ "fetchedAt": "2026-11-28T17:56:49.530Z",
  "cards": [
   {
    "title": "Squirtle (Base Set 63)",
@@ -671,16 +671,26 @@
   {
    "card": "Squirtle · Blastoise & Suicune ex Deck (Pokémon Trading Card Game Classic) #001/034",
    "what": "carte",
+   "kind": "nocard",
+   "set": "Blastoise & Suicune ex Deck",
+   "setLink": "Pokémon Trading Card Game Classic",
+   "num": "001/034",
    "reason": "Set « Pokémon Trading Card Game Classic » introuvable dans TCGdex (deck ou set absent)"
   },
   {
    "card": "Squirtle · Plasma Blast #14/101",
    "what": "stamp promo",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
+   "kind": "vague",
+   "cardId": "bw10-14",
+   "reason": "Tampon sans précision"
   },
   {
    "card": "Squirtle · Flowing Fists #014/080-->",
    "what": "carte",
+   "kind": "nocard",
+   "set": "Flowing Fists",
+   "setLink": "",
+   "num": "014/080-->",
    "reason": "Set « Flowing Fists » introuvable dans TCGdex (deck ou set absent)"
   }
  ]

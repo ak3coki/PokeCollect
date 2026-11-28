@@ -10,6 +10,7 @@ import {
   setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings, setManualPrice,
 } from './store.js';
 import { loadBulba, refreshBulba } from './bulba.js';
+import { linkItem } from './resolve.js';
 import { app, setHeader, esc, money, toDisplay, cardImg } from './ui.js';
 
 const CONDITIONS = ['NM', 'LP', 'MP', 'HP', 'GRADED'];
@@ -45,10 +46,12 @@ export async function renderPokemon(dexId) {
 }
 
 // ---------- Bulbapedia catalogue: date, refresh button, things to check ----------
+let checks = [];
 async function drawBulba(progressText) {
   const el = document.getElementById('bulba');
   if (!el) return;
-  const [cat, checks] = await Promise.all([loadBulba(currentDex), toCheck(currentDex, cards)]);
+  let cat;
+  [cat, checks] = await Promise.all([loadBulba(currentDex), toCheck(currentDex, cards)]);
   el.innerHTML = `
     <section class="list-card bulba-box">
       <h2>Catalogue Bulbapedia</h2>
@@ -57,9 +60,50 @@ async function drawBulba(progressText) {
         : 'Pas encore de catalogue Bulbapedia pour ce Pokémon.'}</p>
       <button class="btn-small" id="bulba-refresh" ${progressText ? 'disabled' : ''}>${progressText ?? (cat ? 'Rafraîchir depuis Bulbapedia' : 'Créer depuis Bulbapedia')}</button>
       ${checks.length ? `<details class="report-list" open><summary>À vérifier (${checks.length})</summary>
-        <ul>${checks.map(c => `<li><b>${esc(c.card)}</b> — ${esc(c.what)}<br><span class="muted">${esc(c.reason)}</span></li>`).join('')}</ul></details>`
+        <ul>${checks.map((c, i) => `<li><b>${esc(c.card)}</b> — ${esc(c.what)}
+          <br><span class="muted">${esc(c.reason)}</span>
+          <br><span class="small">Source${c.sources.length > 1 ? 's' : ''} : ${c.sources.map(s => `<span class="tag ${s === 'TCGplayer' ? 'tcg' : s === 'Bulbapedia' ? 'bulba' : 'dex'}">${esc(s)}</span>`).join(' ')}</span>
+          <br><button class="btn-small same-as" data-check="${i}">C’est la même que…</button></li>`).join('')}</ul></details>`
         : cat ? '<p class="muted small">Rien à vérifier.</p>' : ''}
     </section>`;
+}
+
+// « C'est la même que… »: pick the card (if the item has none), then the version it really is.
+function sameAs(item) {
+  if (!item) return;
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet-backdrop';
+  sheet.innerHTML = `<div class="sheet"><button class="sheet-close" aria-label="Fermer">×</button><div class="sheet-body"></div></div>`;
+  document.body.appendChild(sheet);
+  document.body.classList.add('no-scroll');
+  requestAnimationFrame(() => sheet.classList.add('open'));
+  const body = sheet.querySelector('.sheet-body');
+  const close = () => { sheet.classList.remove('open'); document.body.classList.remove('no-scroll'); setTimeout(() => sheet.remove(), 250); };
+  const setLabel = c => `${setNames[c.setId] ?? c.setName ?? c.setId} #${c.localId}`;
+  const showCards = () => {
+    body.innerHTML = `<h2>C’est la même que…</h2><p class="muted small">${esc(item.card)} — ${esc(item.what)}</p>
+      <p>Choisis la carte :</p>${cards.filter(c => !isHidden(c.id)).map(c => `<button class="link-row" data-card="${esc(c.id)}">${esc(c.name)} · ${esc(setLabel(c))}</button>`).join('')}`;
+  };
+  const showVersions = cardId => {
+    const c = cards.find(x => x.id === cardId);
+    body.innerHTML = `<h2>C’est la même que…</h2><p class="muted small">${esc(item.card)} — ${esc(item.what)}</p>
+      <p>Version de <b>${esc(c.name)} · ${esc(setLabel(c))}</b> :</p>
+      ${versionsOf(c).map(v => `<button class="link-row" data-key="${esc(v.key)}" data-card="${esc(c.id)}">${esc(v.label)}</button>`).join('')}
+      ${item.cardId ? '' : '<button class="btn-small" data-back="1">← Autre carte</button>'}`;
+  };
+  item.cardId && cards.some(c => c.id === item.cardId) ? showVersions(item.cardId) : showCards();
+  sheet.onclick = e => {
+    if (e.target === sheet || e.target.closest('.sheet-close')) { close(); return; }
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.back) showCards();
+    else if (b.dataset.key) {
+      const c = cards.find(x => x.id === b.dataset.card), v = versionsOf(c).find(x => x.key === b.dataset.key);
+      if (v.fromBulba) ensureCustom(c.id, v.key, v.label);
+      linkItem(item, c.id, v.key);
+      close(); drawGrid(); drawBulba();
+    } else if (b.dataset.card) showVersions(b.dataset.card);
+  };
 }
 
 async function runRefresh() {
@@ -179,6 +223,7 @@ function badges(c, vs) {
     if (v.custom) out.push(`<span class="badge custom" title="${esc(v.label)}">★</span>`);
     else if (BADGE[v.key]) out.push(`<span class="badge">${BADGE[v.key]}</span>`);
   }
+  if (c.synthetic) out.push(`<span class="badge src" title="${esc(c.sources.join(' + '))}">${c.sources.length}✓</span>`);
   const missing = n > 0 && n < total ? `<span class="badge-missing">${n}/${total}</span>` : '';
   return `<span class="badges">${out.join('')}</span>${missing}`;
 }
@@ -257,6 +302,7 @@ function bindGrid() {
     if (b.dataset.status) { filters.status = b.dataset.status; }
     else if (b.dataset.tier) { filters.tier = b.dataset.tier; }
     else if (b.id === 'bulba-refresh') { runRefresh(); return; }
+    else if (b.dataset.check) { sameAs(checks[Number(b.dataset.check)]); return; }
     else if (b.dataset.era) { filters.eras.has(b.dataset.era) ? filters.eras.delete(b.dataset.era) : filters.eras.add(b.dataset.era); }
     else if (b.dataset.currency) { updateSettings({ currency: b.dataset.currency }); }
     else if (b.id === 'toggle-hidden') { showHidden = !showHidden; drawGrid(); return; }
@@ -281,7 +327,7 @@ function quickCheck(t) {
   const menu = document.createElement('div');
   menu.className = 'quick-menu';
   const draw = () => {
-    menu.innerHTML = `<div class="quick-title">${esc(setNames[card.setId] ?? card.setId)} #${esc(card.localId)}</div>`
+    menu.innerHTML = `<div class="quick-title">${esc(setNames[card.setId] ?? card.setName ?? card.setId)} #${esc(card.localId)}</div>`
       + vs.map(v => `<button class="quick-v ${v.custom ? 'custom' : ''} ${isOwned(card.id, v.key) ? 'on' : ''}" data-v="${esc(v.key)}">
           <span class="tick">✓</span>${esc(v.label)}</button>`).join('')
       + '<button class="quick-done">OK</button>';
@@ -388,7 +434,8 @@ async function openDetail(id) {
     body.innerHTML = `
       <div class="sheet-img">${cardImg(card, 'high')}</div>
       <h2>${esc(card.name)}</h2>
-      <p class="muted">${esc(setNames[card.setId] ?? card.setId)} · #${esc(card.localId)} · ${card.year || '?'} · ${card.era ?? ''}</p>
+      <p class="muted">${esc(setNames[card.setId] ?? card.setName ?? card.setId)} · #${esc(card.localId)} · ${card.year || '?'} · ${card.era ?? ''}</p>
+      ${card.synthetic ? `<p class="muted small"><span class="tag tcg">${card.sources.length} sources</span> Carte absente des API, confirmée par ${esc(card.sources.join(' + '))} (même set et même numéro).</p>` : ''}
       <h3>Versions</h3>
       ${versionsOf(card).map(v => {
         const o = owned[v.key], hiddenV = isVariantHidden(id, v.key), famHidden = isFamilyHidden(v);

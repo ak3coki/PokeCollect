@@ -3,7 +3,7 @@
  "name": "Fuecoco",
  "source": "Bulbapedia",
  "page": "Fuecoco (TCG)",
- "fetchedAt": "2026-11-28T17:04:33.587Z",
+ "fetchedAt": "2026-11-28T17:57:03.180Z",
  "cards": [
   {
    "title": "Fuecoco (SVP Promo 2)",
@@ -240,7 +240,14 @@
     "image": "https://assets.tcgdex.net/en/sv/sv08/029",
     "setId": "sv08"
    },
-   "versions": []
+   "versions": [
+    {
+     "name": "Best Buy · Pokémon Horizons",
+     "sig": "bestbuy+horizons",
+     "note": "Pokémon Horizons Logo Best Buy exclusive",
+     "tier": "core"
+    }
+   ]
   },
   {
    "title": "Fuecoco (MEP Promo 62)",
@@ -298,11 +305,5 @@
    "versions": []
   }
  ],
- "toCheck": [
-  {
-   "card": "Fuecoco · Surging Sparks #029/191",
-   "what": "Pokémon Horizons Logo Best Buy exclusive",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
-  }
- ]
+ "toCheck": []
 }

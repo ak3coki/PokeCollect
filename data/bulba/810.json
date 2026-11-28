@@ -3,7 +3,7 @@
  "name": "Grookey",
  "source": "Bulbapedia",
  "page": "Grookey (TCG)",
- "fetchedAt": "2026-11-28T17:04:32.404Z",
+ "fetchedAt": "2026-11-28T17:57:01.060Z",
  "cards": [
   {
    "title": "Grookey (SWSH Promo 1)",
@@ -128,6 +128,12 @@
    },
    "versions": [
     {
+     "name": "Line Holo",
+     "sig": "lineholo",
+     "note": "Line Holo Galar Collection exclusive",
+     "tier": "core"
+    },
+    {
      "name": "Reverse Holo",
      "sig": "reverse",
      "note": "Reverse Holo Pokémon Play stamp exclusive (store events)",
@@ -222,22 +228,16 @@
    "set": "Pokémon Futsal",
    "setLink": "",
    "num": "003/005",
-   "tcgdexId": null,
-   "card": null,
-   "versions": [],
-   "image": "https://archives.bulbagarden.net/media/upload/2/2f/GrookeyBallPok%C3%A9monFutsal3.jpg"
+   "tcgdexId": "fut2020-3",
+   "card": {
+    "id": "fut2020-3",
+    "localId": "3",
+    "name": "Grookey on the Ball",
+    "image": "https://assets.tcgdex.net/en/swsh/fut2020/3",
+    "setId": "fut2020"
+   },
+   "versions": []
   }
  ],
- "toCheck": [
-  {
-   "card": "Grookey · Sword & Shield #011/202",
-   "what": "Line Holo Galar Collection exclusive",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
-  },
-  {
-   "card": "Grookey on the Ball · Pokémon Futsal #003/005",
-   "what": "carte",
-   "reason": "Set « Pokémon Futsal » introuvable dans TCGdex (deck ou set absent)"
-  }
- ]
+ "toCheck": []
 }

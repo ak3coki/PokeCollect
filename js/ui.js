@@ -46,12 +46,12 @@ function placeholder(card) {
   const s = setBrief(card.setId) ?? {};
   const num = /^\d+$/.test(card.localId) && s.official ? `${card.localId}/${s.official}` : card.localId;
   return `<div class="card-ph">${s.logo ? `<img class="set-logo" src="${esc(s.logo)}" alt="" draggable="false">` : ''}
-    <b>${esc(s.name ?? card.setId)}</b><span>${esc(num)}</span><small>${esc(card.name ?? '')}</small></div>`;
+    <b>${esc(s.name ?? card.setName ?? card.setId)}</b><span>${esc(num)}</span><small>${esc(card.name ?? '')}</small></div>`;
 }
 export function cardImg(card, quality = 'low') {
   const [src, ...rest] = imageUrls(card, quality).filter(u => !bad.has(u));
   if (!src) return placeholder(card);
-  const ph = JSON.stringify({ name: card.name, setId: card.setId, localId: card.localId });
+  const ph = JSON.stringify({ name: card.name, setId: card.setId, setName: card.setName, localId: card.localId });
   return `<img class="card-img" src="${src}" data-alt="${rest.join(' ')}" data-ph="${esc(ph)}" alt="" loading="lazy" draggable="false">`;
 }
 

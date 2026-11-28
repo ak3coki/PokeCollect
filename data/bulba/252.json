@@ -3,7 +3,7 @@
  "name": "Treecko",
  "source": "Bulbapedia",
  "page": "Treecko (TCG)",
- "fetchedAt": "2026-11-28T17:04:22.522Z",
+ "fetchedAt": "2026-11-28T17:56:52.146Z",
  "cards": [
   {
    "title": "Treecko (EX Ruby & Sapphire 75)",
@@ -592,6 +592,10 @@
   {
    "card": "Treecko · Flowing Fists #006/080-->",
    "what": "carte",
+   "kind": "nocard",
+   "set": "Flowing Fists",
+   "setLink": "",
+   "num": "006/080-->",
    "reason": "Set « Flowing Fists » introuvable dans TCGdex (deck ou set absent)"
   }
  ]

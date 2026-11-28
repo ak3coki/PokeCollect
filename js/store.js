@@ -22,7 +22,8 @@
 //   },
 //   meta: { lastExportAt, unsavedSince },
 //   dex: { importedAt, pricesAt, unmatched: [row], japanese: [row], manual: { dexId: cardId }, ignored: { dexId: true } },
-//   dexPrices: { [cardId]: { [variantKey]: usd } }   // Price column of the last Dex export
+//   dexPrices: { [cardId]: { [variantKey]: usd } },  // Price column of the last Dex export
+//   extraCards: { [cardId]: card },  links: { [itemId]: { cardId, key, price } }   (see resolve.js)
 // }
 // variantKey: "normal" | "reverse" | "holo" | "firstEdition" | "wPromo" (TCGdex names) or a custom key "c…".
 // Later: Dex CSV import, collection value, sync, badges all read/write this same object.
@@ -66,6 +67,8 @@ function withDefaults(s) {
   s.meta = { lastExportAt: null, unsavedSince: null, ...s.meta };
   s.dex = { importedAt: null, pricesAt: null, unmatched: [], japanese: [], manual: {}, ignored: {}, ...s.dex };
   s.dexPrices ??= {};
+  s.extraCards ??= {}; // cards missing from the APIs, created by cross-confirmation (resolve.js)
+  s.links ??= {};      // "C'est la même que…": to-check item id -> { cardId, key, price, sub, what }
   return s;
 }
 
@@ -207,6 +210,16 @@ export function setManualPrice(cardId, key, usd) {
   c.prices ??= {};
   if (usd == null) delete c.prices[key]; else c.prices[key] = usd;
   cleanup(cardId); saveCards();
+}
+
+export function saveExtraCard(card) {
+  const old = state.extraCards[card.id];
+  if (old && JSON.stringify(old) === JSON.stringify(card)) return;
+  state.extraCards[card.id] = card; save();
+}
+export function setLink(id, link) {
+  if (link) state.links[id] = link; else delete state.links[id];
+  save();
 }
 
 export function updateDex(changes) {

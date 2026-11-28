@@ -3,7 +3,7 @@
  "name": "Snivy",
  "source": "Bulbapedia",
  "page": "Snivy (TCG)",
- "fetchedAt": "2026-11-28T17:04:26.196Z",
+ "fetchedAt": "2026-11-28T17:56:56.196Z",
  "cards": [
   {
    "title": "Snivy (BW Promo 1)",
@@ -31,8 +31,14 @@
    "set": "McDonald's Collection",
    "setLink": "",
    "num": "1/12",
-   "tcgdexId": null,
-   "card": null,
+   "tcgdexId": "2011bw-1",
+   "card": {
+    "id": "2011bw-1",
+    "localId": "1",
+    "name": "Snivy",
+    "image": null,
+    "setId": "2011bw"
+   },
    "versions": [],
    "image": "https://archives.bulbagarden.net/media/upload/6/67/SnivyMcDonaldsCollection1.jpg"
   },
@@ -367,16 +373,5 @@
    "image": "https://archives.bulbagarden.net/media/upload/c/cb/VenusaurSnivyGXSMPromo229.jpg"
   }
  ],
- "toCheck": [
-  {
-   "card": "Snivy · McDonald's Collection #1/12",
-   "what": "carte",
-   "reason": "Set « McDonald's Collection » introuvable dans TCGdex (deck ou set absent)"
-  },
-  {
-   "card": "Venusaur & Snivy-GX · SM Black Star Promos #SM229",
-   "what": "Tag Team Generations Premium Collection",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
-  }
- ]
+ "toCheck": []
 }

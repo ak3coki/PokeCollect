@@ -3,7 +3,7 @@
  "name": "Scorbunny",
  "source": "Bulbapedia",
  "page": "Scorbunny (TCG)",
- "fetchedAt": "2026-11-28T17:04:32.763Z",
+ "fetchedAt": "2026-11-28T17:57:01.568Z",
  "cards": [
   {
    "title": "Scorbunny (SWSH Promo 2)",
@@ -65,6 +65,12 @@
     "setId": "swsh1"
    },
    "versions": [
+    {
+     "name": "Line Holo",
+     "sig": "lineholo",
+     "note": "Line Holo Galar Collection exclusive",
+     "tier": "core"
+    },
     {
      "name": "Reverse Holo",
      "sig": "reverse",
@@ -276,22 +282,16 @@
    "set": "Pokémon Futsal",
    "setLink": "",
    "num": "004/005",
-   "tcgdexId": null,
-   "card": null,
-   "versions": [],
-   "image": "https://archives.bulbagarden.net/media/upload/c/c0/ScorbunnyBallPok%C3%A9monFutsal4.jpg"
+   "tcgdexId": "fut2020-4",
+   "card": {
+    "id": "fut2020-4",
+    "localId": "4",
+    "name": "Scorbunny on the Ball",
+    "image": "https://assets.tcgdex.net/en/swsh/fut2020/4",
+    "setId": "fut2020"
+   },
+   "versions": []
   }
  ],
- "toCheck": [
-  {
-   "card": "Scorbunny · Sword & Shield #031/202",
-   "what": "Line Holo Galar Collection exclusive",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
-  },
-  {
-   "card": "Scorbunny on the Ball · Pokémon Futsal #004/005",
-   "what": "carte",
-   "reason": "Set « Pokémon Futsal » introuvable dans TCGdex (deck ou set absent)"
-  }
- ]
+ "toCheck": []
 }

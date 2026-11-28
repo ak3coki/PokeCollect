@@ -3,7 +3,7 @@
  "name": "Bulbasaur",
  "source": "Bulbapedia",
  "page": "Bulbasaur (TCG)",
- "fetchedAt": "2026-11-28T17:04:17.834Z",
+ "fetchedAt": "2026-11-28T17:56:47.409Z",
  "cards": [
   {
    "title": "Bulbasaur (Base Set 44)",
@@ -322,8 +322,8 @@
    },
    "versions": [
     {
-     "name": "Sequin Holo",
-     "sig": "sequin",
+     "name": "General Mills",
+     "sig": "generalmills",
      "note": "Sequin Holo General Mills Let's Go, Kanto! Mini Packs exclusive",
      "tier": "core"
     }
@@ -457,8 +457,8 @@
    },
    "versions": [
     {
-     "name": "Reverse Holo",
-     "sig": "reverse",
+     "name": "Reverse Holo · Best Buy",
+     "sig": "bestbuy+reverse",
      "note": "Reverse Holo \"Scarlet & Violet—151\" stamp Best Buy gift with purchase exclusive (USA)",
      "tier": "core"
     },
@@ -565,7 +565,14 @@
     "image": "https://assets.tcgdex.net/en/me/me01/133",
     "setId": "me01"
    },
-   "versions": []
+   "versions": [
+    {
+     "name": "Expansion Stamp",
+     "sig": "expansionstamp",
+     "note": "Expansion Stamp (\"Mega Evolution\" Stamp (Enhanced Booster Display Box Box Topper))",
+     "tier": "core"
+    }
+   ]
   },
   {
    "title": "Bulbasaur (MEP Promo 37)",
@@ -609,17 +616,18 @@
   {
    "card": "Bulbasaur · Venusaur & Lugia ex Deck (Pokémon Trading Card Game Classic) #001/034",
    "what": "carte",
+   "kind": "nocard",
+   "set": "Venusaur & Lugia ex Deck",
+   "setLink": "Pokémon Trading Card Game Classic",
+   "num": "001/034",
    "reason": "Set « Pokémon Trading Card Game Classic » introuvable dans TCGdex (deck ou set absent)"
   },
   {
    "card": "Bulbasaur · Dark Explorers #1/108",
    "what": "stamp promo",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
-  },
-  {
-   "card": "Bulbasaur · Mega Evolution #133/132",
-   "what": "\"Mega Evolution\" Stamp (Enhanced Booster Display Box Box Topper)",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
+   "kind": "vague",
+   "cardId": "bw5-1",
+   "reason": "Tampon sans précision"
   }
  ]
 }

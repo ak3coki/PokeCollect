@@ -347,3 +347,10 @@ input[type=search], .field input {
 .price-bubble b { font-size: 13px; }
 .price-bubble .pb-price { font-size: 18px; font-weight: 700; color: var(--ok); }
 .price-bubble small { font-size: 11px; color: var(--muted); }
+
+/* To-check list: sources and "C'est la même que…" */
+.tag.dex { background: #3b2a55; color: #d3b8ff; }
+.badge.src { background: #123d2a; color: #7fe0a8; font-size: 10px; }
+.same-as { margin-top: 6px; }
+.link-row { display: block; width: 100%; text-align: left; padding: 12px; margin: 6px 0; border-radius: 10px;
+  border: 1px solid var(--surface-2); background: var(--surface); color: var(--text); font-size: 15px; }

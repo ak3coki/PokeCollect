@@ -9,7 +9,8 @@
 // The version comes from the product name ("(Wizard World Chicago)", "[Staff]"…). Unclear -> "toCheck".
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { syncTcgcsv, readGroup, lastUpdated } from './tcgcsv-fetch.mjs';
-import { normSet, signature, displayName } from '../js/bulba-parse.js';
+import { normSet, signature, displayName, setVersionAliases, isPromoOrigin, isPromoSet, ownSetStamp } from '../js/bulba-parse.js';
+setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')));
 
 const force = process.argv.includes('--force');
 const json = async (f, dflt) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch (e) { if (dflt !== undefined) return dflt; throw e; } };
@@ -52,6 +53,8 @@ function groupSet(g) {
 }
 const setOfGroup = new Map(groups.filter(g => !SKIP_GROUP.test(g.name)).map(g => [g.groupId, groupSet(g)]));
 const officialOf = Object.fromEntries(tdSets.map(s => [s.id, s.cardCount?.official ?? s.cardCount?.total]));
+const setNameOf = Object.fromEntries(tdSets.map(s => [s.id, s.name]));
+const publishedOf = Object.fromEntries(groups.map(g => [g.groupId, g.publishedOn?.slice(0, 10)]));
 
 // ---- Product helpers ----
 const SUB = { 'Normal': 'normal', 'Holofoil': 'holo', 'Reverse Holofoil': 'reverse', 'Unlimited Holofoil': 'holo',
@@ -91,61 +94,89 @@ for (const dexId of ids) {
 
   const out = {}, toCheck = [];
   const entry = id => out[id] ??= { base: {}, versions: [] };
-  const check = (p, gid, reason) => toCheck.push({ product: p.name, group: groupName[gid], number: numberOf(p), reason });
   const numberOf = p => p.extendedData?.find(e => e.name === 'Number')?.value ?? null;
+  // To-check items keep what the app needs to resolve them (cross-confirmation, "C'est la même que…").
+  const check = (p, gid, rows, reason, extra) => toCheck.push({ product: p.name, productId: p.productId, group: groupName[gid],
+    number: numberOf(p), image: p.imageUrl ?? null, published: publishedOf[gid] ?? null,
+    prices: Object.fromEntries(prices(rows, p.productId)), reason, ...extra });
+  // Number + set size -> the cards of this Pokémon it can be ("69/106" -> EX Emerald #69).
+  const bySize = (num, total) => [...cards.values()].filter(c => num0(c.localId) === num && (total
+    ? String(officialOf[c.setId]) === String(Number(total)) || num0(total) === num0(String(officialOf[c.setId]))
+    : /^[A-Z]/.test(num)));
 
   for (const [gid, setId] of setOfGroup) {
     const { products, prices: rows } = groupData.get(gid);
+    const g = groupName[gid];
     // Name outside brackets ("Ditto - 37/113 (Charmander)" is a Ditto card).
     const mine = products.filter(p => numberOf(p) && matches(p.name.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')));
-    // Products of the same number in a known set: one base card + versions with a clear name.
+    // Products grouped by number AND set size ("1/73" and "001/165" are different cards).
     const byNum = new Map();
-    for (const p of mine) { const k = num0(numberOf(p).split('/')[0]); (byNum.get(k) ?? byNum.set(k, []).get(k)).push(p); }
-    for (const [num, list] of byNum) {
+    for (const p of mine) {
+      const [n, t] = numberOf(p).split('/');
+      const k = `${num0(n)}/${t ? num0(t) : ''}`;
+      (byNum.get(k) ?? byNum.set(k, []).get(k)).push(p);
+    }
+    for (const [key, list] of byNum) {
+      const [num, total] = key.split('/');
       let cardId = null, special = !setId;
       if (setId) { // one TCGdex set, or several for a two-deck trainer kit
         const sets = [setId].flat();
         const cs = [...cards.values()].filter(c => sets.includes(c.setId) && num0(c.localId) === num);
-        if (cs.length !== 1) { for (const p of list) check(p, gid, cs.length ? `Plusieurs cartes possibles (${cs.map(c => c.id).join(', ')})` : `Aucune carte ${sets.join('/')} #${num} pour ce Pokémon dans TCGdex`); continue; }
-        cardId = cs[0].id;
+        if (cs.length === 1) cardId = cs[0].id;
+        else if (cs.length > 1) { for (const p of list) check(p, gid, rows, `Plusieurs cartes possibles (${cs.map(c => c.id).join(', ')})`, { kind: 'ambiguous' }); continue; }
+        else {
+          // Filed in another set's group (e.g. a Forbidden Light card in "SM Promos"): number + set size.
+          const c2 = total ? bySize(num, total) : [];
+          if (c2.length !== 1) { for (const p of list) check(p, gid, rows, `Aucune carte ${sets.join('/')} #${num} pour ce Pokémon dans TCGdex`, { kind: 'nocard' }); continue; }
+          cardId = c2[0].id; special = true;
+        }
       } else {
-        // Special group: number + set size must point to a single card of this Pokémon.
-        const total = numberOf(list[0]).split('/')[1];
-        const cands = [...cards.values()].filter(c => num0(c.localId) === num
-          && (total ? String(officialOf[c.setId]) === String(Number(total)) || num0(total) === num0(String(officialOf[c.setId])) : /^[A-Z]/.test(num)));
+        const cands = bySize(num, total);
         if (cands.length !== 1) {
-          for (const p of list) check(p, gid, cands.length ? `Plusieurs cartes possibles (${cands.map(c => c.id).join(', ')})`
-            : total ? `Aucune carte #${num} dans un set de ${Number(total)} cartes` : 'Numéro sans taille de set : impossible de savoir de quel set il s’agit');
+          for (const p of list) check(p, gid, rows, cands.length ? `Plusieurs cartes possibles (${cands.map(c => c.id).join(', ')})`
+            : total ? `Aucune carte #${num} dans un set de ${total} cartes` : 'Numéro sans taille de set : impossible de savoir de quel set il s’agit',
+            { kind: cands.length ? 'ambiguous' : 'nocard' });
           continue;
         }
         cardId = cands[0].id;
       }
       const e = entry(cardId);
-      // Base card: the only product without any extra name, else the only one whose extra is not a known version.
-      const bare = list.filter(p => !extraOf(p));
-      const plain = bare.length === 1 ? bare : list.filter(p => !extraOf(p) || (!special && !signature(extraOf(p))));
+      const cardSet = cards.get(cardId).setId, cardSetName = setNameOf[cardSet] ?? '', promo = isPromoSet(cardSet);
+      // Version named by a product.
+      const labelOf = p => {
+        const extra = extraOf(p);
+        if (ownSetStamp(extra, cardSetName)) return 'Expansion Stamp';
+        if (!special) return extra;
+        if (/world championship deck/i.test(g)) return `World Championships Deck ${extra}`;
+        if (/battle academy|jumbo|prize pack|shadowless/i.test(g)) return `${g} ${extra}`.trim();
+        if (extra && signature(extra)) return extra;
+        if (/trainer kit|deck kit/i.test(g)) return `Deck : ${g}`; // deck reprint (excluded by default)
+        return `${g} ${extra}`.trim(); // the group may say it: "Burger King Promos [Platinum]"
+      };
+      // The card itself: in a set group, the product without extra name (or, on a promo, "In-Store Event"…);
+      // in a special group, a product naming the card's own set ("Pokemon Futsal" for Pokémon Futsal 2020).
+      const ownSet = p => { const x = normSet(extraOf(p)); return x.length > 4 && normSet(cardSetName).startsWith(x); };
+      const origin = special ? list.filter(ownSet) : list.filter(p => !extraOf(p) || (promo && isPromoOrigin(extraOf(p))));
+      const plain = origin.length || special ? origin : list.filter(p => !signature(labelOf(p)));
       // Several unnamed products, each sold in one different finish (e.g. Holofoil "EX Deck Tin" and Normal
       // "Target Promo"): they are the standard versions of the card.
       const finishes = plain.map(p => prices(rows, p.productId));
-      const split = !special && plain.length > 1 && finishes.every(ps => ps.length === 1 && SUB[ps[0][0]])
+      const split = !origin.length && plain.length > 1 && finishes.every(ps => ps.length === 1 && SUB[ps[0][0]])
         && new Set(finishes.map(ps => SUB[ps[0][0]])).size === plain.length;
       for (const p of list) {
-        const extra = extraOf(p), ps = prices(rows, p.productId);
-        const isBase = !special && (list.length === 1 || (plain.length === 1 && plain[0] === p) || (split && plain.includes(p)));
-        if (isBase) { // the set card itself: prices per standard version
+        const ps = prices(rows, p.productId);
+        const isBase = origin.includes(p) || (!special && (list.length === 1 || (plain.length === 1 && plain[0] === p) || (split && plain.includes(p))));
+        if (isBase) { // prices per standard version
           for (const [sub, v] of ps) if (SUB[sub]) e.base[SUB[sub]] ??= v;
-          e.product = p.productId;
+          e.product ??= p.productId;
           continue;
         }
-        // Special groups whose name is the version itself ("Jumbo Cards", "Battle Academy", "Prize Pack…").
-        const g = groupName[gid];
-        const label = !special ? extra : /world championship deck/i.test(g) ? `World Championships Deck ${extra}`
-          : /battle academy|jumbo|prize pack|shadowless/i.test(g) ? `${g} ${extra}`.trim() : extra || g;
-        const sig = /world championship/i.test(groupName[gid]) ? 'wcd?' : signature(label);
-        if (!sig) { check(p, gid, `Version pas claire (« ${label} ») pour ${cardId}`); continue; }
+        const label = labelOf(p);
+        const sig = /world championship/i.test(g) ? 'wcd?' : signature(label);
+        if (!sig) { check(p, gid, rows, `Version pas claire (« ${label} ») pour ${cardId}`, { kind: 'version', cardId, label }); continue; }
         const v = { sig, name: sig === 'wcd?' ? label : displayName(label), p: p.productId };
         if (ps.length) { v.price = ps[0][1]; v.sub = ps[0][0]; if (ps.length > 1) v.subs = Object.fromEntries(ps); }
-        if (sig === 'wcd?') v.player = (extra.match(/\(([^)]*)\)/)?.[1] ?? extra.replace(/^\d{4}\s*/, '')).trim();
+        if (sig === 'wcd?') v.player = (extraOf(p).match(/\(([^)]*)\)/)?.[1] ?? extraOf(p).replace(/^\d{4}\s*/, '')).trim();
         e.versions.push(v);
       }
     }

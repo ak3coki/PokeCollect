@@ -3,7 +3,7 @@
  "name": "Sprigatito",
  "source": "Bulbapedia",
  "page": "Sprigatito (TCG)",
- "fetchedAt": "2026-11-28T17:04:33.295Z",
+ "fetchedAt": "2026-11-28T17:57:02.860Z",
  "cards": [
   {
    "title": "Sprigatito (SVP Promo 1)",
@@ -115,8 +115,8 @@
      "tier": "core"
     },
     {
-     "name": "GameStop",
-     "sig": "gamestop",
+     "name": "GameStop · Pokémon Horizons",
+     "sig": "gamestop+horizons",
      "note": "Pokémon Horizons Logo GameStop exclusive",
      "tier": "core"
     }
@@ -293,11 +293,5 @@
    "versions": []
   }
  ],
- "toCheck": [
-  {
-   "card": "Sprigatito ex · SVP Black Star Promos #087",
-   "what": "[Sprigatito ex (SVP Promo 87)|Sprigatito Paldea Adventure Chest",
-   "reason": "Version non reconnue (aucun mot-clé connu)"
-  }
- ]
+ "toCheck": []
 }

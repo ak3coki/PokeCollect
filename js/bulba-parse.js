@@ -195,8 +195,27 @@ const LABEL = {
   asia: 'Asia', misprint: 'Misprint',
 };
 
+// ---- Version name dictionary (data/version-aliases.json), loaded once by the app and the tools ----
+let SYNONYMS = [], EXTRA = [], PROMO_BASE = [];
+export function setVersionAliases(d) {
+  SYNONYMS = (d?.synonyms ?? []).map(x => [new RegExp(x.match, 'gi'), ` ${x.as} `]);
+  EXTRA = (d?.stamps ?? []).map(x => ({ ...x, re: new RegExp(x.match, 'i') }));
+  for (const x of EXTRA) { LABEL[x.id] = x.label; if (x.holo) HOLO.add(x.id); if (x.rare) RARE.add(x.id); }
+  PROMO_BASE = (d?.promoBase ?? []).map(m => new RegExp(m, 'i'));
+}
+const withSynonyms = text => SYNONYMS.reduce((t, [re, as]) => t.replace(re, as), String(text ?? ''));
+// "Where the promo came from" words (In-Store Event, Collection Box…): on a Black Star Promo card it is the promo itself.
+export const isPromoOrigin = text => !tokensOf(text).length && PROMO_BASE.some(re => re.test(text));
+export const isPromoSet = setId => /^(?:np|basep|dpp|hgssp|bwp|xyp|smp|swshp|svp|mep)$/.test(setId ?? '');
+// '"Mega Evolution" Stamp', 'Mega Evolution Stamped' on a card of the Mega Evolution set = Expansion Stamp.
+export function ownSetStamp(text, setName) {
+  const m = plain(text).replace(/["“”]/g, '').match(/^(.*?)\s+stamp(?:ed)?\b/i);
+  return !!(m && setName && normSet(m[1]) === normSet(setName));
+}
+
 export function tokensOf(text) {
-  let toks = TOKENS.filter(([, re]) => re.test(text)).map(([t]) => t);
+  text = withSynonyms(text);
+  let toks = [...TOKENS.filter(([, re]) => re.test(text)).map(([t]) => t), ...EXTRA.filter(x => x.re.test(text)).map(x => x.id)];
   if (toks.some(t => ['worlds', 'nationals', 'regionals', 'states', 'city'].includes(t))) toks = toks.filter(t => t !== 'championships');
   return toks;
 }
@@ -227,7 +246,7 @@ export function displayName(text) {
   return toks.includes('staff') ? `${main || 'Promo'} (Staff)` : main;
 }
 
-const RARE = new Set(['staff', 'distributor', 'wizardworld', 'gencon', 'pokemonday', 'worlds', 'nationals', 'regionals', 'states',
+var RARE = new Set(['staff', 'distributor', 'wizardworld', 'gencon', 'pokemonday', 'worlds', 'nationals', 'regionals', 'states',
   'city', 'championships', 'toysrus', 'buildabear', 'burgerking']);
 export const tierOf = (text, { star = false } = {}) => star || tokensOf(text).some(t => RARE.has(t)) ? 'rare' : 'core';
 

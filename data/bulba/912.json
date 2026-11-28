@@ -3,7 +3,7 @@
  "name": "Quaxly",
  "source": "Bulbapedia",
  "page": "Quaxly (TCG)",
- "fetchedAt": "2026-11-28T17:04:36.902Z",
+ "fetchedAt": "2026-11-28T17:57:03.412Z",
  "cards": [
   {
    "title": "Quaxly (SVP Promo 3)",
@@ -175,8 +175,8 @@
    },
    "versions": [
     {
-     "name": "Pokémon Center",
-     "sig": "pokemoncenter",
+     "name": "Pokémon Center · Pokémon Horizons",
+     "sig": "horizons+pokemoncenter",
      "note": "Pokémon Horizons Logo Pokémon Center exclusive",
      "tier": "core"
     }

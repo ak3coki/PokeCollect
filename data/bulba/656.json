@@ -3,7 +3,7 @@
  "name": "Froakie",
  "source": "Bulbapedia",
  "page": "Froakie (TCG)",
- "fetchedAt": "2026-11-28T17:04:29.257Z",
+ "fetchedAt": "2026-11-28T17:56:58.803Z",
  "cards": [
   {
    "title": "Froakie (XY Promo 3)",
@@ -398,11 +398,17 @@
   {
    "card": "Froakie · BREAKpoint #38/122",
    "what": "World Championships Deck: Ninja Blitz",
+   "kind": "wcd",
+   "cardId": "xy9-38",
+   "prints": 2,
    "reason": "La page de carte couvre 2 impressions : impossible de savoir laquelle est dans ce deck"
   },
   {
    "card": "Froakie · XY Black Star Promos #XY138",
    "what": "World Championships Deck: Ninja Blitz",
+   "kind": "wcd",
+   "cardId": "xyp-XY138",
+   "prints": 2,
    "reason": "La page de carte couvre 2 impressions : impossible de savoir laquelle est dans ce deck"
   }
  ]

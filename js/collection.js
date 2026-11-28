@@ -2,7 +2,11 @@
 import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, getCard, variantPrice, tcgplayerPrice, VARIANTS } from './api.js';
 import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
 import { loadBulba } from './bulba.js';
-import { signature, tierOf } from './bulba-parse.js';
+import { signature, tierOf, setVersionAliases } from './bulba-parse.js';
+import { crossConfirm, buildToCheck } from './resolve.js';
+
+// Version name dictionary (data/version-aliases.json), needed before any version is read.
+setVersionAliases(await fetch(new URL('../data/version-aliases.json', import.meta.url)).then(r => r.json()).catch(() => null));
 
 const ORDER = ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -48,9 +52,21 @@ async function addTcgdexPrices(cards) {
 }
 
 // Bulbapedia catalogue: special versions on known cards, and cards the Pokémon list missed.
+const SUB = { 'Normal': 'normal', 'Holofoil': 'holo', 'Reverse Holofoil': 'reverse', 'Unlimited Holofoil': 'holo',
+  'Unlimited': 'normal', '1st Edition Holofoil': 'firstEdition', '1st Edition Normal': 'firstEdition', '1st Edition': 'firstEdition' };
+const resolved = new Map(); // dexId -> cards created by cross-confirmation (with the items they settle)
+
 async function attachBulba(dexId, cards) {
   const [cat, tcg] = await Promise.all([loadBulba(dexId).catch(() => null), loadTcg(dexId)]);
   for (const c of cards) attachTcg(c, tcg);
+  // Cards missing from the APIs, confirmed by 2+ sources (kept in the collection once created).
+  resolved.set(dexId, crossConfirm(dexId, cat, tcg));
+  for (const e of Object.values(getState().extraCards ?? {})) {
+    if (e.dexId !== dexId || cards.some(c => c.id === e.id)) continue;
+    const base = {};
+    for (const [sub, p] of Object.entries(e.tcgBase ?? {})) if (SUB[sub]) base[SUB[sub]] ??= p;
+    cards.push({ ...e, tcg: Object.keys(base).length ? { base, versions: [], updated: tcg?.updated } : null });
+  }
   if (!cat) return cards;
   const byId = new Map(cards.map(c => [c.id, c]));
   for (const e of cat.cards) {
@@ -139,6 +155,11 @@ export function versionsOf(card) {
       else out.push({ key: 'b:' + sig, label: `World Championships Deck (${t.player || '?'})`, custom: true, bulba: null, tcg: t, fromBulba: true });
     }
   }
+  // Items linked by hand ("C'est la même que…"): a TCGplayer price follows the link.
+  for (const l of Object.values(getState().links ?? {})) {
+    const v = l.cardId === card.id && l.price != null && out.find(x => x.key === l.key);
+    if (v && !v.tcg && (v.custom || card.tcg?.base?.[v.key] == null)) v.tcg = { price: l.price, name: l.what, linked: true };
+  }
   return out;
 }
 
@@ -173,8 +194,8 @@ export const visibleVersions = card =>
 // ---- Prices: TCGplayer (tcgcsv, else pokemontcg.io / TCGdex) > typed by hand > Dex export ----
 // { usd, source: 'TCGplayer' | 'manuel' | 'Dex', at? } or null.
 export function priceInfo(card, v) {
-  const tc = v.custom ? v.tcg?.price : card.tcg?.base?.[v.key];
-  if (tc != null) return { usd: tc, source: 'TCGplayer', at: card.tcg.updated };
+  const tc = v.custom ? v.tcg?.price : card.tcg?.base?.[v.key] ?? v.tcg?.price;
+  if (tc != null) return { usd: tc, source: 'TCGplayer', at: card.tcg?.updated };
   const tp = v.custom ? null : card.prices?.[v.key];
   if (tp != null) return { usd: tp, source: 'TCGplayer' };
   const m = getCardState(card.id)?.prices?.[v.key];
@@ -216,22 +237,10 @@ export function masterStats(cards) {
   return out;
 }
 
-// Things to look at by hand: catalogue doubts, and Dex versions that Bulbapedia puts on another card.
+// Things to look at by hand (see resolve.js): [{ id, card, what, reason, sources, cardId? }]
 export async function toCheck(dexId, cards) {
   const [cat, tcg] = await Promise.all([loadBulba(dexId).catch(() => null), loadTcg(dexId)]);
-  const out = [...(cat?.toCheck ?? []), ...(tcg?.toCheck ?? []).map(t => ({
-    card: `TCGplayer · ${t.group}${t.number ? ' #' + t.number : ''}`, what: t.product, reason: t.reason }))];
-  const where = new Map();
-  for (const c of cards) for (const v of c.bulba ?? []) (where.get(v.sig) ?? where.set(v.sig, []).get(v.sig)).push(c);
-  for (const c of cards) {
-    for (const x of getCardState(c.id)?.custom ?? []) {
-      const sig = x.key.startsWith('b:') ? null : signature(x.name);
-      const elsewhere = sig && !(c.bulba ?? []).some(v => v.sig === sig) && where.get(sig)?.filter(o => o.id !== c.id);
-      if (elsewhere?.length) out.push({ card: `${c.name} · ${c.setId} #${c.localId}`, what: x.name,
-        reason: `Bulbapedia met cette version sur ${elsewhere.map(o => `${o.setId} #${o.localId}`).join(', ')}, pas sur cette carte` });
-    }
-  }
-  return out;
+  return buildToCheck({ cat, tcg, cards, versionsOf, done: resolved.get(dexId) ?? [] });
 }
 
 // { owned, total } following the progress mode setting. Cards are de-duplicated by id

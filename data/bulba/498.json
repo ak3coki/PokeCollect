@@ -3,7 +3,7 @@
  "name": "Tepig",
  "source": "Bulbapedia",
  "page": "Tepig (TCG)",
- "fetchedAt": "2026-11-28T17:04:26.559Z",
+ "fetchedAt": "2026-11-28T17:56:56.863Z",
  "cards": [
   {
    "title": "Tepig (BW Promo 2)",
@@ -31,8 +31,14 @@
    "set": "McDonald's Collection",
    "setLink": "",
    "num": "3/12",
-   "tcgdexId": null,
-   "card": null,
+   "tcgdexId": "2011bw-3",
+   "card": {
+    "id": "2011bw-3",
+    "localId": "3",
+    "name": "Tepig",
+    "image": null,
+    "setId": "2011bw"
+   },
    "versions": [],
    "image": "https://archives.bulbagarden.net/media/upload/6/6d/TepigMcDonaldsCollection3.jpg"
   },
@@ -325,11 +331,5 @@
    "image": "https://archives.bulbagarden.net/media/upload/c/c2/TepigMEPPromo50.jpg"
   }
  ],
- "toCheck": [
-  {
-   "card": "Tepig · McDonald's Collection #3/12",
-   "what": "carte",
-   "reason": "Set « McDonald's Collection » introuvable dans TCGdex (deck ou set absent)"
-  }
- ]
+ "toCheck": []
 }
