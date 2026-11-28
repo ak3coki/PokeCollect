@@ -2,7 +2,7 @@
 import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, getCard, variantPrice, tcgplayerPrice, VARIANTS } from './api.js';
 import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
 import { loadBulba } from './bulba.js';
-import { signature, reverseTwin, tierOf, setVersionAliases } from './bulba-parse.js';
+import { signature, reverseTwin, battleAcademy, tierOf, setVersionAliases } from './bulba-parse.js';
 import { crossConfirm, buildToCheck, setSetNames } from './resolve.js';
 
 // Version name dictionary (data/version-aliases.json), needed before any version is read.
@@ -142,7 +142,15 @@ export function versionsOf(card) {
     if (k) map.delete(k);
     return hit;
   };
-  for (const { c, sig } of customs) {
+  // Battle Academy: Dex says only the deck ("Battle Academy 2024: Armarouge Deck"), Bulbapedia/TCGplayer give each
+  // numbered stamp ("1", "14", "17"). The vague one is left out when the precise ones are known and it isn't owned.
+  const preciseBA = [...bulba.keys(), ...tcg.keys()].filter(s => /^ba:\d/.test(s));
+  const vagueBA = c => {
+    if (!c.sig?.startsWith('ba:') || /^ba:\d/.test(c.sig) || st?.variants?.[c.c.key]) return false;
+    const deck = battleAcademy(c.c.name).deck.toLowerCase();
+    return deck && preciseBA.some(s => s.replace(/^ba:\d+/, '') === deck);
+  };
+  for (const { c, sig } of customs.filter(x => !vagueBA(x))) {
     const twinOk = !/holo/i.test(c.name); // "Play! Pokémon (Cosmos Holo)" is not the reverse one
     const b = take(bulba, sig, twinOk), t = take(tcg, sig, twinOk);
     out.push({ key: c.key, label: c.name, custom: true, bulba: b || null, tcg: t || null });

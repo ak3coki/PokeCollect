@@ -226,7 +226,7 @@ export function tokensOf(text) {
 export function signature(text) {
   // Battle Academy: each numbered deck stamp is its own version.
   // Same deck stamp named '"1" Charizard Deck stamp' (Bulbapedia) or '#1 Charizard Stamped' (TCGplayer) -> ba:1charizard
-  if (/battle academy/i.test(text)) {
+  if (/battle academy/i.test(text) && !/^Deck : /.test(text)) {
     const m = plain(text).match(/["#]\s*(\d+)"?\s+([a-z]+)/i);
     return 'ba:' + (m ? m[1] + m[2].toLowerCase() : plain(text).toLowerCase().replace(/[^a-z0-9]/g, ''));
   }
@@ -247,8 +247,23 @@ export function reverseTwin(sig) {
   return t.includes('reverse') || !t.some(x => !HOLO.has(x)) ? null : [...t, 'reverse'].sort().join('+');
 }
 
+// Battle Academy deck stamp: { year, num, deck }. '"1" Armarouge Deck stamp Battle Academy 2024 exclusive',
+// 'Battle Academy 2022 #1 Charizard Stamped' -> num 1; Dex 'Battle Academy 2024: Armarouge Deck' -> no num.
+export function battleAcademy(text) {
+  const t = plain(text), year = t.match(/battle academy\s*(\d{4})/i)?.[1] ?? '';
+  const m = t.match(/["#]\s*(\d+)"?\s+([a-z]+)/i);
+  const deck = m?.[2] ?? t.replace(/battle academy\s*(\d{4})?\s*:?/i, ' ').match(/([A-Z][a-z]+)\s+deck/)?.[1]
+    ?? t.replace(/battle academy\s*(\d{4})?\s*:?/i, ' ').trim().split(/\s+/)[0] ?? '';
+  return { year, num: m?.[1] ?? null, deck: deck.charAt(0).toUpperCase() + deck.slice(1).toLowerCase() };
+}
+
 export function displayName(text) {
-  if (/^(wcd|ba|deck):/.test(signature(text) ?? '')) return plain(text);
+  const sig = signature(text) ?? '';
+  if (sig.startsWith('ba:')) {
+    const b = battleAcademy(text);
+    return `Battle Academy${b.year ? ' ' + b.year : ''} · ${b.deck}${b.num ? ' #' + b.num : ''}`;
+  }
+  if (/^(wcd|deck):/.test(sig)) return plain(text);
   const toks = tokensOf(text);
   const events = toks.filter(t => !HOLO.has(t) && t !== 'staff');
   const holo = toks.filter(t => HOLO.has(t) || t === 'reverse');
