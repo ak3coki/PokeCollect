@@ -94,3 +94,30 @@ export function replaceState(newState) {
   if (!newState || newState.version !== 1 || !Array.isArray(newState.lists)) throw new Error('Fichier invalide');
   state = newState; save();
 }
+
+// ---- Lists ----
+export const getList = id => state.lists.find(l => l.id === id);
+
+export function createList(name) {
+  const list = { id: 'l' + Date.now().toString(36), name: name.trim() || 'Nouvelle liste', pokemon: [], includeEvolutions: false };
+  state.lists.push(list); save();
+  return list;
+}
+
+export function updateList(id, changes) {
+  Object.assign(getList(id), changes); save();
+}
+
+export function deleteList(id) {
+  state.lists = state.lists.filter(l => l.id !== id); save();
+}
+
+export function addToList(id, dexId) {
+  const l = getList(id);
+  if (!l.pokemon.includes(dexId)) { l.pokemon.push(dexId); save(); }
+}
+
+export function removeFromList(id, dexId) {
+  const l = getList(id);
+  l.pokemon = l.pokemon.filter(d => d !== dexId); save();
+}
