@@ -18,10 +18,12 @@ async function get(url, type = 'json') {
   }
 }
 
+export const lastUpdated = async () => (await get('https://tcgcsv.com/last-updated.txt', 'text')).trim();
+
 // Returns { updated, groups, fresh } ; fresh = false when the local copy is already up to date.
 export async function syncTcgcsv({ force = false, log = console.log } = {}) {
   await mkdir(DIR, { recursive: true });
-  const updated = (await get('https://tcgcsv.com/last-updated.txt', 'text')).trim();
+  const updated = await lastUpdated();
   let meta = {};
   try { meta = JSON.parse(await readFile(`${DIR}/meta.json`, 'utf8')); } catch {}
   if (!force && meta.updated === updated) {

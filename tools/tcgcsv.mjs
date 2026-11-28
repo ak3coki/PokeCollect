@@ -8,7 +8,7 @@
 //     card of this Pokémon (e.g. "69/106" -> EX Emerald #69, the only Torchic #69 in a 106-card set).
 // The version comes from the product name ("(Wizard World Chicago)", "[Staff]"…). Unclear -> "toCheck".
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { syncTcgcsv, readGroup } from './tcgcsv-fetch.mjs';
+import { syncTcgcsv, readGroup, lastUpdated } from './tcgcsv-fetch.mjs';
 import { normSet, signature, displayName } from '../js/bulba-parse.js';
 
 const force = process.argv.includes('--force');
@@ -32,11 +32,11 @@ const nameOf = id => pokemon.find(p => p[0] === id)[1];
 
 // ---- Download (skipped when tcgcsv has not changed since the last run) ----
 const meta = await json('data/tcgcsv/meta.json', {});
-const { updated, groups } = await syncTcgcsv();
-if (!force && meta.updated === updated && ids.every(id => meta.ids?.includes(id))) {
+// Checked before downloading anything: nothing new at tcgcsv = no request beyond last-updated.txt.
+if (!force && meta.updated === await lastUpdated() && ids.every(id => meta.ids?.includes(id))) {
   console.log('data/tcgcsv already built from this tcgcsv update.');
-  process.exit(0);
-}
+} else {
+const { updated, groups } = await syncTcgcsv();
 
 // ---- Groups -> TCGdex sets ----
 const known = await json('data/sets.json');
@@ -156,3 +156,4 @@ for (const dexId of ids) {
   console.log(`${name}: ${Object.keys(out).length} cartes reliées, ${nv} versions spéciales, ${toCheck.length} à vérifier`);
 }
 await writeFile('data/tcgcsv/meta.json', JSON.stringify({ updated, ids: [...new Set([...(meta.updated === updated ? meta.ids ?? [] : []), ...ids])] }));
+} // end of build (skipped when already up to date)
