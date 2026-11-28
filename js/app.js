@@ -9,6 +9,7 @@ import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
 import { app, setHeader, esc, artwork, money } from './ui.js';
 import { renderPokemon, masterLines, valueLine, condLabel } from './pokemon-page.js';
 import { renderReview } from './review-page.js';
+import { renderValue, valueSummary, changeText } from './value-page.js';
 import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
@@ -117,8 +118,16 @@ function updateHomeProgress() {
   if (hv && ready.length) {
     const v = valueStats(ready.flatMap(id => entriesCache.get(id)));
     hv.innerHTML = `<h2>Valeur de ma collection</h2>${valueLine(v) || '<p class="muted small">Aucune version cochée.</p>'}
+      <p class="small" id="home-change"></p>
       ${ready.length < all.length ? `<p class="muted small">Chargement ${ready.length}/${all.length}…</p>` : ''}
-      <a class="btn-small" href="#/review">Revue rapide des états</a>`;
+      <div class="btn-row"><a class="btn-small" href="#/value">Évolution de la valeur</a><a class="btn-small" href="#/review">Revue des états</a></div>`;
+    if (ready.length === all.length) {
+      const byDex = Object.fromEntries(ready.map(id => [id, entriesCache.get(id)]));
+      valueSummary(byDex).then(r => {
+        const el = document.getElementById('home-change');
+        if (el && r.change30 != null) el.innerHTML = `30 jours : ${changeText(r.change30, r.pct30)}`;
+      });
+    }
   }
 }
 
@@ -352,6 +361,7 @@ function route() {
   else if (page === 'collection') renderCollection();
   else if (page === 'missing') renderMissing();
   else if (page === 'review') renderReview();
+  else if (page === 'value') renderValue();
   else renderHome();
 }
 

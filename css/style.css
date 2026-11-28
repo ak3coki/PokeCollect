@@ -448,3 +448,23 @@ input[type=search], .field input {
   color: var(--muted); font-size: 12px; font-weight: 600; }
 .rv-conds button.on { background: var(--accent); color: #111; }
 .mini-val { font-size: 11px; color: var(--accent); min-height: 14px; margin-top: 2px; }
+/* Page Valeur */
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.up { color: var(--ok); } .down { color: #f87171; }
+.va-hero { text-align: center; margin: 4px 0 12px; }
+.va-big { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+.va-explain { margin: -2px 0 8px; }
+#va-chart { position: relative; margin: 8px 0; }
+.va-svg { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.va-svg .grid { stroke: var(--surface-2); stroke-width: 1; }
+.va-svg .ax { fill: var(--muted); font-size: 11px; }
+.va-svg .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.va-svg .area { fill: var(--accent); opacity: 0.1; }
+.va-svg .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.va-svg .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.va-tip { visibility: hidden; position: absolute; top: -4px; right: 0; background: var(--surface-2); border-radius: 8px; padding: 4px 8px; font-size: 13px; pointer-events: none; }
+#va-list { width: 100%; }
+.va-move { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 6px;
+  border: 0; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 14px; }
+.va-move-name { min-width: 0; }
+.va-move-val { text-align: right; white-space: nowrap; font-size: 13px; }

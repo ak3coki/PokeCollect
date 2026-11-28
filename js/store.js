@@ -7,7 +7,8 @@
 //   cards: {
 //     [cardId]: {
 //       variants: { [variantKey]: { condition: "NM"|"LP"|"MP"|"HP"|"DMG"|"GRADED", gradeCo: "PSA"|"CGC"|"BGS"|null,
-//                                  grade: string|null (note, "9"), gradedPrice: usd|null, manualPrice: number|null, qty?: number } },
+//                                  grade: string|null (note, "9"), gradedPrice: usd|null, manualPrice: number|null, qty?: number,
+//                                  addedAt: ms (when checked; Dex import date for imported ones) } },
 //       hidden: bool,              // whole card wrongly matched: excluded from grid and progress
 //       hiddenVariants: [key],     // single versions that don't really exist
 //       custom: [{ key, name }],   // versions created by hand or by the Dex import (stamped, cosmos holo…)
@@ -69,6 +70,8 @@ function withDefaults(s) {
   for (const c of Object.values(s.cards)) for (const v of Object.values(c.variants ?? {})) {
     const m = v.condition === 'GRADED' && !v.gradeCo && String(v.grade ?? '').match(/^\s*(PSA|CGC|BGS)\s*(.*)$/i);
     if (m) { v.gradeCo = m[1].toUpperCase(); v.grade = m[2].trim() || null; }
+    // Owned before dates were kept: the Dex import date (else today).
+    if (!v.addedAt) { v.addedAt = s.dex?.importedAt ? new Date(s.dex.importedAt).getTime() : Date.now(); s._migrated = true; }
   }
   // Backup tracking: last export, and since when cards changed without export.
   s.meta = { lastExportAt: null, unsavedSince: null, ...s.meta };
@@ -80,6 +83,7 @@ function withDefaults(s) {
 }
 
 let state = load();
+if (state._migrated) { delete state._migrated; try { save(); } catch {} }
 
 function load() {
   try {
@@ -123,7 +127,7 @@ function cleanup(cardId) {
   }
 }
 
-const newVariant = () => ({ condition: 'NM', grade: null, manualPrice: null });
+const newVariant = (addedAt = Date.now()) => ({ condition: 'NM', grade: null, manualPrice: null, addedAt });
 
 export const isOwned = (cardId, variant) => variant
   ? !!state.cards[cardId]?.variants[variant]
@@ -212,7 +216,7 @@ export function mergeDex(lines, dexInfo) {
     else if (v.key && !c.known.includes(key)) c.known.push(key);
     if (price != null) (state.dexPrices[cardId] ??= {})[key] = price;
     if (qty > 0) {
-      const cur = c.variants[key] ??= newVariant();
+      const cur = c.variants[key] ??= newVariant(dexInfo.importedAt ? new Date(dexInfo.importedAt).getTime() : Date.now());
       cur.qty = Math.max(cur.qty ?? 1, qty);
     }
   }
@@ -256,7 +260,7 @@ export function updateSettings(changes) {
 
 export function replaceState(newState) {
   if (!newState || newState.version !== 1 || !Array.isArray(newState.lists)) throw new Error('Fichier invalide');
-  state = withDefaults(newState); save();
+  state = withDefaults(newState); delete state._migrated; save();
 }
 
 // ---- Lists ----
