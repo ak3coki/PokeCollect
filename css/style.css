@@ -380,7 +380,7 @@ input[type=search], .field input {
 
 /* ---------- Collection tab ---------- */
 .gen-chips .chip:disabled { opacity: .3; }
-#col-search, #mi-gen { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--surface-2);
+#col-search, #mi-gen, #li-dex { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--surface-2);
   background: var(--surface); color: var(--text); font-size: 16px; }
 .col-filters { margin-bottom: 12px; }
 .col-filters summary { color: var(--muted); font-size: 14px; padding: 6px 0; cursor: pointer; }
@@ -468,3 +468,30 @@ input[type=search], .field input {
   border: 0; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 14px; }
 .va-move-name { min-width: 0; }
 .va-move-val { text-align: right; white-space: nowrap; font-size: 13px; }
+
+/* ---------- Annonces tab (eBay) ---------- */
+.tabbar a { position: relative; }
+.tab-badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+  background: #e5484d; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center; }
+.li-list { display: flex; flex-direction: column; gap: 10px; }
+.li-row { background: var(--surface); border-radius: 14px; padding: 10px; }
+.li-main { display: flex; gap: 10px; color: var(--text); text-decoration: none; }
+.li-main:active { opacity: .7; }
+.li-img { width: 84px; height: 112px; flex: 0 0 84px; object-fit: contain; border-radius: 8px; background: var(--surface-2); }
+.li-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.li-card { font-weight: 600; font-size: 14.5px; }
+.li-v { font-size: 13.5px; }
+.li-title { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.li-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.li-badges .tag { font-size: 11px; }
+.li-sure { background: #1f6f43; color: #fff; }
+.li-prob { background: #6b5a1e; color: #fff; }
+.li-new { background: #2b5cd6; color: #fff; }
+.li-deal { background: #e5484d; color: #fff; }
+.li-graded { background: #5b3fa0; color: #fff; }
+.li-prices { font-size: 16px; }
+.li-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.listing-link { margin: 10px 0 4px; }
+.listing-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.li-filters { margin: 4px 0 8px; }
+.li-filters summary { cursor: pointer; padding: 8px 0; color: var(--accent); font-weight: 600; }

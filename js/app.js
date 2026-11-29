@@ -13,6 +13,7 @@ import { renderValue, valueSummary, changeText } from './value-page.js';
 import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
+import { renderListings, updateBadge } from './listings-tab.js';
 
 const backBtn = document.getElementById('back');
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
@@ -184,6 +185,13 @@ function renderSettings() {
       <p class="muted small">Une version plus chère que ce prix passe dans « Rare / long terme ». Toujours rares : Staff, Distributor Meeting, Wizard World, Pokémon Day, Championships, tampons magasins rares, Gold Star.</p>
     </section>
     <section class="list-card form">
+      <h2>Annonces eBay</h2>
+      <label class="field">« Bonne affaire » : au moins … % sous le prix TCGplayer
+        <input id="deal-pct" type="number" inputmode="decimal" step="5" min="0" max="90" value="${s.dealPct}">
+      </label>
+      <p class="muted small">Une annonce sous ton prix max d’une carte (à régler dans sa fiche) est aussi une bonne affaire. Les cartes gradées ne sont pas comparées au prix raw.</p>
+    </section>
+    <section class="list-card form">
       <h2>Dex</h2>
       <a class="btn-primary file-btn" href="#/dex">Importer depuis Dex (CSV)</a>
       ${unmatchedCount() ? `<p class="muted small">${unmatchedCount()} carte(s) Dex non reconnue(s) à associer : ouvre la page d’import.</p>` : ''}
@@ -250,6 +258,10 @@ function renderSettings() {
   document.getElementById('rare-above').onchange = e => {
     const v = parseFloat(e.target.value);
     if (v >= 0) updateSettings({ rareAbove: v }); else e.target.value = s.rareAbove;
+  };
+  document.getElementById('deal-pct').onchange = e => {
+    const v = parseFloat(e.target.value);
+    if (v >= 0 && v < 100) updateSettings({ dealPct: v }); else e.target.value = s.dealPct;
   };
   document.getElementById('rate').onchange = e => {
     const v = parseFloat(e.target.value);
@@ -332,9 +344,9 @@ function renderListEditor(id) {
 }
 
 // ---------- Tabs (bottom bar) ----------
-// Collection, Manquantes, Listes, Réglages. Other pages (Pokémon, list editor, Dex import) stay under the tab
+// Collection, Manquantes, Annonces, Listes, Réglages. Other pages (Pokémon, list editor, Dex import) stay under the tab
 // they were opened from. The last tab is reopened at launch.
-const TABS = ['collection', 'missing', 'lists', 'settings'];
+const TABS = ['collection', 'missing', 'listings', 'lists', 'settings'];
 const TAB_KEY = 'pokecollect:tab';
 let currentTab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
 if (!TABS.includes(currentTab)) currentTab = 'lists';
@@ -360,6 +372,7 @@ function route() {
   else if (page === 'dex') renderDex();
   else if (page === 'collection') renderCollection();
   else if (page === 'missing') renderMissing();
+  else if (page === 'listings') renderListings(arg ? decodeURIComponent(arg) : null);
   else if (page === 'review') renderReview();
   else if (page === 'value') renderValue();
   else renderHome();
@@ -375,6 +388,7 @@ window.addEventListener('hashchange', route);
 
 await loadData();
 route();
+updateBadge().catch(() => {});
 
 // Offline support + ask the browser to keep our data.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

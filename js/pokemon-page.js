@@ -7,8 +7,9 @@ import {
 } from './collection.js';
 import {
   getState, getCardState, isOwned, isHidden, isVariantHidden, setVariant, setCondition, setGrade, ensureCustom,
-  setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings, setManualPrice,
+  setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings, setManualPrice, setMaxPrice,
 } from './store.js';
+import { loadListings, listingCount } from './listings-tab.js';
 import { loadBulba, refreshBulba } from './bulba.js';
 import { linkItem } from './resolve.js';
 import { searchText, ebayQuery, gradedQuery, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
@@ -526,14 +527,24 @@ export async function openCardSheet(card, onClose) {
         Appui long sur une version : prix en CA$ et sa source.
         « Rare » : version rare (Staff, Championships…) ou plus chère que le seuil choisi dans Réglages.</p>
       ${buySection(card)}
+      ${(() => { const n = listingCount(card); return n == null ? '' : `<p class="listing-link">${n
+        ? `<a href="#/listings/${encodeURIComponent(id)}" id="to-listings">📣 ${n} annonce${n > 1 ? 's' : ''} au Canada</a>`
+        : '<span class="muted small">Aucune annonce eBay au Canada pour tes versions manquantes</span>'}</p>`; })()}
+      <label class="field small">Mon prix max (CA$, pour « Bonne affaire »)
+        <input type="number" inputmode="decimal" min="0" step="1" id="max-cad" value="${getCardState(id)?.maxCAD ?? ''}" placeholder="—"></label>
       <button class="btn-danger" id="hide">${isHidden(id) ? 'Réafficher cette carte' : 'Masquer cette carte'}</button>
       <p class="muted small">Une carte ou version masquée ne compte plus dans la progression.</p>`;
   };
   render();
+  loadListings().then(() => { if (sheet.isConnected) render(); });
 
   body.onchange = e => {
     const t = e.target;
-    if (t.dataset.variant) {
+    if (t.id === 'max-cad') {
+      const val = parseFloat(t.value.replace(',', '.'));
+      setMaxPrice(id, Number.isFinite(val) && val > 0 ? val : null);
+    }
+    else if (t.dataset.variant) {
       const v = versionsOf(card).find(x => x.key === t.dataset.variant);
       if (v?.fromBulba) ensureCustom(id, v.key, v.label);
       setVariant(id, t.dataset.variant, t.checked);
@@ -547,6 +558,7 @@ export async function openCardSheet(card, onClose) {
     render();
   };
   body.onclick = e => {
+    if (e.target.closest('#to-listings')) { close(); return; } // the link changes the page
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'hide') { setHidden(id, !isHidden(id)); close(); return; }

@@ -42,6 +42,7 @@ const DEFAULT_SETTINGS = {
   currency: 'CAD', usdToCad: 1.4, progressMode: 'card',
   hiddenFamilies: ['jumbo', 'theme', 'asia', 'misprint'],
   rareAbove: 150, // CA$: a version worth more is "Rare / long terme"
+  dealPct: 20, // Annonces: "Bonne affaire" when the total is at least this % under TCGplayer
   scopeVersion: 2,
 };
 
@@ -122,7 +123,7 @@ function cardEntry(cardId) {
 function cleanup(cardId) {
   const c = state.cards[cardId];
   if (c && !c.hidden && !Object.keys(c.variants).length && !c.hiddenVariants?.length && !c.custom?.length && !c.known?.length
-    && !Object.keys(c.prices ?? {}).length) {
+    && !Object.keys(c.prices ?? {}).length && c.maxCAD == null) {
     delete state.cards[cardId];
   }
 }
@@ -229,6 +230,13 @@ export function setManualPrice(cardId, key, usd) {
   const c = cardEntry(cardId);
   c.prices ??= {};
   if (usd == null) delete c.prices[key]; else c.prices[key] = usd;
+  cleanup(cardId); saveCards();
+}
+
+// My max price for a card (CA$, eBay listings under it are "Bonne affaire"). null removes it.
+export function setMaxPrice(cardId, cad) {
+  const c = cardEntry(cardId);
+  if (cad == null) delete c.maxCAD; else c.maxCAD = cad;
   cleanup(cardId); saveCards();
 }
 
