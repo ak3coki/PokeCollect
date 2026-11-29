@@ -1,0 +1,39 @@
+# eBay listings in Canada for the tracked Pokémon -> data/listings.json ("Annonces" tab).
+# Keys: repository secrets EBAY_CLIENT_ID / EBAY_CLIENT_SECRET (never in the code, the data or the logs).
+# For now started by hand only (test on one Pokémon first); every 6 hours once checked.
+name: eBay listings
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Pokédex numbers, comma separated (empty = all tracked Pokémon)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: data-update
+jobs:
+  listings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Search eBay
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          ONLY: ${{ inputs.only }}
+        run: node tools/ebay.mjs ${ONLY:+--only "$ONLY"}
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/listings.json
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git commit -m "eBay listings (Canada)"
+          git pull --rebase
+          git push
