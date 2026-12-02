@@ -89,7 +89,7 @@ for (const [gid] of setOfGroup) groupData.set(gid, await readGroup(gid));
 const groupName = Object.fromEntries(groups.map(g => [g.groupId, g.name]));
 // TCGplayer Mass Entry line of a product: "Torchic - 73/109 [RS] 73/109" (name [set code] number).
 const abbrOf = Object.fromEntries(groups.map(g => [g.groupId, g.abbreviation]));
-const massOf = (p, gid) => [p.name, abbrOf[gid] ? `[${abbrOf[gid]}]` : '', p.extendedData?.find(x => x.name === 'Number')?.value ?? ''].filter(Boolean).join(' ');
+const massOf = (p, gid) => [p.name.replace(/\[([^\]]*)\]/g, '($1)'), abbrOf[gid] ? `[${abbrOf[gid]}]` : '', p.extendedData?.find(x => x.name === 'Number')?.value ?? ''].filter(Boolean).join(' ');
 
 for (const dexId of ids) {
   const name = nameOf(dexId), matches = nameMatcher(name);
