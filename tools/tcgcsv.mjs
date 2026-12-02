@@ -87,6 +87,9 @@ await mkdir('data/tcgcsv', { recursive: true });
 const groupData = new Map();
 for (const [gid] of setOfGroup) groupData.set(gid, await readGroup(gid));
 const groupName = Object.fromEntries(groups.map(g => [g.groupId, g.name]));
+// TCGplayer Mass Entry line of a product: "Torchic - 73/109 [RS] 73/109" (name [set code] number).
+const abbrOf = Object.fromEntries(groups.map(g => [g.groupId, g.abbreviation]));
+const massOf = (p, gid) => [p.name, abbrOf[gid] ? `[${abbrOf[gid]}]` : '', p.extendedData?.find(x => x.name === 'Number')?.value ?? ''].filter(Boolean).join(' ');
 
 for (const dexId of ids) {
   const name = nameOf(dexId), matches = nameMatcher(name);
@@ -189,6 +192,7 @@ for (const dexId of ids) {
         if (isBase) { // prices per standard version
           setBase(e, ps, p.productId);
           e.product ??= p.productId;
+          e.mass ??= massOf(p, gid);
           continue;
         }
         let label = labelOf(p);
@@ -200,7 +204,7 @@ for (const dexId of ids) {
           if (bv.length === 1) { sig = bv[0].sig; label = bv[0].note; }
         }
         if (!sig) { check(p, gid, rows, `Version pas claire (« ${label} ») pour ${cardId}`, { kind: 'version', cardId, label }); continue; }
-        const v = { sig, name: sig === 'wcd?' ? label : displayName(label), p: p.productId };
+        const v = { sig, name: sig === 'wcd?' ? label : displayName(label), p: p.productId, mass: massOf(p, gid) };
         if (ps.length) { v.price = ps[0][1]; v.sub = ps[0][0]; if (ps.length > 1) v.subs = Object.fromEntries(ps); }
         if (sig === 'wcd?') v.player = (extraOf(p).match(/\(([^)]*)\)/)?.[1] ?? extraOf(p).replace(/^\d{4}\s*/, '')).trim();
         e.versions.push(v);

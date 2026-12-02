@@ -30,6 +30,47 @@ export function groupedQueries(name, numbers, max = 100) {
   return out;
 }
 
+// All my missing cards at one eBay seller. Two OR groups, "(Torchic,Mudkip) (69/106,60/109)": eBay's OR works on
+// single words, and "Torchic 69/106" as one phrase would miss "Torchic EX Emerald 69/106". A name may meet another
+// Pokémon's number (rare at one seller, easy to skip by eye). groups: [{ name, numbers: [] }]
+export function sellerQueries(groups, max = 100) {
+  const out = [];
+  let names = [], nums = [];
+  const q = (n, m) => `${n.length > 1 ? `(${n.join(',')})` : n[0]} ${m.length > 1 ? `(${m.join(',')})` : m[0]}`;
+  const flush = () => { if (nums.length) out.push(q(names, nums)); names = []; nums = []; };
+  for (const g of groups) {
+    for (const n of [...new Set(g.numbers)]) {
+      const nn = names.includes(g.name) ? names : [...names, g.name];
+      if (nums.length && q(nn, [...nums, n]).length > max) flush();
+      if (!names.includes(g.name)) names.push(g.name);
+      nums.push(n);
+    }
+  }
+  flush();
+  return out;
+}
+// Only the Pokémon names: everything this seller has of them ("(Torchic,Mudkip,Treecko)").
+export const sellerNameQueries = (names, max = 100) => groupedQueries('', names, max).map(q => q.trim());
+
+export function ebaySellerUrl(query, seller, sold) {
+  const p = new URLSearchParams({ _nkw: query, _sacat: '183454', _ssn: seller });
+  if (sold) { p.set('LH_Sold', '1'); p.set('LH_Complete', '1'); }
+  return `https://www.ebay.ca/sch/i.html?${p}`;
+}
+
+// TCGplayer Mass Entry pre-filled ("c" = lines separated by "||", as deck sites link to it), cut to keep URLs short.
+export function tcgMassUrls(lines, maxLen = 1800) {
+  const out = [];
+  let cur = [];
+  const url = l => `https://www.tcgplayer.com/massentry?productline=Pokemon&c=${encodeURIComponent(l.join('||'))}`;
+  for (const l of lines) {
+    if (cur.length && url([...cur, l]).length > maxLen) { out.push(url(cur)); cur = []; }
+    cur.push(l);
+  }
+  if (cur.length) out.push(url(cur));
+  return out;
+}
+
 // Version words sellers actually write: "Wizard World", "Staff City Championships", "Reverse Holo".
 function versionWords(v) {
   if (!v) return '';

@@ -362,7 +362,7 @@ function setTab(tab) {
 function route() {
   const [, page, arg] = location.hash.split('/');
   if (!page) { location.replace('#/' + currentTab); return; }
-  for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange', 'onkeydown']) app[ev] = null;
+  for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange', 'onkeydown', 'onsubmit']) app[ev] = null;
   window.scrollTo(0, 0);
   if (TABS.includes(page)) setTab(page);
   else setTab(currentTab); // keeps the tab it was opened from highlighted

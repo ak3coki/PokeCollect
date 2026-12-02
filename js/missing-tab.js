@@ -7,10 +7,10 @@ import { getPokemon } from './data.js';
 import { getSetNames, imageUrls } from './api.js';
 import { app, setHeader, esc, money, toDisplay, cardImg, artwork } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
-import { searchNumber, groupedQueries, ebayUrl } from './links.js';
+import { searchNumber, groupedQueries, ebayUrl, sellerQueries, sellerNameQueries, ebaySellerUrl, tcgMassUrls } from './links.js';
 
 const filters = { tier: 'all', maxPrice: null, gen: 0 };
-let data = null, setNames = {}, items = [], token = 0;
+let data = null, setNames = {}, items = [], token = 0, buyOpen = false, copied = '', toggleBound = false;
 
 const opt = (k, d) => getState().settings[k] ?? d;
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
@@ -84,7 +84,7 @@ function drawBody(status = '') {
   if (sort === 'pokemon') {
     const groups = new Map();
     for (const x of items) (groups.get(x.dex) ?? groups.set(x.dex, []).get(x.dex)).push(x);
-    body.innerHTML = info + summary + [...groups].map(([dex, list]) => {
+    body.innerHTML = info + summary + buyPanel() + [...groups].map(([dex, list]) => {
       const sum = list.reduce((s, x) => s + (x.price ?? 0), 0);
       return `<section class="mi-group">
         <h2 class="col-group-head"><img src="${artwork(dex)}" alt="" loading="lazy">${esc(pokeName(dex))}
@@ -96,8 +96,70 @@ function drawBody(status = '') {
     const sorted = [...items].sort(sort === 'price'
       ? (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity)
       : (a, b) => setOf(a.card).localeCompare(setOf(b.card)) || (parseInt(a.card.localId, 10) || 0) - (parseInt(b.card.localId, 10) || 0));
-    body.innerHTML = info + summary + render(sorted, true);
+    body.innerHTML = info + summary + buyPanel() + render(sorted, true);
   }
+}
+
+// ---- Buy several cards at once: one eBay seller, or TCGplayer's cart optimizer (cards shown = filters applied) ----
+const sellers = () => opt('ebaySellers', []);
+const cleanSeller = s => s.trim().replace(/^@/, '').replace(/\s+/g, '');
+function useSeller(name) {
+  name = cleanSeller(name);
+  if (!name) return;
+  updateSettings({ ebaySellers: [name, ...sellers().filter(x => x.toLowerCase() !== name.toLowerCase())].slice(0, 10) });
+}
+// TCGplayer Mass Entry lines "1 Torchic - 73/109 [RS] 73/109", one per product (from the daily TCGplayer data).
+function massLines() {
+  const lines = new Set();
+  let none = 0;
+  for (const x of items) {
+    const m = x.v.custom ? x.v.tcg?.mass : x.card.tcg?.mass;
+    if (m) lines.add('1 ' + m); else none++;
+  }
+  return { lines: [...lines], none };
+}
+function buyPanel() {
+  const list = sellers(), cur = list[0];
+  const groups = new Map();
+  for (const x of items) (groups.get(x.dex) ?? groups.set(x.dex, { name: pokeName(x.dex), numbers: [] }).get(x.dex)).numbers.push(searchNumber(x.card));
+  const link = (href, label) => `<a class="buy-link" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
+  const parts = (qs, word) => qs.map((q, i) => link(ebaySellerUrl(q, cur), qs.length > 1 ? `${word} ${i + 1}/${qs.length}` : word)).join('');
+  const { lines, none } = massLines(), tcg = tcgMassUrls(lines);
+  return `<details class="list-card mi-buy" id="mi-buy" ${buyOpen ? 'open' : ''}>
+    <summary>🛒 Acheter plusieurs cartes d’un coup</summary>
+    <h3>Chez un vendeur eBay</h3>
+    <form class="mi-seller" id="mi-seller-form">
+      <input id="mi-seller" type="text" placeholder="Nom du vendeur eBay" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="">
+      <button class="btn-small" type="submit">OK</button>
+    </form>
+    ${list.length ? `<div class="chips mi-sellers">${list.map((n, i) => `<span class="chip ${i === 0 ? 'on' : ''}"><button data-seller="${esc(n)}">${esc(n)}</button><button class="chip-x" data-unseller="${esc(n)}" aria-label="Retirer">×</button></span>`).join('')}</div>` : ''}
+    ${cur ? (() => {
+      const exact = sellerQueries([...groups.values()]), few = exact.length <= 6;
+      const exactLinks = `<div class="buy-links">${parts(exact, 'Mes numéros')}</div>`;
+      return `<p class="small">Chez <b>${esc(cur)}</b> :</p>
+      <div class="buy-links">${parts(sellerNameQueries([...groups.values()].map(g => g.name)), 'Tout de mes Pokémon')}</div>
+      ${few ? `<p class="small muted" style="margin-top:8px">Seulement tes ${items.length} manquantes affichées :</p>${exactLinks}`
+        : `<details class="mi-exact"><summary class="small">Seulement mes ${items.length} manquantes (${exact.length} recherches)</summary>
+          <p class="muted small">Astuce : filtre d’abord (Cœur, prix max, génération) pour avoir moins de recherches.</p>${exactLinks}</details>`}`;
+    })()
+      : '<p class="muted small">Tape le nom d’un vendeur (sur sa page eBay, sous la photo de l’annonce) : tes cartes manquantes chez lui en une recherche.</p>'}
+    <h3>Optimiseur de panier TCGplayer</h3>
+    ${lines.length ? `<div class="buy-links">${tcg.map((u, i) => link(u, tcg.length > 1 ? `Ouvrir dans TCGplayer ${i + 1}/${tcg.length}` : `Ouvrir dans TCGplayer (${lines.length})`)).join('')}
+        <button class="buy-link" id="mi-copy">${copied || 'Copier la liste'}</button></div>
+      ${none ? `<p class="muted small">${none} version${none > 1 ? 's' : ''} sans produit TCGplayer connu : pas dans la liste.</p>` : ''}
+      <p class="muted small">La finition (reverse, holo, 1st edition) se choisit dans le panier TCGplayer.</p>`
+      : '<p class="muted small">Aucune de ces cartes n’a de produit TCGplayer connu pour l’instant.</p>'}
+  </details>`;
+}
+async function copyList(btn) {
+  const { lines } = massLines(), text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); t.remove();
+  }
+  copied = `✓ ${lines.length} cartes copiées`; btn.textContent = copied;
+  setTimeout(() => { copied = ''; }, 4000);
 }
 
 // eBay Canada searches for the numbers shown (filters applied): "eBay Canada" + "Vendus", or "eBay 1/2"…
@@ -144,6 +206,13 @@ async function prepareOffline(btn) {
 function bind() {
   app.onclick = e => {
     if (e.target.id === 'mi-offline') { prepareOffline(e.target); return; }
+    if (e.target.id === 'mi-copy') { copyList(e.target); return; }
+    const sb = e.target.closest('[data-seller],[data-unseller]');
+    if (sb) {
+      if (sb.dataset.seller) useSeller(sb.dataset.seller);
+      else updateSettings({ ebaySellers: sellers().filter(x => x !== sb.dataset.unseller) });
+      drawBody(); return;
+    }
     const it = e.target.closest('[data-i]');
     if (it) { openCardSheet(items[Number(it.dataset.i)].card, () => drawBody()); return; }
     const b = e.target.closest('button');
@@ -163,4 +232,11 @@ function bind() {
   app.onchange = e => {
     if (e.target.id === 'mi-gen') { filters.gen = Number(e.target.value); drawBody(); }
   };
+  app.onsubmit = e => {
+    if (e.target.id !== 'mi-seller-form') return;
+    e.preventDefault();
+    useSeller(document.getElementById('mi-seller').value);
+    drawBody();
+  };
+  if (!toggleBound) { toggleBound = true; app.addEventListener('toggle', e => { if (e.target.id === 'mi-buy') buyOpen = e.target.open; }, true); }
 }

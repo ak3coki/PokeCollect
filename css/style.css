@@ -496,3 +496,14 @@ input[type=search], .field input {
 .li-filters { margin: 4px 0 8px; }
 .li-filters summary { cursor: pointer; padding: 8px 0; color: var(--accent); font-weight: 600; }
 .mi-ebay { margin: 2px 0 10px; }
+/* Manquantes: buy several cards at once */
+.mi-buy { margin: 8px 0 12px; }
+.mi-buy summary { cursor: pointer; font-weight: 600; }
+.mi-buy h3 { margin: 14px 0 6px; font-size: 15px; }
+.mi-seller { display: flex; gap: 8px; }
+.mi-seller input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--surface-2); background: var(--bg, #0f1117); color: var(--text); font-size: 16px; }
+.mi-sellers { flex-wrap: wrap; margin: 8px 0 4px; }
+.mi-sellers .chip { display: inline-flex; align-items: center; padding: 0; overflow: hidden; }
+.mi-sellers .chip button { background: none; border: 0; color: inherit; font: inherit; padding: 6px 4px 6px 12px; }
+.mi-sellers .chip .chip-x { padding: 6px 10px 6px 6px; opacity: .6; }
+button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
