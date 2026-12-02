@@ -7,6 +7,7 @@ import { getPokemon } from './data.js';
 import { getSetNames, imageUrls } from './api.js';
 import { app, setHeader, esc, money, toDisplay, cardImg, artwork } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
+import { searchNumber, groupedQueries, ebayUrl } from './links.js';
 
 const filters = { tier: 'all', maxPrice: null, gen: 0 };
 let data = null, setNames = {}, items = [], token = 0;
@@ -88,6 +89,7 @@ function drawBody(status = '') {
       return `<section class="mi-group">
         <h2 class="col-group-head"><img src="${artwork(dex)}" alt="" loading="lazy">${esc(pokeName(dex))}
           <span class="muted small">${list.length} manquante${list.length > 1 ? 's' : ''}, ≈ ${money(sum)}</span></h2>
+        ${ebayButtons(dex, list)}
         ${render(list, false)}</section>`;
     }).join('');
   } else {
@@ -96,6 +98,14 @@ function drawBody(status = '') {
       : (a, b) => setOf(a.card).localeCompare(setOf(b.card)) || (parseInt(a.card.localId, 10) || 0) - (parseInt(b.card.localId, 10) || 0));
     body.innerHTML = info + summary + render(sorted, true);
   }
+}
+
+// eBay Canada searches for the numbers shown (filters applied): "eBay Canada" + "Vendus", or "eBay 1/2"…
+export function ebayButtons(dex, list) {
+  const qs = groupedQueries(pokeName(dex), list.map(x => searchNumber(x.card)));
+  const label = (w, i) => qs.length > 1 ? `${w} ${i + 1}/${qs.length}` : w;
+  const a = (q, i, sold) => `<a class="buy-link" href="${esc(ebayUrl(q, sold))}" target="_blank" rel="noopener">${label(sold ? 'Vendus' : qs.length > 1 ? 'eBay' : 'eBay Canada', i)}</a>`;
+  return `<div class="buy-links mi-ebay">${qs.map((q, i) => a(q, i, false)).join('')}${qs.map((q, i) => a(q, i, true)).join('')}</div>`;
 }
 
 function render(list, withPokemon) {

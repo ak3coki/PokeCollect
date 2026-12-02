@@ -12,6 +12,24 @@ const cardNumber = card => {
   return /^\d+[a-z]?$/i.test(card.localId) && official && !isPromoSet(card.setId) ? `${card.localId}/${official}` : card.localId;
 };
 
+// Number as sellers write it: "69/106", "022/189"; promos by their code "SM198", "SWSH071", "XY37",
+// else their printed 3-digit number ("006": a bare "6" would match any title with a 6).
+export const searchNumber = card => isPromoSet(card.setId) && /^\d+$/.test(card.localId) ? card.localId.padStart(3, '0') : cardNumber(card);
+
+// One eBay search per group of numbers, OR syntax "Torchic (69/106,74/109,XY37)", cut into several searches
+// when the keywords get long (eBay cuts long searches; limit not documented, ~100 characters kept to be safe).
+export function groupedQueries(name, numbers, max = 100) {
+  const out = [];
+  let cur = [];
+  const q = list => list.length === 1 ? `${name} ${list[0]}` : `${name} (${list.join(',')})`;
+  for (const n of [...new Set(numbers)]) {
+    if (cur.length && q([...cur, n]).length > max) { out.push(q(cur)); cur = []; }
+    cur.push(n);
+  }
+  if (cur.length) out.push(q(cur));
+  return out;
+}
+
 // Version words sellers actually write: "Wizard World", "Staff City Championships", "Reverse Holo".
 function versionWords(v) {
   if (!v) return '';

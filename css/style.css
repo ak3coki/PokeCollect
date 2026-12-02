@@ -495,3 +495,4 @@ input[type=search], .field input {
 .listing-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .li-filters { margin: 4px 0 8px; }
 .li-filters summary { cursor: pointer; padding: 8px 0; color: var(--accent); font-weight: 600; }
+.mi-ebay { margin: 2px 0 10px; }
