@@ -7,7 +7,7 @@ import { getPokemon } from './data.js';
 import { getSetNames, imageUrls } from './api.js';
 import { app, setHeader, esc, money, toDisplay, cardImg, artwork } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
-import { searchNumber, groupedQueries, ebayUrl, sellerQueries, sellerNameQueries, ebaySellerUrl, tcgMassUrls } from './links.js';
+import { searchNumber, groupedQueries, ebayUrl, isDistinctive, lengthTestQuery, sellerNameQueries, ebaySellerUrl, tcgMassUrls } from './links.js';
 
 const filters = { tier: 'all', maxPrice: null, gen: 0 };
 let data = null, setNames = {}, items = [], token = 0, buyOpen = false, copied = '', toggleBound = false;
@@ -102,6 +102,8 @@ function drawBody(status = '') {
 
 // ---- Buy several cards at once: one eBay seller, or TCGplayer's cart optimizer (cards shown = filters applied) ----
 const sellers = () => opt('ebaySellers', []);
+const maxLen = () => opt('ebayMaxLen', 100); // longest eBay search that works (length test below)
+const TEST_LENGTHS = [100, 200, 300, 400, 500, 700, 1000];
 const cleanSeller = s => s.trim().replace(/^@/, '').replace(/\s+/g, '');
 function useSeller(name) {
   name = cleanSeller(name);
@@ -118,12 +120,16 @@ function massLines() {
   }
   return { lines: [...lines], none };
 }
+const good0 = () => [...new Set(items.map(x => searchNumber(x.card)))].filter(isDistinctive);
 function buyPanel() {
   const list = sellers(), cur = list[0];
   const groups = new Map();
   for (const x of items) (groups.get(x.dex) ?? groups.set(x.dex, { name: pokeName(x.dex), numbers: [] }).get(x.dex)).numbers.push(searchNumber(x.card));
   const link = (href, label) => `<a class="buy-link" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
-  const parts = (qs, word) => qs.map((q, i) => link(ebaySellerUrl(q, cur), qs.length > 1 ? `${word} ${i + 1}/${qs.length}` : word)).join('');
+  // One search: one button with the words. Several: the words once, then short "1/9", "2/9"… buttons.
+  const parts = (qs, word, cls = '') => qs.length === 1
+    ? `<div class="buy-links ${cls}">${link(ebaySellerUrl(qs[0], cur), word)}</div>`
+    : `<p class="small mi-parts-head">${word} (${qs.length} recherches) :</p><div class="buy-links mi-parts ${cls}">${qs.map((q, i) => link(ebaySellerUrl(q, cur), `${i + 1}/${qs.length}`)).join('')}</div>`;
   const { lines, none } = massLines(), tcg = tcgMassUrls(lines);
   return `<details class="list-card mi-buy" id="mi-buy" ${buyOpen ? 'open' : ''}>
     <summary>🛒 Acheter plusieurs cartes d’un coup</summary>
@@ -134,15 +140,25 @@ function buyPanel() {
     </form>
     ${list.length ? `<div class="chips mi-sellers">${list.map((n, i) => `<span class="chip ${i === 0 ? 'on' : ''}"><button data-seller="${esc(n)}">${esc(n)}</button><button class="chip-x" data-unseller="${esc(n)}" aria-label="Retirer">×</button></span>`).join('')}</div>` : ''}
     ${cur ? (() => {
-      const exact = sellerQueries([...groups.values()]), few = exact.length <= 6;
-      const exactLinks = `<div class="buy-links">${parts(exact, 'Mes numéros')}</div>`;
+      // Main: only my missing numbers, without names (one seller: "69/106" alone is almost always the card).
+      const nums = [...new Set(items.map(x => searchNumber(x.card)))];
+      const good = nums.filter(isDistinctive);
+      const left = new Set(items.filter(x => !isDistinctive(searchNumber(x.card))).map(x => x.card.id)).size;
+      const mine = groupedQueries('', good, maxLen()).map(q => q.trim());
       return `<p class="small">Chez <b>${esc(cur)}</b> :</p>
-      <div class="buy-links">${parts(sellerNameQueries([...groups.values()].map(g => g.name)), 'Tout de mes Pokémon')}</div>
-      ${few ? `<p class="small muted" style="margin-top:8px">Seulement tes ${items.length} manquantes affichées :</p>${exactLinks}`
-        : `<details class="mi-exact"><summary class="small">Seulement mes ${items.length} manquantes (${exact.length} recherches)</summary>
-          <p class="muted small">Astuce : filtre d’abord (Cœur, prix max, génération) pour avoir moins de recherches.</p>${exactLinks}</details>`}`;
+      ${mine.length ? parts(mine, 'Mes manquantes chez ce vendeur', 'mi-main') : ''}
+      <p class="muted small">${good.length} numéro${good.length > 1 ? 's' : ''} recherché${good.length > 1 ? 's' : ''}${left ? ` · ${left} carte${left > 1 ? 's' : ''} sans numéro distinctif (promo « 006 »…) laissée${left > 1 ? 's' : ''} de côté` : ''}.</p>
+      <p class="small muted" style="margin-top:8px">Ou tout ce qu’il a de mes Pokémon (y compris celles que j’ai) :</p>
+      ${parts(sellerNameQueries([...groups.values()].map(g => g.name), maxLen()), 'Tout de mes Pokémon')}`;
     })()
       : '<p class="muted small">Tape le nom d’un vendeur (sur sa page eBay, sous la photo de l’annonce) : tes cartes manquantes chez lui en une recherche.</p>'}
+    <details class="mi-exact"><summary class="small">Longueur des recherches eBay : ${maxLen()} caractères</summary>
+      <p class="muted small">Plus c’est long, moins il y a de boutons. Teste dans l’ordre : la recherche finit par le mot FINTEST.
+        <b>« Aucun résultat » = la longueur passe.</b> Des cartes s’affichent, ou FINTEST n’est plus dans la recherche = trop long.
+        Puis touche « Garder » sur la plus grande qui passe.</p>
+      ${TEST_LENGTHS.map(n => `<div class="mi-test"><a class="buy-link" href="${esc(ebayUrl(lengthTestQuery(good0(), n)))}" target="_blank" rel="noopener">Tester ${n}</a>
+        <button class="buy-link ${maxLen() === n ? 'on' : ''}" data-maxlen="${n}">${maxLen() === n ? '✓ Gardée' : 'Garder ' + n}</button></div>`).join('')}
+    </details>
     <h3>Optimiseur de panier TCGplayer</h3>
     ${lines.length ? `<div class="buy-links">${tcg.map((u, i) => link(u, tcg.length > 1 ? `Ouvrir dans TCGplayer ${i + 1}/${tcg.length}` : `Ouvrir dans TCGplayer (${lines.length})`)).join('')}
         <button class="buy-link" id="mi-copy">${copied || 'Copier la liste'}</button></div>
@@ -164,7 +180,7 @@ async function copyList(btn) {
 
 // eBay Canada searches for the numbers shown (filters applied): "eBay Canada" + "Vendus", or "eBay 1/2"…
 export function ebayButtons(dex, list) {
-  const qs = groupedQueries(pokeName(dex), list.map(x => searchNumber(x.card)));
+  const qs = groupedQueries(pokeName(dex), list.map(x => searchNumber(x.card)), maxLen());
   const label = (w, i) => qs.length > 1 ? `${w} ${i + 1}/${qs.length}` : w;
   const a = (q, i, sold) => `<a class="buy-link" href="${esc(ebayUrl(q, sold))}" target="_blank" rel="noopener">${label(sold ? 'Vendus' : qs.length > 1 ? 'eBay' : 'eBay Canada', i)}</a>`;
   return `<div class="buy-links mi-ebay">${qs.map((q, i) => a(q, i, false)).join('')}${qs.map((q, i) => a(q, i, true)).join('')}</div>`;
@@ -207,6 +223,7 @@ function bind() {
   app.onclick = e => {
     if (e.target.id === 'mi-offline') { prepareOffline(e.target); return; }
     if (e.target.id === 'mi-copy') { copyList(e.target); return; }
+    if (e.target.dataset.maxlen) { updateSettings({ ebayMaxLen: Number(e.target.dataset.maxlen) }); drawBody(); return; }
     const sb = e.target.closest('[data-seller],[data-unseller]');
     if (sb) {
       if (sb.dataset.seller) useSeller(sb.dataset.seller);

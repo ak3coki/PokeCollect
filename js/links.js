@@ -17,7 +17,7 @@ const cardNumber = card => {
 export const searchNumber = card => isPromoSet(card.setId) && /^\d+$/.test(card.localId) ? card.localId.padStart(3, '0') : cardNumber(card);
 
 // One eBay search per group of numbers, OR syntax "Torchic (69/106,74/109,XY37)", cut into several searches
-// when the keywords get long (eBay cuts long searches; limit not documented, ~100 characters kept to be safe).
+// when the keywords get long (eBay cuts long searches; limit not documented: set in the Manquantes length test).
 export function groupedQueries(name, numbers, max = 100) {
   const out = [];
   let cur = [];
@@ -30,25 +30,19 @@ export function groupedQueries(name, numbers, max = 100) {
   return out;
 }
 
-// All my missing cards at one eBay seller. Two OR groups, "(Torchic,Mudkip) (69/106,60/109)": eBay's OR works on
-// single words, and "Torchic 69/106" as one phrase would miss "Torchic EX Emerald 69/106". A name may meet another
-// Pokémon's number (rare at one seller, easy to skip by eye). groups: [{ name, numbers: [] }]
-export function sellerQueries(groups, max = 100) {
-  const out = [];
-  let names = [], nums = [];
-  const q = (n, m) => `${n.length > 1 ? `(${n.join(',')})` : n[0]} ${m.length > 1 ? `(${m.join(',')})` : m[0]}`;
-  const flush = () => { if (nums.length) out.push(q(names, nums)); names = []; nums = []; };
-  for (const g of groups) {
-    for (const n of [...new Set(g.numbers)]) {
-      const nn = names.includes(g.name) ? names : [...names, g.name];
-      if (nums.length && q(nn, [...nums, n]).length > max) flush();
-      if (!names.includes(g.name)) names.push(g.name);
-      nums.push(n);
-    }
-  }
-  flush();
-  return out;
+// Numbers that point to one card almost surely, even without the Pokémon name: "69/106", "RC5/RC25", "XY37",
+// "SM198", "SWSH071". Not a bare "006" or "18A" (would catch anything).
+export const isDistinctive = n => /\d\/\w*\d/.test(n) || /^[A-Z]{2,}\d+$/.test(n);
+
+// eBay length test: a search of about `len` characters ending with the word FINTEST. Kept whole -> no result
+// (no title has FINTEST); cut by eBay -> FINTEST is gone from the search box and results show up.
+export function lengthTestQuery(numbers, len) {
+  const pool = numbers.length ? numbers : ['69/106'];
+  const list = [];
+  for (let i = 0; `(${[...list, pool[i % pool.length]].join(',')}) FINTEST`.length <= len; i++) list.push(pool[i % pool.length]);
+  return `(${list.join(',')}) FINTEST`;
 }
+
 // Only the Pokémon names: everything this seller has of them ("(Torchic,Mudkip,Treecko)").
 export const sellerNameQueries = (names, max = 100) => groupedQueries('', names, max).map(q => q.trim());
 

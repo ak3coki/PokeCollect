@@ -507,3 +507,8 @@ input[type=search], .field input {
 .mi-sellers .chip button { background: none; border: 0; color: inherit; font: inherit; padding: 6px 4px 6px 12px; }
 .mi-sellers .chip .chip-x { padding: 6px 10px 6px 6px; opacity: .6; }
 button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
+.mi-main .buy-link { background: var(--accent); color: #1a1a1a; font-weight: 700; }
+.mi-test { display: flex; gap: 8px; margin: 6px 0; }
+.buy-link.on { background: var(--ok, #3fb950); color: #0b0d12; font-weight: 700; }
+.mi-parts-head { margin: 8px 0 4px; font-weight: 600; }
+.mi-parts .buy-link { min-width: 52px; text-align: center; }
