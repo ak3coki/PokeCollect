@@ -111,11 +111,22 @@ const judge = (e, settings, coefs, pct) => assess({ total: e.total, tcg: e.tcg, 
   auction: false, graded: false, versionKnown: true, maxCAD: null });
 
 // ---------- ntfy ----------
+// ntfy.sh sometimes refuses a message (shared Cloudflare addresses, rate limits): up to 3 tries, then false
+// (the alert then waits in the state and goes out with the next run's summary). Logs: HTTP status only.
+let lastNtfy = 0;
 async function notify(env, { title, message, click, tags = [], priority = 4 }) {
   if (!env.NTFY_TOPIC) return false;
-  const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ topic: env.NTFY_TOPIC, title, message, click, tags, priority }) });
-  return r.ok;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 700 * i));
+    try {
+      const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic: env.NTFY_TOPIC, title, message, click, tags, priority }) });
+      lastNtfy = r.status;
+      if (r.ok) return true;
+    } catch { lastNtfy = 0; }
+  }
+  console.log(`ntfy refusé (HTTP ${lastNtfy}) après 3 essais.`);
+  return false;
 }
 const line = (e, a) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${Math.round(-a.diff)} % sous ${cad(a.ref)}${e.offer ? ' · Offre possible' : ''}`;
 
@@ -184,11 +195,13 @@ async function runAlerts(env) {
       const url = `https://www.ebay.ca/itm/${e.id}`;
       if (quiet) { s.quiet.push({ m: line(e, a), u: url }); stats.queued++; continue; }
       if (await notify(env, { title: `🔔 ${Math.round(-a.diff)} % sous le prix : ${e.cardName}`, message: line(e, a), click: url, tags: ['moneybag'] })) stats.sent++;
+      else { s.quiet.push({ m: line(e, a), u: url, r: 1 }); stats.queued++; } // not lost: sent with the next summary
     }
     s.quiet = s.quiet.slice(-50);
     if (!quiet && s.quiet.length) { // end of quiet hours: one digest
       const n = s.quiet.length;
-      const ok = await notify(env, { title: `PokeCollect : ${n} alerte${n > 1 ? 's' : ''} pendant la nuit`, priority: 3, tags: ['crescent_moon'],
+      const night = s.quiet.some(x => !x.r);
+      const ok = await notify(env, { title: `PokeCollect : ${n} alerte${n > 1 ? 's' : ''} ${night ? 'pendant les heures silencieuses' : 'en attente'}`, priority: 3, tags: ['crescent_moon'],
         message: s.quiet.slice(0, 8).map(x => `${x.m}\n${x.u}`).join('\n\n') + (n > 8 ? `\n\n… et ${n - 8} autre(s)` : ''), click: s.quiet[0].u });
       if (ok) s.quiet = [];
     }
@@ -196,7 +209,7 @@ async function runAlerts(env) {
     console.log(`Erreur : ${String(err.message ?? err).slice(0, 120)}`);
   } finally {
     await env.STATE.put('state', JSON.stringify(s)); // the run's only write
-    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.queued} en attente (nuit).`);
+    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.queued} en attente.`);
   }
 }
 
@@ -262,7 +275,7 @@ export default {
       }
       if (path === '/test' && req.method === 'POST') {
         const ok = await notify(env, { title: 'PokeCollect : test', message: 'Les alertes arrivent bien sur ce téléphone. ✅', tags: ['white_check_mark'], priority: 3 });
-        return json({ ok }, ok ? 200 : 502, origin);
+        return json(ok ? { ok } : { error: `ntfy a refusé l’envoi (HTTP ${lastNtfy}), réessaie dans une minute.` }, ok ? 200 : 502, origin);
       }
       if (path === '/seller' && req.method === 'POST') {
         const { seller } = await req.json();
