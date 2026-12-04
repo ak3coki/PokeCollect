@@ -61,7 +61,40 @@ export function versionHints(title) {
   if (/reverse|rev\.? ?holo|\brh\b/i.test(t)) out.push('reverse');
   if (/1st ed|first ed|\b1st\b/i.test(t)) out.push('1st');
   else if (/(?<!reverse |rev\.? ?)\bholo\b/i.test(t) && !/non[- ]?holo/i.test(t) && !out.includes('reverse')) out.push('holo');
+  // "Regular", "Non-holo": the normal version, said explicitly.
+  if (/\bregular\b|non[- ]?holo/i.test(t) && !out.includes('reverse') && !out.includes('holo')) out.push('normal');
   return [...new Set(out)];
+}
+
+// Card condition. From eBay's condition descriptor (card game singles: 400010 Near mint or better, 400015 Lightly
+// played (Excellent), 400016 Moderately played (Very good), 400017 Heavily played (Poor)) when the search gives it,
+// else from the title. -> { k: 'NM'|'LP'|'MP'|'HP'|'DMG', src: 'a'|'t' } or null (not said).
+const COND = ['NM', 'LP', 'MP', 'HP', 'DMG'];
+const COND_IDS = { 400010: 'NM', 400015: 'LP', 400016: 'MP', 400017: 'HP', 400011: 'LP', 400012: 'MP', 400013: 'HP' };
+const condText = s =>
+  /damaged|\bdmg\b/i.test(s) ? 'DMG' : /heavily played|\bpoor\b/i.test(s) ? 'HP' : /moderately played|very good/i.test(s) ? 'MP'
+  : /lightly played|excellent/i.test(s) ? 'LP' : /near mint|\bmint\b/i.test(s) ? 'NM' : null;
+export function conditionFromApi(descriptors) {
+  for (const d of descriptors ?? []) {
+    if (String(d.name) !== '40001' && !/card condition/i.test(d.name ?? '')) continue;
+    for (const v of d.values ?? []) {
+      const raw = v?.content ?? v?.value ?? v;
+      const k = COND_IDS[raw] ?? condText(String(raw));
+      if (k) return { k, src: 'a' };
+    }
+  }
+  return null;
+}
+export function conditionFromTitle(title) {
+  const t = fold(title).replace(/\b\d+\s*hp\b|\bhp\s*\d+\b/gi, ' '); // "60 HP" = the card's hit points
+  const found = new Set();
+  if (/\bdamaged\b|\bdmg\b/i.test(t)) found.add('DMG');
+  if (/heavily played|\bhp\b/i.test(t)) found.add('HP');
+  if (/moderately played|\bmp\b/i.test(t)) found.add('MP');
+  if (/lightly played|\blp\b|\bexcellent\b/i.test(t)) found.add('LP');
+  if (/near mint|\bnm\b|\bmint\b/i.test(t)) found.add('NM');
+  if (!found.size) return null;
+  return { k: COND.filter(k => found.has(k)).pop(), src: 't' }; // several said ("NM/LP"): the worst, to be safe
 }
 
 // Best card for a title among one Pokémon's indexed cards: { id, q: 'S'|'P' } or null.

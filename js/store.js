@@ -43,6 +43,7 @@ const DEFAULT_SETTINGS = {
   hiddenFamilies: ['jumbo', 'theme', 'asia', 'misprint'],
   rareAbove: 150, // CA$: a version worth more is "Rare / long terme"
   dealPct: 20, // Annonces: "Bonne affaire" when the total is at least this % under TCGplayer
+  soonHours: 2, // Annonces: "Enchères qui se terminent bientôt" = ending within this many hours
   ebaySellers: [], // Manquantes: last 10 eBay sellers searched (newest first)
   scopeVersion: 2,
 };

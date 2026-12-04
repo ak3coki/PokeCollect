@@ -489,6 +489,9 @@ input[type=search], .field input {
 .li-new { background: #2b5cd6; color: #fff; }
 .li-deal { background: #e5484d; color: #fff; }
 .li-graded { background: #5b3fa0; color: #fff; }
+.li-suspect { background: #b45309; color: #fff; }
+.li-cond { background: #2f3a4a; color: #dfe6ee; }
+.li-unk { background: transparent; border: 1px dashed #5a6575; color: #9aa5b1; }
 .li-prices { font-size: 16px; }
 .li-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 .listing-link { margin: 10px 0 4px; }

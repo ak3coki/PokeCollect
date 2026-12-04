@@ -152,7 +152,7 @@ function renderSettings() {
     </section>
     <section class="list-card form">
       <h2>Valeur selon l’état</h2>
-      <p class="muted small">Pourcentage du prix TCGplayer (≈ Near Mint) selon l’état de ta carte. Une version sans état compte comme NM. Une carte gradée utilise le prix que tu saisis.</p>
+      <p class="muted small">Pourcentage du prix TCGplayer (≈ Near Mint) selon l’état de ta carte. Une version sans état compte comme NM. Une carte gradée utilise le prix que tu saisis. Sert aussi aux annonces eBay (état non précisé = LP).</p>
       ${['NM', 'LP', 'MP', 'HP', 'DMG'].map(k => `<label class="switch-row"><span>${condLabel(k)}</span>
         <span><input class="pct-input" type="number" inputmode="numeric" min="0" max="200" step="1" data-coef="${k}"
           value="${Math.round(s.conditionCoefficients[k] * 100)}"> %</span></label>`).join('')}

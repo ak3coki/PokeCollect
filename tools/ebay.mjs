@@ -9,7 +9,7 @@
 // Usage: node tools/ebay.mjs [--only 255,4] [--fixture file.json]   (fixture = saved search results, no network)
 import { readFile, writeFile } from 'node:fs/promises';
 import { seal, unseal } from '../js/seal.js';
-import { indexCards, matchCard, excluded, gradeOf, versionHints } from './ebay-match.mjs';
+import { indexCards, matchCard, excluded, gradeOf, versionHints, conditionFromApi, conditionFromTitle } from './ebay-match.mjs';
 
 const OUT = 'data/listings.bin';
 const PASS = process.env.EBAY_DATA_KEY || null;
@@ -46,15 +46,24 @@ async function token() {
   return d.access_token;
 }
 
+// Search: all listings (up to 5 pages), then auctions only sorted by the nearest end (1 page), so auctions ending
+// soon are never missed.
 async function search(tok, name) {
   if (fixture) return fixture[name] ?? [];
+  const all = await pages(tok, name, 'FIXED_PRICE|AUCTION', null, 5);
+  const ending = await pages(tok, name, 'AUCTION', 'endingSoonest', 1);
+  return [...all, ...ending];
+}
+
+async function pages(tok, name, options, sort, maxPages) {
   const q = new URLSearchParams({
-    q: `${name} pokemon card`, category_ids: CATEGORY, limit: "200",
-    filter: 'itemLocationCountry:CA,deliveryCountry:CA,buyingOptions:{FIXED_PRICE|AUCTION}',
+    q: `${name} pokemon card`, category_ids: CATEGORY, limit: '200',
+    filter: `itemLocationCountry:CA,deliveryCountry:CA,buyingOptions:{${options}}`,
   });
+  if (sort) q.set('sort', sort);
   let url = `https://api.ebay.com/buy/browse/v1/item_summary/search?${q}`;
   const items = [];
-  for (let page = 0; url && page < 5 && items.length < PER_POKEMON; page++) {
+  for (let page = 0; url && page < maxPages && items.length < PER_POKEMON; page++) {
     calls++;
     const r = await fetch(url, {
       headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA',
@@ -63,7 +72,7 @@ async function search(tok, name) {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(`recherche refusée (HTTP ${r.status}${d.errors?.[0]?.message ? ', ' + d.errors[0].message : ''})`);
-    if (page === 0) console.log(`  ${d.total ?? 0} annonces au total chez eBay`);
+    if (page === 0) console.log(`  ${d.total ?? 0} annonces au total chez eBay${sort ? ' (enchères, fin la plus proche)' : ''}`);
     items.push(...(d.itemSummaries ?? []));
     url = d.next ?? null;
     await sleep(500);
@@ -76,7 +85,7 @@ const img = u => u ? u.match(/^https:\/\/i\.ebayimg\.com\/images\/g\/([^/]+)\/s-
 const money = m => m && m.value != null ? { v: Math.round(Number(m.value) * 100) / 100, c: m.currency } : null;
 
 // One eBay item summary -> compact listing, or null when it is not one of this Pokémon's cards.
-function toListing(it, dexId, name, index, firstSeen, now) {
+function toListing(it, dexId, name, index, prev, now) {
   const title = it.title ?? '';
   if (excluded(title)) return null;
   const m = matchCard(title, name, index);
@@ -87,15 +96,20 @@ function toListing(it, dexId, name, index, firstSeen, now) {
   const ship = it.shippingOptions?.[0]?.shippingCost;
   const sh = money(ship);
   const id = it.legacyItemId ?? String(it.itemId).split('|')[1] ?? it.itemId;
+  const cond = conditionFromApi(it.conditionDescriptors) ?? conditionFromTitle(title);
+  const before = prev.get(id);
   return {
     id, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120), i: img(it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl),
     p: price.v, s: sh ? sh.v : null, cur: price.c, a: auction ? 1 : 0, e: it.itemEndDate ?? null,
-    g: gradeOf(title), h: versionHints(title), f: firstSeen.get(id) ?? now, r: now,
+    g: gradeOf(title), h: versionHints(title), f: before?.f ?? now, r: now,
+    k: cond?.k ?? null, ks: cond?.src ?? null,
+    // Auctions: number of bids (when eBay gives it) and since when this bid amount is seen (precision: one update).
+    ...(auction ? { b: it.bidCount ?? null, bt: before && before.p === price.v && before.bt ? before.bt : now } : {}),
   };
 }
 
 const now = new Date().toISOString();
-const firstSeen = new Map(old.items.map(x => [x.id, x.f]));
+const prev = new Map(old.items.map(x => [x.id, x]));
 let tok = null;
 try { tok = fixture ? 'fixture' : await token(); }
 catch (e) { console.log(`::warning::eBay : ${e.message}. Annonces existantes gardées.`); process.exit(0); }
@@ -112,15 +126,21 @@ for (const dexId of tracked) {
     const found = await search(tok, name);
     let kept = 0, sure = 0;
     for (const it of found) {
-      const l = toListing(it, dexId, name, index, firstSeen, now);
+      const l = toListing(it, dexId, name, index, prev, now);
       if (!l || fresh.has(l.id)) continue;
       fresh.set(l.id, l); kept++; if (l.q === 'S') sure++;
     }
     done.add(dexId);
     console.log(`  ${found.length} lues, ${kept} gardées (${sure} sûres, ${kept - sure} probables)`);
-    // Test run (--only): 5 examples, card + level + listing number only (no eBay text in the public logs).
-    if (arg('--only')) for (const l of [...fresh.values()].filter(x => x.d === dexId).slice(0, 5))
-      console.log(`  exemple : ${l.c} · ${l.q === 'S' ? 'Sûr' : 'Probable'}${l.g ? ' · gradée' : ''} · https://www.ebay.ca/itm/${l.id}`);
+    // Test run (--only): counts and 5 examples, card + level + listing number only (no eBay text in the public logs).
+    if (arg('--only')) {
+      const mine = [...fresh.values()].filter(x => x.d === dexId), n = f => mine.filter(f).length;
+      console.log(`  état : ${n(x => x.ks === 'a')} par l'API, ${n(x => x.ks === 't')} par le titre, ${n(x => !x.k)} non précisé`
+        + ` (descripteurs d'état présents dans ${found.filter(it => it.conditionDescriptors?.length).length} résultats eBay)`);
+      console.log(`  enchères : ${n(x => x.a)}, dont ${n(x => x.a && x.b != null)} avec le nombre d'enchères`);
+      for (const l of mine.filter(x => x.k || x.a).slice(0, 5))
+        console.log(`  exemple : ${l.c} · ${l.q === 'S' ? 'Sûr' : 'Probable'} · état ${l.k ?? '?'} (${l.ks ?? '-'})${l.a ? ` · enchère, ${l.b ?? '?'} mises` : ''} · https://www.ebay.ca/itm/${l.id}`);
+    }
   } catch (e) {
     errors.push(`${name}: ${e.message}`);
     console.log(`::warning::${name} : ${e.message}. Ses annonces existantes sont gardées.`);
