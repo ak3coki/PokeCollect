@@ -8,5 +8,6 @@ tools/.cache/
 data/tcgcsv/
 data/history/
 data/listings.bin
+data/alert-cards.json
 _data/
 _pub/

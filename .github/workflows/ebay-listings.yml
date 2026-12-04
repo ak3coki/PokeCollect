@@ -35,6 +35,8 @@ jobs:
           EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
           ONLY: ${{ inputs.only }}
         run: if [ "$ONLY" = probe ]; then node tools/ebay.mjs --probe; else node tools/ebay.mjs ${ONLY:+--only "$ONLY"}; fi
+      - name: Card index for the Cloudflare Worker
+        run: node tools/alert-index.mjs
       - name: Publish data (data branch, no history)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

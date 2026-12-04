@@ -4,7 +4,7 @@
 // unclear -> "version à confirmer". Listings of versions I own are left out.
 import { getState, getCardState, isOwned, updateSettings } from './store.js';
 import { visibleVersions, tierOfVersion, priceUSD } from './collection.js';
-import { signature, reverseTwin } from './bulba-parse.js';
+import { versionOf, assess } from './listing-match.js';
 import { loadAllCards } from './allcards.js';
 import { getPokemon } from './data.js';
 import { getSetNames } from './api.js';
@@ -41,27 +41,6 @@ export function loadListings() {
   return loading;
 }
 
-// Version of a listing among the card's versions, never guessed: { v } when clear, { v: null } = à confirmer.
-// Nothing special in the title = the base version (normal, or holo when the card only exists in holo).
-// "Regular" / "Non-holo" = normal. Reverse only when "reverse" is said. A stamped or special version only when
-// its name is in the title (data/version-aliases.json).
-function versionOf(card, h, versions) {
-  const has = k => versions.find(v => v.key === k);
-  const sigOf = v => v.key.startsWith('b:') ? v.key.slice(2) : v.custom ? signature(v.label) : null;
-  const stamps = h.filter(x => !['reverse', '1st', 'holo', 'normal'].includes(x));
-  if (stamps.length) {
-    const sig = [...stamps, ...(h.includes('reverse') ? ['reverse'] : [])].sort().join('+');
-    const v = versions.find(x => sigOf(x) === sig) ?? versions.find(x => sigOf(x) && reverseTwin(sigOf(x)) === sig)
-      ?? versions.find(x => sigOf(x) === stamps.sort().join('+'));
-    return { v: v ?? null };
-  }
-  if (h.includes('1st')) return { v: has('firstEdition') ?? null };
-  if (h.includes('reverse')) return { v: has('reverse') ?? null };
-  if (h.includes('holo')) return { v: has('holo') ?? null };
-  if (h.includes('normal')) return { v: has('normal') ?? null };
-  return { v: has('normal') ?? has('holo') ?? null, base: true };
-}
-
 const shown = (card, v, versions) => v ? !isOwned(card.id, v.key) && versions.includes(v) : versions.some(x => !isOwned(card.id, x.key));
 
 const COND_NAMES = { NM: 'Near Mint', LP: 'Lightly Played', MP: 'Moderately Played', HP: 'Heavily Played', DMG: 'Damaged' };
@@ -77,19 +56,14 @@ function rows(byDex) {
     const card = byDex[l.d]?.find(c => c.id === l.c);
     if (!card || getCardState(card.id)?.hidden) continue;
     const versions = visibleVersions(card);
-    const { v, base } = versionOf(card, l.h ?? [], versions);
+    const { v, base } = versionOf(l.h ?? [], versions);
     if (!shown(card, v, versions)) continue;
     const toCad = x => x == null ? null : l.cur === 'USD' ? x * rate : x;
     const total = toCad(l.p) + (toCad(l.s) ?? 0);
     const usd = v && !l.g ? priceUSD(card, v) : null;
     const tcg = usd == null ? null : usd * rate;
-    const cond = l.k ?? 'LP', coef = coefs[cond] ?? 0.7;
-    const ref = tcg == null ? null : tcg * coef;
-    const diff = ref ? (total - ref) / ref * 100 : null;
-    const max = getCardState(card.id)?.maxCAD;
-    const cheap = !l.a && !!v && !l.g && ((diff != null && diff <= -s.dealPct) || (max != null && total <= max));
-    const suspect = cheap && diff != null && diff <= -80;
-    out.push({ l, card, v, base, total, tcg, ref, coef, cond, diff, deal: cheap && !suspect, suspect,
+    const a = assess({ total, tcg, cond: l.k, coefs, dealPct: s.dealPct, auction: !!l.a, graded: !!l.g, versionKnown: !!v, maxCAD: getCardState(card.id)?.maxCAD });
+    out.push({ l, card, v, base, total, tcg, ...a,
       tier: tierOfVersion(card, v ?? versions.find(x => !isOwned(card.id, x.key))) });
   }
   return out;
