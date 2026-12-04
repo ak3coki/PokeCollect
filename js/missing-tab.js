@@ -8,8 +8,10 @@ import { getSetNames, imageUrls } from './api.js';
 import { app, setHeader, esc, money, toDisplay, cardImg, artwork } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
 import { searchNumber, groupedQueries, ebayUrl, isDistinctive, lengthTestQuery, sellerNameQueries, ebaySellerUrl, tcgMassUrls } from './links.js';
+import { alertsReady, sellerSearch } from './alerts.js';
 
 const filters = { tier: 'all', maxPrice: null, gen: 0 };
+let live = null; // live seller search: { seller, loading, items, read, error } (in memory only, never saved)
 let data = null, setNames = {}, items = [], token = 0, buyOpen = false, copied = '', toggleBound = false;
 
 const opt = (k, d) => getState().settings[k] ?? d;
@@ -146,6 +148,7 @@ function buyPanel() {
       const left = new Set(items.filter(x => !isDistinctive(searchNumber(x.card))).map(x => x.card.id)).size;
       const mine = groupedQueries('', good, maxLen()).map(q => q.trim());
       return `<p class="small">Chez <b>${esc(cur)}</b> :</p>
+      ${livePanel(cur)}
       ${mine.length ? parts(mine, 'Mes manquantes chez ce vendeur', 'mi-main') : ''}
       <p class="muted small">${good.length} numéro${good.length > 1 ? 's' : ''} recherché${good.length > 1 ? 's' : ''}${left ? ` · ${left} carte${left > 1 ? 's' : ''} sans numéro distinctif (promo « 006 »…) laissée${left > 1 ? 's' : ''} de côté` : ''}.</p>
       <p class="small muted" style="margin-top:8px">Ou tout ce qu’il a de mes Pokémon (y compris celles que j’ai) :</p>
@@ -167,6 +170,39 @@ function buyPanel() {
       : '<p class="muted small">Aucune de ces cartes n’a de produit TCGplayer connu pour l’instant.</p>'}
   </details>`;
 }
+// Live search by my Worker: this seller's listings of my missing versions (eBay data shown now, never stored).
+function livePanel(cur) {
+  if (!alertsReady()) return '<p class="muted small">Recherche en direct : entre l’adresse et le code du Worker dans Réglages.</p>';
+  const again = live?.seller === cur && !live.loading;
+  const btn = `<div class="buy-links"><button class="buy-link mi-main" id="mi-live">${again ? 'Relancer la recherche en direct' : 'Ses annonces de mes manquantes (en direct)'}</button></div>`;
+  if (!live || live.seller !== cur) return btn;
+  if (live.loading) return '<p class="muted small">Recherche chez eBay…</p>';
+  if (live.error) return btn + `<p class="small">✗ ${esc(live.error)}</p>`;
+  const rate = getState().settings.usdToCad, cad = x => money(x / rate); // money() takes USD
+  const byId = new Map(items.map(x => [x.card.id, x.card]));
+  const rows = live.items.filter(x => byId.has(x.card)).sort((a, b) => (a.diff ?? 999) - (b.diff ?? 999));
+  const row = x => {
+    const c = byId.get(x.card);
+    const cond = x.k ? `${x.k} · ${x.ks === 'a' ? 'eBay' : 'titre'}` : 'État non précisé';
+    const cmp = x.suspect ? '<span class="tag li-suspect">Écart suspect, à vérifier</span>'
+      : x.diff == null ? '<span class="muted">Pas de prix TCGplayer</span>'
+      : `${x.deal ? '<span class="tag li-deal">Bonne affaire</span> ' : ''}<span class="muted">${x.diff <= 0 ? Math.round(-x.diff) + ' % sous' : Math.round(x.diff) + ' % au-dessus de'} ${cad(x.ref)} (prix ajusté)</span>`;
+    return `<a class="mi-live-row" href="https://www.ebay.ca/itm/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">
+      ${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}
+      <span><b>${esc(c.name)} ${esc(c.localId)}</b> · ${esc(x.label)}<br>
+      <span class="small">${cad(x.total)}${x.shipKnown ? ' livré' : ' + livraison ?'} · ${cond}${x.auction ? ' · Enchère' : x.offer ? ' · Offre possible' : ''}</span><br>
+      <span class="small">${cmp}</span></span></a>`;
+  };
+  return btn + `<p class="muted small">${live.read} annonces lues chez lui · ${rows.length} de mes versions manquantes${rows.length ? ' (meilleur écart en premier)' : ''}.</p>` + rows.map(row).join('');
+}
+async function runLive(cur) {
+  live = { seller: cur, loading: true };
+  drawBody();
+  try { const d = await sellerSearch(cur); live = { seller: cur, items: d.items, read: d.read }; }
+  catch (err) { live = { seller: cur, error: err.message }; }
+  drawBody();
+}
+
 async function copyList(btn) {
   const { lines } = massLines(), text = lines.join('\n');
   try { await navigator.clipboard.writeText(text); }
@@ -223,6 +259,7 @@ function bind() {
   app.onclick = e => {
     if (e.target.id === 'mi-offline') { prepareOffline(e.target); return; }
     if (e.target.id === 'mi-copy') { copyList(e.target); return; }
+    if (e.target.id === 'mi-live') { const cur = sellers()[0]; if (cur) runLive(cur); return; }
     if (e.target.dataset.maxlen) { updateSettings({ ebayMaxLen: Number(e.target.dataset.maxlen) }); drawBody(); return; }
     const sb = e.target.closest('[data-seller],[data-unseller]');
     if (sb) {

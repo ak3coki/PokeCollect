@@ -14,6 +14,8 @@ import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
 import { renderListings, updateBadge, getListingsPass, setListingsPass, loadListings } from './listings-tab.js';
+import { alertUrl, alertCode, setAlertUrl, setAlertCode, alertsReady, alertStatus, alertTest, syncAlerts, lastSync, autoSync } from './alerts.js';
+const hourOptions = sel => Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === sel ? 'selected' : ''}>${h} h</option>`).join('');
 
 const backBtn = document.getElementById('back');
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
@@ -196,6 +198,32 @@ function renderSettings() {
       <p class="muted small" id="ebay-pass-status">Gardé seulement sur ce téléphone, jamais dans le dépôt ni dans la sauvegarde.</p>
     </section>
     <section class="list-card form">
+      <h2>Alertes et vendeur</h2>
+      <p class="muted small">Le Worker regarde les nouvelles annonces eBay au Canada toutes les 5 minutes et t’envoie une notification ntfy pour les bonnes affaires de tes versions manquantes.</p>
+      <label class="field">Adresse du Worker
+        <input id="al-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(alertUrl())}">
+      </label>
+      <label class="field">Code alertes (le même que le secret ALERT_CODE)
+        <input id="al-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(alertCode())}">
+      </label>
+      <p class="muted small">Gardés seulement sur ce téléphone, jamais dans le dépôt ni dans la sauvegarde.</p>
+      <label class="field">Alerte si au moins … % sous le prix ajusté à l’état
+        <input id="al-pct" type="number" inputmode="decimal" step="5" min="5" max="90" value="${s.alertPct}">
+      </label>
+      <label class="field">… et si ce prix ajusté vaut au moins (CA$)
+        <input id="al-min" type="number" inputmode="decimal" step="5" min="0" value="${s.alertMin}">
+      </label>
+      <div class="field">Heures silencieuses (heure de Toronto)
+        <div class="al-quiet">de <select id="al-from">${hourOptions(s.quietFrom)}</select> à <select id="al-to">${hourOptions(s.quietTo)}</select></div>
+      </div>
+      <p class="muted small">Pendant ces heures, les alertes attendent et partent en un seul récapitulatif à la fin. Même heure de début et de fin = jamais silencieux.</p>
+      <div class="btn-stack">
+        <button class="btn-primary" id="al-sync">Synchroniser les alertes</button>
+        <button class="btn-secondary" id="al-test">Envoyer une notification test</button>
+      </div>
+      <p class="muted small" id="al-status">${alertsReady() ? (lastSync() ? 'Dernière synchronisation : ' + new Date(lastSync()).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }) + '.' : 'Pas encore synchronisé.') : 'Entre l’adresse et le code.'}</p>
+    </section>
+    <section class="list-card form">
       <h2>Dex</h2>
       <a class="btn-primary file-btn" href="#/dex">Importer depuis Dex (CSV)</a>
       ${unmatchedCount() ? `<p class="muted small">${unmatchedCount()} carte(s) Dex non reconnue(s) à associer : ouvre la page d’import.</p>` : ''}
@@ -275,6 +303,31 @@ function renderSettings() {
     st.textContent = { ok: `✓ Mot de passe correct : ${f.items.length} annonce(s).`, bad: '✗ Mot de passe incorrect.',
       nopass: 'Mot de passe effacé.', none: 'Enregistré. Pas encore de fichier d’annonces à ouvrir.' }[f.status];
     updateBadge();
+  };
+  const alStatus = t => { const el = document.getElementById('al-status'); if (el) el.textContent = t; };
+  const resync = async () => {
+    if (!alertsReady()) return alStatus('Entre l’adresse et le code.');
+    alStatus('Synchronisation…');
+    try { const n = await syncAlerts(); const st = await alertStatus();
+      alStatus(`✓ Synchronisé : ${n} cartes avec une version manquante. Appels eBay du Worker aujourd’hui : ${st.calls} / ${st.cap}.`); }
+    catch (err) { alStatus('✗ ' + err.message); }
+  };
+  document.getElementById('al-url').onchange = e => { setAlertUrl(e.target.value); e.target.value = alertUrl(); resync(); };
+  document.getElementById('al-code').onchange = e => { setAlertCode(e.target.value); resync(); };
+  const num = (id, key, ok) => { document.getElementById(id).onchange = e => {
+    const v = Number(e.target.value);
+    if (ok(v)) { updateSettings({ [key]: v }); resync(); } else e.target.value = getState().settings[key];
+  }; };
+  num('al-pct', 'alertPct', v => v >= 5 && v < 100);
+  num('al-min', 'alertMin', v => v >= 0);
+  num('al-from', 'quietFrom', v => v >= 0 && v < 24);
+  num('al-to', 'quietTo', v => v >= 0 && v < 24);
+  document.getElementById('al-sync').onclick = e => { e.stopPropagation(); resync(); };
+  document.getElementById('al-test').onclick = async e => {
+    e.stopPropagation();
+    alStatus('Envoi…');
+    try { await alertTest(); alStatus('✓ Notification envoyée : elle doit arriver dans l’app ntfy.'); }
+    catch (err) { alStatus('✗ ' + err.message); }
   };
   document.getElementById('rate').onchange = e => {
     const v = parseFloat(e.target.value);
@@ -402,6 +455,7 @@ window.addEventListener('hashchange', route);
 await loadData();
 route();
 updateBadge().catch(() => {});
+setTimeout(() => autoSync().catch(() => {}), 4000);
 
 // Offline support + ask the browser to keep our data.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

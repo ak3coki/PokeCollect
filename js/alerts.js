@@ -1,0 +1,78 @@
+// Alerts and live seller search through my Cloudflare Worker.
+// The Worker address and code stay on this phone only (localStorage), never in the backup or the repository.
+// "Synchroniser" sends the cards that have a missing version: { cardId: { name, v: [[key, label, custom, missing, usd]] } }
+// plus the thresholds. Re-sent automatically at start when the collection or the settings changed (max once an hour).
+import { getState, isOwned } from './store.js';
+import { visibleVersions, priceUSD } from './collection.js';
+import { loadAllCards } from './allcards.js';
+import { getSetNames } from './api.js';
+
+const URL_KEY = 'pokecollect:alert-url', CODE_KEY = 'pokecollect:alert-code', SIG_KEY = 'pokecollect:alert-sig', AT_KEY = 'pokecollect:alert-at';
+const get = k => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
+const put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+
+export const alertUrl = () => get(URL_KEY);
+export const alertCode = () => get(CODE_KEY);
+export function setAlertUrl(u) {
+  u = u.trim().replace(/\/+$/, '');
+  if (u && !/^https:\/\//.test(u)) u = 'https://' + u;
+  put(URL_KEY, u);
+}
+export const setAlertCode = c => put(CODE_KEY, c.trim());
+export const alertsReady = () => !!(alertUrl() && alertCode());
+
+async function call(path, body) {
+  if (!alertsReady()) throw new Error('Adresse ou code du Worker manquant (Réglages).');
+  let r;
+  try {
+    r = await fetch(alertUrl() + path, { method: body ? 'POST' : 'GET', headers: { 'X-Alert-Code': alertCode(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined });
+  } catch { throw new Error('Worker injoignable (adresse incorrecte ou pas de réseau).'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Erreur ${r.status}.`);
+  return d;
+}
+export const alertStatus = () => call('/status');
+export const alertTest = () => call('/test', {});
+export const sellerSearch = seller => call('/seller', { seller });
+
+const allCards = () => new Promise(resolve => {
+  let last = null;
+  loadAllCards(d => { last = d; if (d.complete) resolve(d); }).then(() => resolve(last), () => resolve(last));
+});
+
+async function payload() {
+  const [data, setNames] = await Promise.all([allCards(), getSetNames().catch(() => ({}))]);
+  const s = getState().settings, cards = {};
+  for (const dex of data?.ids ?? []) for (const card of data.byDex[dex] ?? []) {
+    if (cards[card.id]) continue;
+    const versions = visibleVersions(card);
+    if (!versions.some(v => !isOwned(card.id, v.key))) continue;
+    const set = setNames[card.setId] ?? card.setName ?? card.setId;
+    cards[card.id] = { name: `${card.name} ${card.localId} (${set})`,
+      v: versions.map(v => [v.key, v.label, v.custom ? 1 : 0, isOwned(card.id, v.key) ? 0 : 1, priceUSD(card, v) ?? null]) };
+  }
+  const settings = { rate: s.usdToCad, pct: s.alertPct, min: s.alertMin, quietFrom: s.quietFrom, quietTo: s.quietTo,
+    dealPct: s.dealPct, coefs: s.conditionCoefficients };
+  return { cards, settings, complete: !!data?.complete };
+}
+// Short fingerprint of what would be sent (to know whether a new sync is needed).
+const sigOf = p => { let h = 0; const t = JSON.stringify([p.cards, p.settings]); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); };
+
+export async function syncAlerts() {
+  const p = await payload();
+  if (!p.complete) throw new Error('Cartes pas encore toutes chargées : réessaie dans un instant.');
+  const d = await call('/sync', { cards: p.cards, settings: p.settings });
+  put(SIG_KEY, sigOf(p)); put(AT_KEY, String(Date.now()));
+  return d.cards;
+}
+export const lastSync = () => Number(get(AT_KEY)) || null;
+
+// At start: re-sync quietly when something changed (one KV write on the Worker, at most once an hour).
+export async function autoSync() {
+  if (!alertsReady() || !navigator.onLine || Date.now() - (lastSync() ?? 0) < 3600e3) return;
+  const p = await payload();
+  if (!p.complete || sigOf(p) === get(SIG_KEY)) return;
+  await call('/sync', { cards: p.cards, settings: p.settings });
+  put(SIG_KEY, sigOf(p)); put(AT_KEY, String(Date.now()));
+}

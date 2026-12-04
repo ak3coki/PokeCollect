@@ -44,6 +44,8 @@ const DEFAULT_SETTINGS = {
   rareAbove: 150, // CA$: a version worth more is "Rare / long terme"
   dealPct: 20, // Annonces: "Bonne affaire" when the total is at least this % under TCGplayer
   soonHours: 2, // Annonces: "Enchères qui se terminent bientôt" = ending within this many hours
+  alertPct: 25, alertMin: 20, // Worker alerts: at least this % under the adjusted price, and that price at least this CA$
+  quietFrom: 23, quietTo: 7, // Worker alerts: quiet hours (Toronto time), then one summary
   ebaySellers: [], // Manquantes: last 10 eBay sellers searched (newest first)
   scopeVersion: 2,
 };
