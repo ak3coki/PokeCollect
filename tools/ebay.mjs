@@ -109,6 +109,26 @@ function toListing(it, dexId, name, index, prev, now) {
 }
 
 const now = new Date().toISOString();
+
+// --probe: how many listings would need eBay's structured condition, and does getItems (20 listings per call)
+// give it? Numbers only in the logs. Writes nothing.
+if (process.argv.includes('--probe')) {
+  const tok = await token();
+  const fixed = old.items.filter(x => !x.a && !x.g);
+  console.log(`Annonces : ${old.items.length}, achat immédiat non gradées : ${fixed.length} (${fixed.filter(x => !x.k).length} sans état dans le titre) -> ${Math.ceil(fixed.length / 20)} appels getItems`);
+  const ids = fixed.slice(0, 20).map(x => `v1|${x.id}|0`).join(',');
+  const r = await fetch(`https://api.ebay.com/buy/browse/v1/item/?item_ids=${encodeURIComponent(ids)}`, {
+    headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA', 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+  const d = await r.json().catch(() => ({}));
+  const items = d.items ?? [];
+  console.log(`getItems : HTTP ${r.status}, ${items.length} annonces reçues sur 20${d.errors?.[0] ? ', erreur ' + d.errors[0].errorId + ' ' + d.errors[0].message : ''}`);
+  const names = new Map();
+  for (const it of items) for (const c of it.conditionDescriptors ?? []) names.set(c.name, (names.get(c.name) ?? 0) + 1);
+  console.log(`  avec descripteurs d'état : ${items.filter(it => it.conditionDescriptors?.length).length}, conditionId : ${[...new Set(items.map(it => it.conditionId))].join(',')}`);
+  console.log(`  noms de descripteurs : ${[...names].map(([n, c]) => n + ' x' + c).join(', ') || 'aucun'}`);
+  console.log(`  valeurs (40001) : ${items.flatMap(it => (it.conditionDescriptors ?? []).filter(c => c.name === '40001').flatMap(c => (c.values ?? []).map(v => v.content))).join(',') || 'aucune'}`);
+  process.exit(0);
+}
 const prev = new Map(old.items.map(x => [x.id, x]));
 let tok = null;
 try { tok = fixture ? 'fixture' : await token(); }

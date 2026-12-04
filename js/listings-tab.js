@@ -62,27 +62,7 @@ function versionOf(card, h, versions) {
   return { v: has('normal') ?? has('holo') ?? null, base: true };
 }
 
-// Before 2026-12-04 (temporary, to count what the new rules change): nothing said = à confirmer.
-function oldVersionOf(card, h, versions) {
-  const has = k => versions.find(v => v.key === k);
-  const stamps = h.filter(x => !['reverse', '1st', 'holo', 'normal'].includes(x));
-  if (stamps.length || h.includes('1st') || h.includes('reverse')) return versionOf(card, h, versions);
-  if (h.includes('holo')) return { v: has('holo') && !has('reverse') ? has('holo') : has('holo') && has('normal') ? has('holo') : null };
-  return { v: versions.length === 1 ? versions[0] : null };
-}
 const shown = (card, v, versions) => v ? !isOwned(card.id, v.key) && versions.includes(v) : versions.some(x => !isOwned(card.id, x.key));
-export function ruleChanges(byDex) {
-  let changed = 0, gone = 0, added = 0;
-  for (const l of file?.items ?? []) {
-    const card = byDex[l.d]?.find(c => c.id === l.c);
-    if (!card) continue;
-    const versions = visibleVersions(card), h = l.h ?? [];
-    const a = oldVersionOf(card, h, versions).v, b = versionOf(card, h, versions).v;
-    const sa = shown(card, a, versions), sb = shown(card, b, versions);
-    if (sa && !sb) gone++; else if (!sa && sb) added++; else if (sa && a !== b) changed++;
-  }
-  return { changed, gone, added };
-}
 
 const COND_NAMES = { NM: 'Near Mint', LP: 'Lightly Played', MP: 'Moderately Played', HP: 'Heavily Played', DMG: 'Damaged' };
 
@@ -186,9 +166,7 @@ function draw(cardId) {
     : file.updated ? `Annonces mises à jour ${ago(file.updated)}` : 'Pas encore d’annonces : la collecte eBay n’a pas encore tourné.';
   const card = cardId && all.find(r => r.card.id === cardId)?.card;
   const active = ['dex', 'q', 'type', 'grade', 'cond', 'tier'].filter(k => filters[k] && filters[k] !== 'all').length + (filters.max != null ? 1 : 0);
-  const ch = !cardId && file.status === 'ok' && data.complete ? ruleChanges(data.byDex) : null;
   top.innerHTML = `<p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p>
-    ${ch ? `<p class="muted small">Nouvelles règles de version (info temporaire) : ${ch.changed} annonce(s) changent de version, ${ch.gone} disparaissent, ${ch.added} apparaissent.</p>` : ''}
     ${cardId ? `<div class="filter-row"><span>${card ? esc(card.name) + ' · ' + esc(setNames[card.setId] ?? card.setId) + ' #' + esc(card.localId) : 'Cette carte'}</span>
       <a class="btn-small" href="#/listings">Toutes les annonces</a></div>` : `
     <details class="li-filters" ${filtersOpen ? 'open' : ''}><summary>Filtres${active ? ` (${active})` : ''}</summary>
