@@ -4,7 +4,7 @@
 // Only what the tab shows is kept (no seller data, no URL: rebuilt from the item number), ended listings removed.
 // eBay Browse API, item_summary/search, marketplace EBAY_CA, application token (OAuth client credentials).
 // Keys come only from the environment (GitHub secrets EBAY_CLIENT_ID / EBAY_CLIENT_SECRET): never written,
-// never printed. Calls per run: 1 token + 1 to 4 searches per Pokémon (eBay default quota: 5,000 calls a day).
+// never printed. Calls per run: 1 token + 1 to 5 searches per Pokémon (eBay default quota: 5,000 calls a day).
 // If eBay fails, existing listings are kept (each for at most 6 hours after it was last read).
 // Usage: node tools/ebay.mjs [--only 255,4] [--fixture file.json]   (fixture = saved search results, no network)
 import { readFile, writeFile } from 'node:fs/promises';
@@ -14,7 +14,7 @@ import { indexCards, matchCard, excluded, gradeOf, versionHints } from './ebay-m
 const OUT = 'data/listings.enc.json';
 const PASS = process.env.EBAY_DATA_KEY || null;
 const CATEGORY = '183454'; // CCG Individual Cards
-const PER_POKEMON = 200;
+const PER_POKEMON = 1000; // 200 per call, so at most 5 calls per Pokémon
 const UA = 'PokeCollect-personal/1.0 (personal card collection tracker)';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
@@ -49,12 +49,12 @@ async function token() {
 async function search(tok, name) {
   if (fixture) return fixture[name] ?? [];
   const q = new URLSearchParams({
-    q: `${name} pokemon card`, category_ids: CATEGORY, limit: String(PER_POKEMON),
+    q: `${name} pokemon card`, category_ids: CATEGORY, limit: "200",
     filter: 'itemLocationCountry:CA,deliveryCountry:CA,buyingOptions:{FIXED_PRICE|AUCTION}',
   });
   let url = `https://api.ebay.com/buy/browse/v1/item_summary/search?${q}`;
   const items = [];
-  for (let page = 0; url && page < 4 && items.length < PER_POKEMON; page++) {
+  for (let page = 0; url && page < 5 && items.length < PER_POKEMON; page++) {
     calls++;
     const r = await fetch(url, {
       headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA',
