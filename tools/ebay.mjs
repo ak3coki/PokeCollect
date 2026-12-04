@@ -96,13 +96,15 @@ function toListing(it, dexId, name, index, prev, now) {
   const ship = it.shippingOptions?.[0]?.shippingCost;
   const sh = money(ship);
   const id = it.legacyItemId ?? String(it.itemId).split('|')[1] ?? it.itemId;
-  const cond = conditionFromApi(it.conditionDescriptors) ?? conditionFromTitle(title);
   const before = prev.get(id);
+  // Condition: eBay's (read once by getItem, kept while the listing exists) > title.
+  const cond = before?.ck ? (before.k ? { k: before.k, src: before.ks } : null)
+    : conditionFromApi(it.conditionDescriptors) ?? conditionFromTitle(title);
   return {
     id, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120), i: img(it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl),
     p: price.v, s: sh ? sh.v : null, cur: price.c, a: auction ? 1 : 0, e: it.itemEndDate ?? null,
     g: gradeOf(title), h: versionHints(title), f: before?.f ?? now, r: now,
-    k: cond?.k ?? null, ks: cond?.src ?? null,
+    k: cond?.k ?? null, ks: cond?.src ?? null, ...(before?.ck ? { ck: 1 } : {}),
     // Auctions: number of bids (when eBay gives it) and since when this bid amount is seen (precision: one update).
     ...(auction ? { b: it.bidCount ?? null, bt: before && before.p === price.v && before.bt ? before.bt : now } : {}),
   };
@@ -185,6 +187,29 @@ const stale = new Date(Date.now() - 6 * 3600e3).toISOString();
 const items = [...fresh.values(), ...old.items.filter(x => !done.has(x.d) && !fresh.has(x.id) && (x.r ?? '') > stale)]
   .filter(x => !x.e || x.e > now);
 if (!done.size) { console.log('::warning::Aucune recherche réussie : fichier inchangé.'); process.exit(0); }
+
+// eBay's structured condition (getItem, one listing per call) only for buy-it-now raw cards whose title gives no
+// condition, newest first, at most GET_ITEM_MAX per update. Read once per listing (ck = checked).
+const GET_ITEM_MAX = 100;
+const searchCalls = calls;
+const todo = items.filter(x => !x.a && !x.g && !x.k && !x.ck).sort((a, b) => b.f.localeCompare(a.f));
+let read = 0, found = 0;
+for (const x of fixture ? [] : todo.slice(0, GET_ITEM_MAX)) {
+  calls++;
+  const r = await fetch(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(`v1|${x.id}|0`)}`, {
+    headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA', 'User-Agent': UA }, signal: AbortSignal.timeout(30000),
+  }).catch(() => null);
+  if (!r || (!r.ok && r.status !== 404)) { console.log(`::warning::getItem : HTTP ${r?.status ?? 'réseau'}, arrêt pour cette fois.`); break; }
+  const it = await r.json().catch(() => ({}));
+  x.ck = 1; read++;
+  const c = r.ok ? conditionFromApi(it.conditionDescriptors) : null;
+  if (c) { x.k = c.k; x.ks = 'a'; found++; }
+  await sleep(200);
+}
+const left = todo.length - read;
+console.log(`État : ${todo.length} annonces (achat immédiat, non gradées) sans état dans le titre à lire chez eBay ; ${read} lues cette fois (${found} avec un état), ${left} restantes`
+  + (left ? ` (≈ ${Math.ceil(left / GET_ITEM_MAX / 8 * 10) / 10} jour(s) à 8 mises à jour par jour)` : '') + '.');
+console.log(`Appels eBay : ${searchCalls} recherche + ${calls - searchCalls} getItem = ${calls} pour cette mise à jour (≈ ${calls * 8} par jour à ce rythme).`);
 if (!PASS) { console.log(`::warning::Secret EBAY_DATA_KEY absent : rien n'est enregistré (${calls} appels eBay utilisés).`); process.exit(0); }
 const bytes = await seal({ updated: now, calls, items }, PASS);
 await writeFile(OUT, bytes);

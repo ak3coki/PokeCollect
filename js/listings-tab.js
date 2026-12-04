@@ -215,7 +215,7 @@ function row(r, i) {
     r.deal ? '<span class="tag li-deal">Bonne affaire</span>' : '',
     r.suspect ? '<span class="tag li-suspect">Écart suspect, à vérifier</span>' : '',
     l.g ? `<span class="tag li-graded">Gradée ${esc(l.g === 'Gradée' ? '' : l.g)}</span>`
-      : l.k ? `<span class="tag li-cond">${l.k} · ${l.ks === 'a' ? 'API' : 'titre'}</span>` : '<span class="tag li-cond li-unk">État non précisé</span>',
+      : l.k ? `<span class="tag li-cond">${l.k} · ${l.ks === 'a' ? 'eBay' : 'titre'}</span>` : '<span class="tag li-cond li-unk">État non précisé</span>',
   ].join('');
   const diff = r.diff == null || l.a ? '' : ` <span class="${r.diff <= 0 ? 'up' : 'down'}">${r.diff > 0 ? '+' : ''}${Math.round(r.diff)} %</span>`;
   const ref = l.g ? '<span class="muted">Gradée : pas comparée au prix raw</span>'
