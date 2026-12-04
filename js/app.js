@@ -13,7 +13,7 @@ import { renderValue, valueSummary, changeText } from './value-page.js';
 import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
-import { renderListings, updateBadge } from './listings-tab.js';
+import { renderListings, updateBadge, getListingsPass, setListingsPass, loadListings } from './listings-tab.js';
 
 const backBtn = document.getElementById('back');
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
@@ -190,6 +190,10 @@ function renderSettings() {
         <input id="deal-pct" type="number" inputmode="decimal" step="5" min="0" max="90" value="${s.dealPct}">
       </label>
       <p class="muted small">Une annonce sous ton prix max d’une carte (à régler dans sa fiche) est aussi une bonne affaire. Les cartes gradées ne sont pas comparées au prix raw.</p>
+      <label class="field">Mot de passe des annonces (le même que le secret EBAY_DATA_KEY sur GitHub)
+        <input id="ebay-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(getListingsPass())}">
+      </label>
+      <p class="muted small" id="ebay-pass-status">Gardé seulement sur ce téléphone, jamais dans le dépôt ni dans la sauvegarde.</p>
     </section>
     <section class="list-card form">
       <h2>Dex</h2>
@@ -262,6 +266,15 @@ function renderSettings() {
   document.getElementById('deal-pct').onchange = e => {
     const v = parseFloat(e.target.value);
     if (v >= 0 && v < 100) updateSettings({ dealPct: v }); else e.target.value = s.dealPct;
+  };
+  document.getElementById('ebay-pass').onchange = async e => {
+    setListingsPass(e.target.value.trim());
+    const st = document.getElementById('ebay-pass-status');
+    st.textContent = 'Vérification…';
+    const f = await loadListings();
+    st.textContent = { ok: `✓ Mot de passe correct : ${f.items.length} annonce(s).`, bad: '✗ Mot de passe incorrect.',
+      nopass: 'Mot de passe effacé.', none: 'Enregistré. Pas encore de fichier d’annonces à ouvrir.' }[f.status];
+    updateBadge();
   };
   document.getElementById('rate').onchange = e => {
     const v = parseFloat(e.target.value);

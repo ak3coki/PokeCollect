@@ -1,5 +1,6 @@
-// Annonces tab: eBay listings located in Canada for my missing cards (data/listings.json, filled every
-// 6 hours by tools/ebay.mjs). The version is picked here (the app knows my versions), never guessed:
+// Annonces tab: eBay listings located in Canada for my missing cards (data/listings.enc.json, filled by
+// tools/ebay.mjs, encrypted: decrypted here with the password typed once in Réglages, kept on this phone only).
+// Listings read from eBay more than 6 hours ago are not shown (eBay API License). The version is picked here (the app knows my versions), never guessed:
 // unclear -> "version à confirmer". Listings of versions I own are left out.
 import { getState, getCardState, isOwned } from './store.js';
 import { visibleVersions, tierOfVersion, priceUSD } from './collection.js';
@@ -9,6 +10,7 @@ import { getPokemon } from './data.js';
 import { getSetNames } from './api.js';
 import { app, setHeader, esc } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
+import { unseal } from './seal.js';
 
 const SEEN_KEY = 'pokecollect:listings-seen', HIDDEN_KEY = 'pokecollect:listings-hidden';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -16,10 +18,26 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const pokeName = id => getPokemon(id)?.name ?? '#' + id;
 const cad = v => v == null ? '—' : 'CA$' + (v < 100 ? v.toFixed(2) : Math.round(v));
 
+const PASS_KEY = 'pokecollect:ebay-pass';
+export const getListingsPass = () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch { return ''; } };
+export function setListingsPass(p) { try { p ? localStorage.setItem(PASS_KEY, p) : localStorage.removeItem(PASS_KEY); } catch { /* private mode */ } file = null; }
+
+// file.status: ok | nopass (no password on this phone) | bad (wrong password) | none (no file yet)
 let file = null, loading = null;
 export function loadListings() {
-  loading ??= fetch('data/listings.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
-    .catch(() => null).then(d => { file = d ?? { updated: null, items: [] }; loading = null; return file; });
+  if (file) return Promise.resolve(file);
+  loading ??= (async () => {
+    const empty = status => ({ updated: null, items: [], status });
+    const sealed = await fetch('data/listings.enc.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!sealed) return empty('none');
+    const pass = getListingsPass();
+    if (!pass) return empty('nopass');
+    try {
+      const d = await unseal(sealed, pass);
+      const stale = new Date(Date.now() - 6 * 3600e3).toISOString();
+      return { ...d, items: d.items.filter(x => (x.r ?? '') > stale), status: 'ok' };
+    } catch { return empty('bad'); }
+  })().then(d => { file = d; loading = null; return d; });
   return loading;
 }
 
@@ -123,7 +141,9 @@ function draw(cardId) {
   const dexes = [...new Set(all.map(r => r.l.d))].sort((a, b) => a - b);
   const seg = (name, options) => `<div class="seg wide-seg">${options.map(([v, l]) =>
     `<button data-${name}="${v}" class="${String(filters[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  const upd = file.updated ? `Annonces mises à jour ${ago(file.updated)}` : 'Pas encore d’annonces : la collecte eBay n’a pas encore tourné.';
+  const upd = file.status === 'nopass' ? 'Annonces verrouillées : entre leur mot de passe dans Réglages → Annonces eBay.'
+    : file.status === 'bad' ? 'Mot de passe des annonces incorrect : corrige-le dans Réglages → Annonces eBay.'
+    : file.updated ? `Annonces mises à jour ${ago(file.updated)}` : 'Pas encore d’annonces : la collecte eBay n’a pas encore tourné.';
   const card = cardId && all.find(r => r.card.id === cardId)?.card;
   const active = ['dex', 'q', 'type', 'grade', 'tier'].filter(k => filters[k] && filters[k] !== 'all').length + (filters.max != null ? 1 : 0);
   top.innerHTML = `<p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p>
@@ -167,9 +187,8 @@ function row(r, i) {
     l.g ? `<span class="tag li-graded">Gradée ${esc(l.g === 'Gradée' ? '' : l.g)}</span>` : '',
   ].join('');
   const diff = r.diff == null ? '' : `<span class="${r.diff <= 0 ? 'up' : 'down'}">${r.diff > 0 ? '+' : ''}${Math.round(r.diff)} %</span>`;
-  const fb = l.fb ? `<span class="muted small">Vendeur ${l.fb[1] != null ? l.fb[1] + ' %' : ''}${l.fb[0] != null ? ` (${l.fb[0]})` : ''}</span>` : '';
   return `<div class="li-row">
-    <a class="li-main" href="${esc(l.u)}" target="_blank" rel="noopener">
+    <a class="li-main" href="https://www.ebay.ca/itm/${esc(l.id)}" target="_blank" rel="noopener">
       ${l.i ? `<img class="li-img" src="${esc(l.i)}" alt="" loading="lazy">` : '<div class="li-img"></div>'}
       <div class="li-info">
         <div class="li-card">${esc(card.name)} <span class="muted">· ${esc(setNames[card.setId] ?? card.setId)} #${esc(card.localId)}</span></div>
@@ -178,7 +197,7 @@ function row(r, i) {
         <div class="li-badges">${badges}</div>
         <div class="li-prices"><b>${cad(r.total)}</b>${l.s == null ? ' <small class="muted">+ livraison ?</small>' : l.s ? ` <small class="muted">(dont ${cad(l.s)} livraison)</small>` : ' <small class="muted">livraison gratuite</small>'}</div>
         <div class="li-ref small">${l.g ? '<span class="muted">Gradée : pas comparée au prix raw</span>' : r.tcg != null ? `TCGplayer ${r.approx ? '≈ ' : ''}${cad(r.tcg)} ${diff}` : '<span class="muted">Pas de prix TCGplayer</span>'}</div>
-        <div class="li-meta small">${l.a ? `<span data-end="${esc(l.e)}">⏱ ${left(l.e)}</span> · Enchère` : 'Achat immédiat'} ${fb}</div>
+        <div class="li-meta small">${l.a ? `<span data-end="${esc(l.e)}">⏱ ${left(l.e)}</span> · Enchère` : 'Achat immédiat'}</div>
       </div>
     </a>
     <div class="li-actions"><button class="btn-small" data-card="${i}">Fiche</button><button class="btn-small" data-hide="${esc(l.id)}">Masquer cette annonce</button></div>

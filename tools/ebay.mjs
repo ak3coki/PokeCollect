@@ -1,14 +1,18 @@
-// eBay listings in Canada for the tracked Pokémon -> data/listings.json (read by the "Annonces" tab).
+// eBay listings in Canada for the tracked Pokémon -> data/listings.enc.json (read by the "Annonces" tab).
+// The file is encrypted (AES-GCM, js/seal.js) with the password in the GitHub secret EBAY_DATA_KEY: the repository
+// is public, eBay content is not redistributed. Without that secret nothing is written.
+// Only what the tab shows is kept (no seller data, no URL: rebuilt from the item number), ended listings removed.
 // eBay Browse API, item_summary/search, marketplace EBAY_CA, application token (OAuth client credentials).
 // Keys come only from the environment (GitHub secrets EBAY_CLIENT_ID / EBAY_CLIENT_SECRET): never written,
 // never printed. Calls per run: 1 token + 1 to 4 searches per Pokémon (eBay default quota: 5,000 calls a day).
-// Nothing about sellers is kept except their feedback score and % (no user names: "not persisting eBay data").
-// If eBay fails, existing listings are kept as they are.
+// If eBay fails, existing listings are kept (each for at most 6 hours after it was last read).
 // Usage: node tools/ebay.mjs [--only 255,4] [--fixture file.json]   (fixture = saved search results, no network)
 import { readFile, writeFile } from 'node:fs/promises';
+import { seal, unseal } from '../js/seal.js';
 import { indexCards, matchCard, excluded, gradeOf, versionHints } from './ebay-match.mjs';
 
-const OUT = 'data/listings.json';
+const OUT = 'data/listings.enc.json';
+const PASS = process.env.EBAY_DATA_KEY || null;
 const CATEGORY = '183454'; // CCG Individual Cards
 const PER_POKEMON = 200;
 const UA = 'PokeCollect-personal/1.0 (personal card collection tracker)';
@@ -20,7 +24,11 @@ let tracked = JSON.parse(await readFile('data/tracked.json', 'utf8'));
 if (arg('--only')) tracked = arg('--only').split(',').map(Number);
 const fixture = arg('--fixture') ? JSON.parse(await readFile(arg('--fixture'), 'utf8')) : null;
 
-const old = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => ({ items: [] }));
+let old = { items: [] };
+if (PASS) {
+  const sealed = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
+  if (sealed) old = await unseal(sealed, PASS).catch(() => { console.log('Ancien fichier illisible (mot de passe changé ?) : on repart de zéro.'); return old; });
+}
 let calls = 0;
 
 async function token() {
@@ -76,12 +84,11 @@ function toListing(it, dexId, name, index, firstSeen, now) {
   if (!price) return null;
   const ship = it.shippingOptions?.[0]?.shippingCost;
   const sh = money(ship);
+  const id = it.legacyItemId ?? String(it.itemId).split('|')[1] ?? it.itemId;
   return {
-    id: it.itemId, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120),
-    u: it.itemWebUrl, i: it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl ?? null,
+    id, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120), i: it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl ?? null,
     p: price.v, s: sh ? sh.v : null, cur: price.c, a: auction ? 1 : 0, e: it.itemEndDate ?? null,
-    fb: it.seller ? [it.seller.feedbackScore ?? null, it.seller.feedbackPercentage != null ? Number(it.seller.feedbackPercentage) : null] : null,
-    g: gradeOf(title), h: versionHints(title), f: firstSeen.get(it.itemId) ?? now,
+    g: gradeOf(title), h: versionHints(title), f: firstSeen.get(id) ?? now, r: now,
   };
 }
 
@@ -109,15 +116,21 @@ for (const dexId of tracked) {
     }
     done.add(dexId);
     console.log(`  ${found.length} lues, ${kept} gardées (${sure} sûres, ${kept - sure} probables)`);
+    // Test run (--only): 5 examples, card + level + listing number only (no eBay text in the public logs).
+    if (arg('--only')) for (const l of [...fresh.values()].filter(x => x.d === dexId).slice(0, 5))
+      console.log(`  exemple : ${l.c} · ${l.q === 'S' ? 'Sûr' : 'Probable'}${l.g ? ' · gradée' : ''} · https://www.ebay.ca/itm/${l.id}`);
   } catch (e) {
     errors.push(`${name}: ${e.message}`);
     console.log(`::warning::${name} : ${e.message}. Ses annonces existantes sont gardées.`);
   }
 }
 
-// Pokémon not searched this time (error, or --only) keep their listings, minus the ended auctions.
-const items = [...fresh.values(), ...old.items.filter(x => !done.has(x.d) && !fresh.has(x.id))]
+// Pokémon not searched this time (error, or --only) keep their listings for at most 6 hours after they were last
+// read from eBay (eBay API License: listings shown at most 6 hours old). Ended listings are removed.
+const stale = new Date(Date.now() - 6 * 3600e3).toISOString();
+const items = [...fresh.values(), ...old.items.filter(x => !done.has(x.d) && !fresh.has(x.id) && (x.r ?? '') > stale)]
   .filter(x => !x.e || x.e > now);
 if (!done.size) { console.log('::warning::Aucune recherche réussie : fichier inchangé.'); process.exit(0); }
-await writeFile(OUT, JSON.stringify({ updated: now, calls, items }).replace(/\},\{"id"/g, '},\n{"id"'));
-console.log(`${items.length} annonces enregistrées, ${calls} appels eBay utilisés.`);
+if (!PASS) { console.log(`::warning::Secret EBAY_DATA_KEY absent : rien n'est enregistré (${calls} appels eBay utilisés).`); process.exit(0); }
+await writeFile(OUT, JSON.stringify(await seal({ updated: now, calls, items }, PASS)));
+console.log(`${items.length} annonces enregistrées (chiffrées), ${calls} appels eBay utilisés.`);
