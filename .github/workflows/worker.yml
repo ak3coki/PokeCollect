@@ -40,7 +40,8 @@ jobs:
       - name: Deploy
         if: steps.check.outputs.go == 'yes'
         working-directory: worker
-        run: npx -y wrangler@4 deploy
+        # The workers.dev address contains the account's subdomain: kept out of the public log.
+        run: set -o pipefail; npx -y wrangler@4 deploy 2>&1 | sed -E 's#https://[^ ]*workers\.dev#(adresse masquée)#g; s#[a-z0-9-]+\.workers\.dev#(adresse masquée)#g'
       - name: Secrets
         if: steps.check.outputs.go == 'yes'
         working-directory: worker
