@@ -25,3 +25,10 @@ jobs:
           git add data/
           git commit -m "Update set data"
           git push
+  deploy:
+    needs: update
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
