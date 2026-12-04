@@ -127,6 +127,18 @@ if (process.argv.includes('--probe')) {
   console.log(`  avec descripteurs d'état : ${items.filter(it => it.conditionDescriptors?.length).length}, conditionId : ${[...new Set(items.map(it => it.conditionId))].join(',')}`);
   console.log(`  noms de descripteurs : ${[...names].map(([n, c]) => n + ' x' + c).join(', ') || 'aucun'}`);
   console.log(`  valeurs (40001) : ${items.flatMap(it => (it.conditionDescriptors ?? []).filter(c => c.name === '40001').flatMap(c => (c.values ?? []).map(v => v.content))).join(',') || 'aucune'}`);
+  // getItem: one listing per call.
+  let withDesc = 0; const vals = [];
+  for (const x of fixed.slice(0, 5)) {
+    const g = await fetch(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(`v1|${x.id}|0`)}`, {
+      headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA', 'User-Agent': UA }, signal: AbortSignal.timeout(30000) });
+    const it = await g.json().catch(() => ({}));
+    if (it.conditionDescriptors?.length) withDesc++;
+    vals.push(`HTTP ${g.status} ${it.conditionId ?? ''} [${(it.conditionDescriptors ?? []).map(c => c.name + '=' + (c.values ?? []).map(v => v.content).join('/')).join(' ')}] titre:${x.k ?? '?'}`);
+    await sleep(300);
+  }
+  console.log(`getItem (1 par appel) : ${withDesc}/5 avec descripteurs`);
+  for (const v of vals) console.log('  ' + v);
   process.exit(0);
 }
 const prev = new Map(old.items.map(x => [x.id, x]));
