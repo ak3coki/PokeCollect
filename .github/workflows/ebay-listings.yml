@@ -1,4 +1,4 @@
-# eBay listings in Canada for the tracked Pokémon -> data/listings.enc.json ("Annonces" tab).
+# eBay listings in Canada for the tracked Pokémon -> data/listings.bin ("Annonces" tab).
 # Keys: repository secrets EBAY_CLIENT_ID / EBAY_CLIENT_SECRET (never in the code, the data or the logs).
 # Every 3 hours (eBay API License: listings shown at most 6 hours old); also by hand, e.g. one Pokémon.
 name: eBay listings

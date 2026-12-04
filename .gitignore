@@ -7,6 +7,6 @@ tools/.cache/
 # Data updated often: on the "data" branch (tools/data-branch.sh), never in main's history
 data/tcgcsv/
 data/history/
-data/listings.enc.json
+data/listings.bin
 _data/
 _pub/

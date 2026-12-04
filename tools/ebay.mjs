@@ -1,4 +1,4 @@
-// eBay listings in Canada for the tracked Pokémon -> data/listings.enc.json (read by the "Annonces" tab).
+// eBay listings in Canada for the tracked Pokémon -> data/listings.bin (read by the "Annonces" tab).
 // The file is encrypted (AES-GCM, js/seal.js) with the password in the GitHub secret EBAY_DATA_KEY: the repository
 // is public, eBay content is not redistributed. Without that secret nothing is written.
 // Only what the tab shows is kept (no seller data, no URL: rebuilt from the item number), ended listings removed.
@@ -11,7 +11,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { seal, unseal } from '../js/seal.js';
 import { indexCards, matchCard, excluded, gradeOf, versionHints } from './ebay-match.mjs';
 
-const OUT = 'data/listings.enc.json';
+const OUT = 'data/listings.bin';
 const PASS = process.env.EBAY_DATA_KEY || null;
 const CATEGORY = '183454'; // CCG Individual Cards
 const PER_POKEMON = 1000; // 200 per call, so at most 5 calls per Pokémon
@@ -26,7 +26,7 @@ const fixture = arg('--fixture') ? JSON.parse(await readFile(arg('--fixture'), '
 
 let old = { items: [] };
 if (PASS) {
-  const sealed = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
+  const sealed = await readFile(OUT).catch(() => null);
   if (sealed) old = await unseal(sealed, PASS).catch(() => { console.log('Ancien fichier illisible (mot de passe changé ?) : on repart de zéro.'); return old; });
 }
 let calls = 0;
@@ -71,6 +71,8 @@ async function search(tok, name) {
   return items.slice(0, PER_POKEMON);
 }
 
+// eBay picture "https://i.ebayimg.com/images/g/<key>/s-l1600.jpg" -> "<key>" (the app rebuilds a small one).
+const img = u => u ? u.match(/^https:\/\/i\.ebayimg\.com\/images\/g\/([^/]+)\/s-l\d+\.(?:jpg|jpeg|png|webp)$/i)?.[1] ?? u : null;
 const money = m => m && m.value != null ? { v: Math.round(Number(m.value) * 100) / 100, c: m.currency } : null;
 
 // One eBay item summary -> compact listing, or null when it is not one of this Pokémon's cards.
@@ -86,7 +88,7 @@ function toListing(it, dexId, name, index, firstSeen, now) {
   const sh = money(ship);
   const id = it.legacyItemId ?? String(it.itemId).split('|')[1] ?? it.itemId;
   return {
-    id, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120), i: it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl ?? null,
+    id, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120), i: img(it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl),
     p: price.v, s: sh ? sh.v : null, cur: price.c, a: auction ? 1 : 0, e: it.itemEndDate ?? null,
     g: gradeOf(title), h: versionHints(title), f: firstSeen.get(id) ?? now, r: now,
   };
@@ -132,5 +134,6 @@ const items = [...fresh.values(), ...old.items.filter(x => !done.has(x.d) && !fr
   .filter(x => !x.e || x.e > now);
 if (!done.size) { console.log('::warning::Aucune recherche réussie : fichier inchangé.'); process.exit(0); }
 if (!PASS) { console.log(`::warning::Secret EBAY_DATA_KEY absent : rien n'est enregistré (${calls} appels eBay utilisés).`); process.exit(0); }
-await writeFile(OUT, JSON.stringify(await seal({ updated: now, calls, items }, PASS)));
-console.log(`${items.length} annonces enregistrées (chiffrées), ${calls} appels eBay utilisés.`);
+const bytes = await seal({ updated: now, calls, items }, PASS);
+await writeFile(OUT, bytes);
+console.log(`${items.length} annonces enregistrées (chiffrées, ${Math.round(bytes.length / 1024)} Ko), ${calls} appels eBay utilisés.`);

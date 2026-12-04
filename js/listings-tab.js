@@ -1,4 +1,4 @@
-// Annonces tab: eBay listings located in Canada for my missing cards (data/listings.enc.json, filled by
+// Annonces tab: eBay listings located in Canada for my missing cards (data/listings.bin, filled by
 // tools/ebay.mjs, encrypted: decrypted here with the password typed once in Réglages, kept on this phone only).
 // Listings read from eBay more than 6 hours ago are not shown (eBay API License). The version is picked here (the app knows my versions), never guessed:
 // unclear -> "version à confirmer". Listings of versions I own are left out.
@@ -28,7 +28,7 @@ export function loadListings() {
   if (file) return Promise.resolve(file);
   loading ??= (async () => {
     const empty = status => ({ updated: null, items: [], status });
-    const sealed = await fetch('data/listings.enc.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const sealed = await fetch('data/listings.bin', { cache: 'no-cache' }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     if (!sealed) return empty('none');
     const pass = getListingsPass();
     if (!pass) return empty('nopass');
@@ -189,7 +189,7 @@ function row(r, i) {
   const diff = r.diff == null ? '' : `<span class="${r.diff <= 0 ? 'up' : 'down'}">${r.diff > 0 ? '+' : ''}${Math.round(r.diff)} %</span>`;
   return `<div class="li-row">
     <a class="li-main" href="https://www.ebay.ca/itm/${esc(l.id)}" target="_blank" rel="noopener">
-      ${l.i ? `<img class="li-img" src="${esc(l.i)}" alt="" loading="lazy">` : '<div class="li-img"></div>'}
+      ${l.i ? `<img class="li-img" src="${esc(l.i.includes('/') ? l.i : `https://i.ebayimg.com/images/g/${l.i}/s-l225.jpg`)}" alt="" loading="lazy">` : '<div class="li-img"></div>'}
       <div class="li-info">
         <div class="li-card">${esc(card.name)} <span class="muted">· ${esc(setNames[card.setId] ?? card.setId)} #${esc(card.localId)}</span></div>
         <div class="li-v">${r.v ? esc(r.v.label) : '<i>version à confirmer</i>'}</div>
