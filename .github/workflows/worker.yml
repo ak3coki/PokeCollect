@@ -1,0 +1,55 @@
+# Deploys the Cloudflare Worker (worker/): eBay alerts every 5 minutes + "chez ce vendeur" search.
+# Needs the GitHub secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; copies EBAY_CLIENT_ID, EBAY_CLIENT_SECRET,
+# ALERT_CODE and NTFY_TOPIC into the Worker's secrets (values never printed). Without Cloudflare secrets: skipped.
+name: Deploy Worker
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', 'js/listing-match.js', 'js/bulba-parse.js', 'data/version-aliases.json', '.github/workflows/worker.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worker
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Cloudflare secrets
+        id: check
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Cloudflare secrets missing: not deployed."; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: KV storage (created once)
+        if: steps.check.outputs.go == 'yes'
+        working-directory: worker
+        run: |
+          ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          if [ -z "$ID" ]; then
+            npx -y wrangler@4 kv namespace create pokecollect-state > /tmp/kv.txt
+            ID=$(grep -oE '[0-9a-f]{32}' /tmp/kv.txt | head -1)
+          fi
+          [ -n "$ID" ] || { echo "KV id not found"; exit 1; }
+          sed -i "s/KV_ID/$ID/" wrangler.toml
+      - name: Deploy
+        if: steps.check.outputs.go == 'yes'
+        working-directory: worker
+        run: npx -y wrangler@4 deploy
+      - name: Secrets
+        if: steps.check.outputs.go == 'yes'
+        working-directory: worker
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          ALERT_CODE: ${{ secrets.ALERT_CODE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          node -e "const k=['EBAY_CLIENT_ID','EBAY_CLIENT_SECRET','ALERT_CODE','NTFY_TOPIC'];const o={};for(const n of k)if(process.env[n])o[n]=process.env[n];require('fs').writeFileSync('/tmp/s.json',JSON.stringify(o));console.log('Secrets copied: '+Object.keys(o).join(', '))"
+          npx -y wrangler@4 secret bulk /tmp/s.json > /dev/null
+          rm -f /tmp/s.json

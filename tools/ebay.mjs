@@ -104,7 +104,7 @@ function toListing(it, dexId, name, index, prev, now) {
     id, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120), i: img(it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl),
     p: price.v, s: sh ? sh.v : null, cur: price.c, a: auction ? 1 : 0, e: it.itemEndDate ?? null,
     g: gradeOf(title), h: versionHints(title), f: before?.f ?? now, r: now,
-    k: cond?.k ?? null, ks: cond?.src ?? null, ...(before?.ck ? { ck: 1 } : {}),
+    k: cond?.k ?? null, ks: cond?.src ?? null, ...((it.buyingOptions ?? []).includes('BEST_OFFER') ? { o: 1 } : {}), ...(before?.ck ? { ck: 1 } : {}),
     // Auctions: number of bids (when eBay gives it) and since when this bid amount is seen (precision: one update).
     ...(auction ? { b: it.bidCount ?? null, bt: before && before.p === price.v && before.bt ? before.bt : now } : {}),
   };

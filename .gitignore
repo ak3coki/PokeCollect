@@ -11,3 +11,7 @@ data/listings.bin
 data/alert-cards.json
 _data/
 _pub/
+
+# Cloudflare Worker local build
+worker/.wrangler/
+worker/node_modules/

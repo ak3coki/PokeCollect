@@ -1,0 +1,16 @@
+# PokeCollect Worker (Cloudflare free plan). Deployed by .github/workflows/worker.yml, which fills in the KV id
+# (created on the first deploy) and copies the secrets from GitHub. No key or code in this file.
+name = "pokecollect"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "KV_ID"
+
+[observability]
+enabled = true

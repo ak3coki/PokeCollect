@@ -208,7 +208,7 @@ function row(r, i) {
         <div class="li-badges">${badges}</div>
         <div class="li-prices">${price}${l.s == null ? ' <small class="muted">+ livraison ?</small>' : l.s ? ` <small class="muted">(dont ${cad(l.s)} livraison)</small>` : ' <small class="muted">livraison gratuite</small>'}</div>
         <div class="li-ref small">${ref}</div>
-        <div class="li-meta small">${l.a ? `<span data-end="${esc(l.e)}">⏱ ${left(l.e)}</span> · Enchère${bids ? ' · ' + bids : ''}` : 'Achat immédiat'}</div>
+        <div class="li-meta small">${l.a ? `<span data-end="${esc(l.e)}">⏱ ${left(l.e)}</span> · Enchère${bids ? ' · ' + bids : ''}` : 'Achat immédiat' + (l.o ? ' · <b>Offre possible</b>' : '')}</div>
       </div>
     </a>
     <div class="li-actions"><button class="btn-small" data-card="${i}">Fiche</button><button class="btn-small" data-hide="${esc(l.id)}">Masquer cette annonce</button></div>
