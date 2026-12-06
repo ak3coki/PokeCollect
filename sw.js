@@ -1,7 +1,7 @@
 // Service worker: app works offline and images load fast.
 // App files: network first (updates show up right away), cache as offline fallback.
 // Images (cards, artwork): cache first, kept up to MAX_IMAGES.
-const APP_CACHE = 'app-v29';
+const APP_CACHE = 'app-v30';
 const IMG_CACHE = 'img-v1';
 const MAX_IMAGES = 2000;
 const APP_FILES = [
@@ -27,10 +27,24 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
 
   if (url.origin === location.origin) {
-    e.respondWith(fetch(e.request).then(res => {
+    // Network first, but a weak signal (shop, convention) never blocks the app: after 3 s the saved copy is used
+    // and the network answer still refreshes the cache for next time.
+    const net = fetch(e.request).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(APP_CACHE).then(c => c.put(e.request, copy)); }
       return res;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
+    });
+    const saved = () => caches.match(e.request, { ignoreSearch: true });
+    e.respondWith((async () => {
+      try {
+        const first = await Promise.race([net, new Promise(r => setTimeout(r, 3000))]);
+        if (first) return first;
+        const hit = await saved();
+        if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+        return await net;
+      } catch {
+        return (await saved()) || (await caches.match('index.html'));
+      }
+    })());
     return;
   }
 

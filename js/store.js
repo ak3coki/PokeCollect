@@ -98,8 +98,17 @@ function load() {
   return withDefaults(defaultState());
 }
 
+// rev: changes each time the collection or the settings change (screens use it to reuse their calculations).
+let rev = 0, warnedFull = false;
+export const stateRev = () => rev;
 export function save() {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  rev++;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (err) {
+    // Storage full (or private mode): the change stays in memory until the app closes. Say it once, clearly.
+    console.error(err);
+    if (!warnedFull) { warnedFull = true; alert('Impossible d’enregistrer sur ce téléphone (stockage plein ?). Tes derniers changements seront perdus à la fermeture : exporte une sauvegarde dans Réglages.'); }
+  }
 }
 
 // Card changes also mark the collection as "not backed up".

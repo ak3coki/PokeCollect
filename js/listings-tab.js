@@ -2,7 +2,7 @@
 // tools/ebay.mjs, encrypted: decrypted here with the password typed once in Réglages, kept on this phone only).
 // Listings read from eBay more than 6 hours ago are not shown (eBay API License). The version is picked here (the app knows my versions), never guessed:
 // unclear -> "version à confirmer". Listings of versions I own are left out.
-import { getState, getCardState, isOwned, updateSettings } from './store.js';
+import { getState, getCardState, isOwned, updateSettings, stateRev } from './store.js';
 import { visibleVersions, tierOfVersion, priceUSD } from './collection.js';
 import { versionOf, assess } from './listing-match.js';
 import { loadAllCards } from './allcards.js';
@@ -132,7 +132,7 @@ export function renderListings(cardId) {
     const newest = (file.items ?? []).reduce((m, x) => x.f > m ? x.f : m, '');
     write(SEEN_KEY, newest || new Date(0).toISOString());
     const badge = document.getElementById('listings-badge'); if (badge) badge.hidden = true;
-    loadAllCards(d => { if (t !== token) return; data = d; draw(cardId); });
+    loadAllCards(d => { if (t !== token) return; data = d; dataVer++; draw(cardId); });
   });
   bind(cardId);
 }
@@ -152,13 +152,27 @@ function tick() {
   if (ended && data) draw(lastCardId);
 }
 
+// rows() over thousands of listings: computed again only when something changed (cards, collection or settings,
+// hidden listings, listings file), or every 30 s for auctions that ended. Filter and sort taps reuse it.
+let dataVer = 0;
+const memo = new Map();
+function memoRows(items) {
+  const key = [dataVer, stateRev(), (() => { const h = read(HIDDEN_KEY, []); return h.length + ':' + h[h.length - 1]; })(), Math.floor(Date.now() / 30000)].join('|');
+  const hit = memo.get(items);
+  if (hit?.key === key) return hit.out;
+  const out = rows(data.byDex, items);
+  if (memo.size > 4) memo.clear();
+  memo.set(items, { key, out });
+  return out;
+}
+
 function draw(cardId) {
   const top = document.getElementById('li-top'), body = document.getElementById('li-body');
   if (!top || !body) return;
   lastCardId = cardId;
   const seller = sellerMode, sl = seller && live?.name === seller ? live : null;
-  const all = seller ? (sl?.items ? rows(data.byDex, sl.items) : []) : rows(data.byDex);
-  market = seller ? marketOf(rows(data.byDex)) : null;
+  const all = seller ? (sl?.items ? memoRows(sl.items) : []) : memoRows(file?.items ?? []);
+  market = seller ? marketOf(memoRows(file?.items ?? [])) : null;
   const soon = getState().settings.soonHours;
   const dexes = [...new Set(all.map(r => r.l.d))].sort((a, b) => a - b);
   const seg = (name, options) => `<div class="seg wide-seg">${options.map(([v, l]) =>

@@ -279,9 +279,20 @@ export default {
           syncedAt: m?.at ?? null, cards: m ? Object.keys(m.cards).length : 0, waiting: s.quiet?.length ?? 0 }, 200, origin);
       }
       if (path === '/sync' && req.method === 'POST') {
-        const body = await req.json();
-        if (!body || typeof body.cards !== 'object') return json({ error: 'Données invalides.' }, 400, origin);
-        await env.STATE.put('missing', JSON.stringify({ at: new Date().toISOString(), cards: body.cards, settings: body.settings ?? {} }));
+        // Checked before writing: size (KV values are read every 5 minutes), shape, and numbers only in the settings.
+        const text = await req.text();
+        if (text.length > 2e6) return json({ error: 'Données trop grosses.' }, 413, origin);
+        const body = JSON.parse(text);
+        const okCard = c => c && typeof c.name === 'string' && c.name.length < 200 && Array.isArray(c.v) && c.v.length < 100
+          && c.v.every(v => Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && (v[4] == null || typeof v[4] === 'number'));
+        if (!body || typeof body.cards !== 'object' || Array.isArray(body.cards) || Object.keys(body.cards).length > 5000
+          || !Object.values(body.cards).every(okCard)) return json({ error: 'Données invalides.' }, 400, origin);
+        const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : undefined;
+        const st = body.settings ?? {}, coefs = {};
+        for (const k of ['NM', 'LP', 'MP', 'HP', 'DMG']) coefs[k] = num(st.coefs?.[k], 0, 2) ?? { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 }[k];
+        const settings = { rate: num(st.rate, 0.5, 3), pct: num(st.pct, 1, 99), min: num(st.min, 0, 100000), quietFrom: num(st.quietFrom, 0, 23),
+          quietTo: num(st.quietTo, 0, 23), dealPct: num(st.dealPct, 0, 99), coefs };
+        await env.STATE.put('missing', JSON.stringify({ at: new Date().toISOString(), cards: body.cards, settings }));
         console.log(`Synchronisation : ${Object.keys(body.cards).length} cartes.`);
         return json({ ok: true, cards: Object.keys(body.cards).length }, 200, origin);
       }
