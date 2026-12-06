@@ -454,9 +454,11 @@ window.addEventListener('hashchange', route);
 
 await loadData();
 route();
-updateBadge().catch(() => {});
+setTimeout(() => updateBadge().catch(() => {}), 1500); // after the first screen and its images
 setTimeout(() => autoSync().catch(() => {}), 4000);
 
 // Offline support + ask the browser to keep our data.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 requestPersistence();
+// No zoom on double tap (iOS sometimes ignores touch-action on some elements). Pinch zoom still works.
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });

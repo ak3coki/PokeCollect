@@ -35,28 +35,44 @@ async function writeCopy(data) {
 
 // Calls onData({ byDex, complete, done, total }) with the saved copy right away, then as fresh data arrives.
 // Fresh data is fetched when the copy is old, incomplete, or the lists changed.
+// One refresh at a time, shared by every caller (tab, badge, alerts). Redraws are grouped (at most every 0.6 s);
+// when the saved copy already has every Pokémon, the screen is redrawn once at the end only (no flicker at launch).
+let reading = null, refresh = null;
 export async function loadAllCards(onData) {
-  const ids = trackedPokemon();
-  memory ??= await readCopy();
+  const ids = trackedPokemon(), key = ids.join(',');
+  memory ??= await (reading ??= readCopy());
+  if (refresh?.key === key) { refresh.listeners.add(onData); onData(refresh.view()); return refresh.promise; }
   const byDex = { ...(memory?.byDex ?? {}) };
   const has = id => Array.isArray(byDex[id]);
-  const send = (done, total) => onData({ byDex, ids, complete: ids.every(has), done, total });
-  send(ids.filter(has).length, ids.length);
-  const fresh = memory && Date.now() - memory.at < MAX_AGE && ids.every(has);
-  if (fresh) return;
+  let done = ids.filter(has).length;
+  const view = () => ({ byDex, ids, complete: ids.every(has), done, total: ids.length });
+  onData(view());
+  if (memory && Date.now() - memory.at < MAX_AGE && ids.every(has)) return;
 
+  let quiet = ids.every(has), timer = null, changed = false;
+  const listeners = new Set([onData]);
+  const flush = () => { clearTimeout(timer); timer = null; const v = view(); for (const f of listeners) f(v); };
+  const push = () => { if (!quiet && !timer) timer = setTimeout(flush, 600); };
   const todo = [...ids];
-  let done = 0, changed = false;
-  await Promise.all(Array.from({ length: 3 }, async () => {
-    for (let id; (id = todo.shift()) !== undefined;) {
-      try {
-        byDex[id] = await getEntries(id, up => { byDex[id] = up; send(done, ids.length); });
-        changed = true;
-      } catch { /* offline: keep the saved copy of this Pokémon */ }
-      send(++done, ids.length);
-    }
-  }));
-  if (changed) {
+  done = 0;
+  const promise = (async () => {
+    await Promise.all(Array.from({ length: 3 }, async () => {
+      for (let id; (id = todo.shift()) !== undefined;) {
+        try {
+          byDex[id] = await getEntries(id, up => { byDex[id] = up; push(); });
+          changed = true;
+        } catch { /* offline: keep the saved copy of this Pokémon */ }
+        done++; push();
+      }
+    }));
+    refresh = null;
+    quiet = false; // late price upgrades: grouped redraws
+    flush();
+    return changed;
+  })();
+  refresh = { key, listeners, view, promise };
+  if (!(await promise)) return;
+  {
     for (const k of Object.keys(byDex)) if (!ids.includes(Number(k))) delete byDex[k];
     memory = { at: Date.now(), byDex };
     // Let late price upgrades land before saving.
