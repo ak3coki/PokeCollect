@@ -224,9 +224,25 @@ async function sellerSearch(env, seller) {
   if (searches >= SELLER_SEARCHES_DAY || s.calls + used + SELLER_PAGES > CAP_TOTAL) return { status: 429, body: { error: 'Plafond de recherches du jour atteint, réessaie demain.' } };
   const pokemon = await cardIndex();
   const tok = await token(env, { ...s }); // token not saved here (no extra write)
-  const settings = missing.settings ?? {}, coefs = settings.coefs ?? { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 };
   const out = [], seen = new Set();
   let calls = 0, total = 0;
+  // Same compact format as data/listings.bin (tools/ebay.mjs): the app's Annonces tab picks the version and compares.
+  const toListing = (it, group) => {
+    const title = it.title ?? '';
+    if (excluded(title)) return null;
+    const low = title.toLowerCase();
+    let m = null, p = null;
+    for (const x of group) { if (low.includes(x.n.toLowerCase()) && (m = matchCard(title, x.n, x.index))) { p = x; break; } }
+    if (!m || !missing.cards[m.id]) return null; // not one of my cards with a missing version
+    const opts = it.buyingOptions ?? [], auction = opts.includes('AUCTION') && !opts.includes('FIXED_PRICE');
+    const price = auction ? (it.currentBidPrice ?? it.price) : it.price;
+    if (money(price) == null) return null;
+    const ship = it.shippingOptions?.[0]?.shippingCost, cond = conditionFromTitle(title);
+    return { id: legacyId(it), d: p.d, c: m.id, q: m.q, t: title.slice(0, 120), i: it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl ?? null,
+      p: money(price), s: ship ? money(ship) : null, cur: price.currency, a: auction ? 1 : 0, e: it.itemEndDate ?? null,
+      g: gradeOf(title), h: versionHints(title), k: cond?.k ?? null, ks: cond?.src ?? null,
+      ...(opts.includes('BEST_OFFER') ? { o: 1 } : {}), ...(auction ? { b: it.bidCount ?? null } : {}) };
+  };
   for (const group of groupsOf(pokemon)) {
     let url = `/item_summary/search?${new URLSearchParams({ q: `(${group.map(p => p.n).join(',')})`, category_ids: '183454', limit: '200',
       filter: `sellers:{${seller}},buyingOptions:{FIXED_PRICE|AUCTION}` })}`;
@@ -235,13 +251,9 @@ async function sellerSearch(env, seller) {
       if (!r.ok) break;
       total += (r.d.itemSummaries ?? []).length;
       for (const it of r.d.itemSummaries ?? []) {
-        const e = evaluate(it, group, missing);
-        if (!e || seen.has(e.id)) continue;
-        seen.add(e.id);
-        const auction = (it.buyingOptions ?? []).includes('AUCTION') && !(it.buyingOptions ?? []).includes('FIXED_PRICE');
-        const a = assess({ total: e.total, tcg: e.tcg, cond: e.k, coefs, dealPct: settings.dealPct ?? 20, auction, graded: false, versionKnown: true, maxCAD: null });
-        out.push({ id: e.id, card: e.card, version: e.v.key, label: e.v.label, title: e.title, total: e.total, shipKnown: e.shipKnown,
-          k: e.k, ks: e.ks, ref: a.ref, diff: a.diff, deal: a.deal, suspect: a.suspect, offer: e.offer, auction, end: it.itemEndDate ?? null, img: e.img });
+        const l = toListing(it, group);
+        if (!l || seen.has(l.id)) continue;
+        seen.add(l.id); out.push(l);
       }
       url = r.d.next ? r.d.next.replace(API, '') : null;
     }

@@ -11,6 +11,7 @@ import { getSetNames } from './api.js';
 import { app, setHeader, esc } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
 import { unseal } from './seal.js';
+import { alertsReady, sellerSearch } from './alerts.js';
 
 const SEEN_KEY = 'pokecollect:listings-seen', HIDDEN_KEY = 'pokecollect:listings-hidden';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -48,10 +49,10 @@ const COND_NAMES = { NM: 'Near Mint', LP: 'Lightly Played', MP: 'Moderately Play
 // Listings worth showing, with the card, version, prices (CA$) and badges.
 // Reference = TCGplayer price of that exact version x the condition's % (not said: counted as LP, to be safe).
 // "Bonne affaire": buy-it-now only, clear version, raw card. Under 20 % of the reference: "Écart suspect".
-function rows(byDex) {
+function rows(byDex, items = file?.items ?? []) {
   const s = getState().settings, rate = s.usdToCad, coefs = s.conditionCoefficients, hidden = new Set(read(HIDDEN_KEY, []));
   const out = [];
-  for (const l of file?.items ?? []) {
+  for (const l of items) {
     if (hidden.has(l.id) || (l.e && Date.parse(l.e) < Date.now())) continue;
     const card = byDex[l.d]?.find(c => c.id === l.c);
     if (!card || getCardState(card.id)?.hidden) continue;
@@ -93,8 +94,33 @@ const filters = { dex: 0, q: 'all', type: 'all', grade: 'all', cond: 'all', tier
 let lastCardId = null;
 let data = null, setNames = {}, list = [], seenAtOpen = null, token = 0, timer = null, filtersOpen = false, toggleBound = false;
 
+// "Vendeur" mode (#/listings/@name): one seller's listings of my missing cards, searched live by my Worker,
+// shown like the others and compared with the other eBay listings in Canada. Kept in memory only, never saved.
+let sellerMode = null, live = null; // live: { name, loading, items, read, error }
+const cleanSeller = s => s.trim().replace(/^@/, '').replace(/\s+/g, '');
+function goSeller(name) {
+  name = cleanSeller(name);
+  if (!name) return;
+  const recent = getState().settings.ebaySellers ?? [];
+  updateSettings({ ebaySellers: [name, ...recent.filter(x => x.toLowerCase() !== name.toLowerCase())].slice(0, 10) });
+  if (live?.name === name && !live.loading) live = null; // same seller again = new search
+  const hash = '#/listings/@' + encodeURIComponent(name);
+  if (location.hash === hash) renderListings('@' + name); else location.hash = hash;
+}
+async function runSeller(name, t) {
+  live = { name, loading: true };
+  try {
+    const d = await sellerSearch(name), f = new Date().toISOString();
+    live = { name, items: d.items.map(l => ({ ...l, f })), read: d.read };
+  } catch (err) { live = { name, error: err.message }; }
+  if (t === token && data && file) draw(null);
+}
+
 export function renderListings(cardId) {
   const t = ++token;
+  sellerMode = cardId?.startsWith('@') ? cardId.slice(1) : null;
+  if (sellerMode) cardId = null;
+  if (sellerMode && alertsReady() && live?.name !== sellerMode) runSeller(sellerMode, t);
   setHeader('Annonces', !!cardId);
   app.innerHTML = '<div id="li-top"></div><div id="li-body"><p class="empty">Chargement des annonces…</p></div>';
   clearInterval(timer);
@@ -130,7 +156,9 @@ function draw(cardId) {
   const top = document.getElementById('li-top'), body = document.getElementById('li-body');
   if (!top || !body) return;
   lastCardId = cardId;
-  const all = rows(data.byDex);
+  const seller = sellerMode, sl = seller && live?.name === seller ? live : null;
+  const all = seller ? (sl?.items ? rows(data.byDex, sl.items) : []) : rows(data.byDex);
+  market = seller ? marketOf(rows(data.byDex)) : null;
   const soon = getState().settings.soonHours;
   const dexes = [...new Set(all.map(r => r.l.d))].sort((a, b) => a - b);
   const seg = (name, options) => `<div class="seg wide-seg">${options.map(([v, l]) =>
@@ -140,7 +168,16 @@ function draw(cardId) {
     : file.updated ? `Annonces mises à jour ${ago(file.updated)}` : 'Pas encore d’annonces : la collecte eBay n’a pas encore tourné.';
   const card = cardId && all.find(r => r.card.id === cardId)?.card;
   const active = ['dex', 'q', 'type', 'grade', 'cond', 'tier'].filter(k => filters[k] && filters[k] !== 'all').length + (filters.max != null ? 1 : 0);
-  top.innerHTML = `<p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p>
+  const recent = getState().settings.ebaySellers ?? [];
+  const sellerBox = cardId ? '' : `<form class="mi-seller" id="li-seller-form">
+      <input id="li-seller" type="text" placeholder="Chez un vendeur eBay…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(seller ?? '')}">
+      <button class="btn-small" type="submit">Chercher</button></form>
+    ${recent.length && !seller ? `<div class="chips mi-sellers">${recent.map(n => `<span class="chip"><button data-goseller="${esc(n)}">${esc(n)}</button></span>`).join('')}</div>` : ''}`;
+  const head = !seller ? `<p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p>`
+    : `<div class="filter-row"><span>Chez <b>${esc(seller)}</b>, en direct${sl?.items ? ` · ${sl.read} annonces lues chez lui` : ''}</span>
+      <a class="btn-small" href="#/listings">Toutes les annonces</a></div>
+      ${sl?.items ? '<p class="muted small">Comparé au prix TCGplayer et aux autres annonces eBay au Canada. Rien n’est enregistré.</p>' : ''}`;
+  top.innerHTML = `${sellerBox}${head}
     ${cardId ? `<div class="filter-row"><span>${card ? esc(card.name) + ' · ' + esc(setNames[card.setId] ?? card.setId) + ' #' + esc(card.localId) : 'Cette carte'}</span>
       <a class="btn-small" href="#/listings">Toutes les annonces</a></div>` : `
     <details class="li-filters" ${filtersOpen ? 'open' : ''}><summary>Filtres${active ? ` (${active})` : ''}</summary>
@@ -169,8 +206,15 @@ function draw(cardId) {
     deal: (a, b) => dealKey(a) - dealKey(b),
     price: (a, b) => a.total - b.total,
     end: (a, b) => (a.l.e ? Date.parse(a.l.e) : Infinity) - (b.l.e ? Date.parse(b.l.e) : Infinity),
-  }[cardId ? 'price' : filters.type === 'soon' ? 'end' : filters.sort];
+  }[cardId ? 'price' : filters.type === 'soon' ? 'end' : seller && filters.sort === 'new' ? 'deal' : filters.sort];
   list.sort(by);
+  if (seller && !sl?.items) {
+    body.innerHTML = !alertsReady() ? '<p class="empty">Recherche en direct : entre l’adresse et le code du Worker dans Réglages → Alertes et vendeur.</p>'
+      : sl?.error ? `<p class="empty">✗ ${esc(sl.error)}</p><div class="buy-links"><button class="buy-link" data-goseller="${esc(seller)}">Réessayer</button></div>`
+      : '<p class="empty">Recherche chez eBay…</p>';
+    return;
+  }
+  if (seller && !list.length) { body.innerHTML = `<p class="empty">${all.length ? 'Aucune annonce avec ces filtres.' : 'Ce vendeur n’a aucune annonce de tes versions manquantes en ce moment.'}</p>`; return; }
   if (!list.length) { body.innerHTML = `<p class="empty">${all.length ? 'Aucune annonce avec ces filtres.' : 'Aucune annonce pour tes cartes manquantes pour l’instant.'}</p>`; return; }
   body.innerHTML = `<p class="muted small">${list.length} annonce${list.length > 1 ? 's' : ''}${data.complete ? '' : ' · chargement des cartes…'}</p>
     <div class="li-list">${list.map((r, i) => row(r, i)).join('')}</div>`;
@@ -178,10 +222,35 @@ function draw(cardId) {
 
 // "Affaires" sort: good deals first (biggest gap), then other comparable buy-it-now listings; auctions,
 // "à confirmer", graded and suspect gaps last.
+// Vendeur mode: the other eBay listings in Canada (file) of the same version, buy-it-now and raw, by condition.
+// Not said = counted as LP, like everywhere else. Compared with listings in the same condition or better.
+let market = null;
+const RANK = { NM: 0, LP: 1, MP: 2, HP: 3, DMG: 4 }, rankOf = k => RANK[k] ?? 1;
+function marketOf(fileRows) {
+  const m = new Map();
+  for (const r of fileRows) if (r.v && !r.l.a && !r.l.g) {
+    const key = r.card.id + '|' + r.v.key;
+    (m.get(key) ?? m.set(key, []).get(key)).push({ id: r.l.id, total: r.total, rank: rankOf(r.l.k) });
+  }
+  return m;
+}
+function marketLine(r) {
+  if (!market || r.l.g) return '';
+  if (!file) return '';
+  if (file.status !== 'ok') return '<div class="li-ref small muted">Annonces du Canada verrouillées (mot de passe dans Réglages) : pas de comparaison eBay.</div>';
+  if (!r.v) return '';
+  const rank = rankOf(r.l.k), names = ['NM', 'LP ou mieux', 'MP ou mieux', 'HP ou mieux', 'tout état'];
+  const others = (market.get(r.card.id + '|' + r.v.key) ?? []).filter(o => o.id !== r.l.id && o.rank <= rank);
+  if (!others.length) return `<div class="li-ref small">Ailleurs sur eBay (Canada) : aucune autre annonce de cette version en ${names[rank]}.</div>`;
+  const min = Math.min(...others.map(o => o.total)), n = others.length;
+  const verdict = r.l.a ? '' : r.total <= min ? ' · <b class="up">la moins chère</b>' : ` · <span class="down">+${cad(r.total - min)} ici</span>`;
+  return `<div class="li-ref small">Ailleurs sur eBay (Canada) : dès <b>${cad(min)}</b> · ${n} annonce${n > 1 ? 's' : ''} en ${names[rank]}${verdict}</div>`;
+}
+
 const dealKey = r => r.suspect ? 1e6 : !r.l.a && r.v && !r.l.g && r.diff != null ? r.diff : Infinity;
 
 function row(r, i) {
-  const { l, card } = r, isNew = seenAtOpen && l.f > seenAtOpen;
+  const { l, card } = r, isNew = !sellerMode && seenAtOpen && l.f > seenAtOpen;
   const pct = Math.round(r.coef * 100);
   const badges = [
     l.q === 'S' ? '<span class="tag li-sure">Sûr</span>' : '<span class="tag li-prob">Probable</span>',
@@ -207,7 +276,7 @@ function row(r, i) {
         <div class="li-title muted small">${esc(l.t)}</div>
         <div class="li-badges">${badges}</div>
         <div class="li-prices">${price}${l.s == null ? ' <small class="muted">+ livraison ?</small>' : l.s ? ` <small class="muted">(dont ${cad(l.s)} livraison)</small>` : ' <small class="muted">livraison gratuite</small>'}</div>
-        <div class="li-ref small">${ref}</div>
+        <div class="li-ref small">${ref}</div>${marketLine(r)}
         <div class="li-meta small">${l.a ? `<span data-end="${esc(l.e)}">⏱ ${left(l.e)}</span> · Enchère${bids ? ' · ' + bids : ''}` : 'Achat immédiat' + (l.o ? ' · <b>Offre possible</b>' : '')}</div>
       </div>
     </a>
@@ -219,6 +288,7 @@ function bind(cardId) {
   app.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.goseller) { goSeller(b.dataset.goseller); return; }
     if (b.dataset.hide) {
       write(HIDDEN_KEY, [...new Set([...read(HIDDEN_KEY, []), b.dataset.hide])].slice(-2000));
       draw(cardId); return;
@@ -227,6 +297,12 @@ function bind(cardId) {
     for (const k of ['q', 'type', 'grade', 'cond', 'tier', 'sort']) if (b.dataset[k] != null) { filters[k] = b.dataset[k]; draw(cardId); return; }
   };
   if (!toggleBound) { toggleBound = true; app.addEventListener('toggle', e => { if (e.target.classList?.contains('li-filters')) filtersOpen = e.target.open; }, true); }
+  app.onsubmit = e => {
+    if (e.target.id !== 'li-seller-form') return;
+    e.preventDefault();
+    const name = document.getElementById('li-seller').value;
+    if (cleanSeller(name)) goSeller(name); else location.hash = '#/listings';
+  };
   app.onchange = e => {
     if (e.target.id === 'li-dex') { filters.dex = Number(e.target.value); draw(cardId); }
     if (e.target.id === 'li-soon') { const v = parseFloat(e.target.value); if (v > 0) updateSettings({ soonHours: v }); draw(cardId); }
