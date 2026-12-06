@@ -2,7 +2,7 @@ import { getState, getList, createList, updateList, deleteList, addToList, remov
 import { getEntries, progress, masterStats, valueStats, FAMILIES } from './collection.js';
 import { renderDex } from './dex-page.js';
 import {
-  downloadExport, canShareFile, shareExport, readBackup, applyBackup,
+  downloadExport, canShareFile, shareExport, readBackup, applyBackup, summarize,
   needsBackupReminder, ownedSummary, requestPersistence, isPersisted,
 } from './backup.js';
 import { loadData, getPokemon, allPokemon, evolutionLine } from './data.js';
@@ -14,6 +14,7 @@ import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
 import { renderListings, updateBadge, getListingsPass, setListingsPass, loadListings } from './listings-tab.js';
+import { backupPass, setBackupPass, lastCloudBackup, cloudReady, backupNow, listBackups, fetchBackup, startAutoBackup, backupGuard, biggerRemote } from './cloud-backup.js';
 import { alertUrl, alertCode, setAlertUrl, setAlertCode, alertsReady, alertStatus, alertTest, syncAlerts, lastSync, autoSync } from './alerts.js';
 const hourOptions = sel => Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === sel ? 'selected' : ''}>${h} h</option>`).join('');
 
@@ -217,6 +218,12 @@ function renderSettings() {
         <div class="al-quiet">de <select id="al-from">${hourOptions(s.quietFrom)}</select> à <select id="al-to">${hourOptions(s.quietTo)}</select></div>
       </div>
       <p class="muted small">Pendant ces heures, les alertes attendent et partent en un seul récapitulatif à la fin. Même heure de début et de fin = jamais silencieux.</p>
+      <label class="switch-row"><span>Enchères qui se terminent bientôt</span><input type="checkbox" id="al-auctions" ${s.auctionAlerts ? 'checked' : ''}></label>
+      <label class="field">Prévenir quand il reste moins de … min (mise actuelle sous le prix ajusté)
+        <input id="al-auction-min" type="number" inputmode="numeric" step="15" min="15" max="720" value="${s.auctionMin}">
+      </label>
+      <p class="muted small">Vérifié toutes les 15 minutes, sauf pendant les heures silencieuses (ces enchères seraient finies au réveil).</p>
+      <p class="small" id="al-health">${alertsReady() ? 'État du Worker : vérification…' : ''}</p>
       <div class="btn-stack">
         <button class="btn-primary" id="al-sync">Synchroniser les alertes</button>
         <button class="btn-secondary" id="al-test">Envoyer une notification test</button>
@@ -240,6 +247,19 @@ function renderSettings() {
         </label>
       </div>
       <p class="muted small" id="persist">Stockage : vérification…</p>
+      <h3>Sauvegarde automatique</h3>
+      <p class="muted small">Copie chiffrée sur ce téléphone avant l’envoi dans ton Worker (qui ne peut pas la lire), 30 s après chaque changement. La dernière version et une copie par jour pendant 8 jours.</p>
+      <label class="field">Mot de passe de sauvegarde (garde-le dans Mots de passe)
+        <input id="bk-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(backupPass())}">
+      </label>
+      <p class="muted small" id="bk-status">${backupGuard() ? `⚠️ Sauvegarde automatique en pause : ton Worker a une sauvegarde de ${backupGuard().cards} cartes, ce téléphone en a ${ownedSummary()}. Restaure-la, ou touche « Sauvegarder maintenant » pour la remplacer.` : !alertsReady() ? 'Entre d’abord l’adresse et le code du Worker (Alertes et vendeur).'
+        : !backupPass() ? 'Choisis un mot de passe pour activer la sauvegarde automatique.'
+        : lastCloudBackup() ? '✓ Dernière sauvegarde automatique : ' + new Date(lastCloudBackup()).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }) + '.' : 'Pas encore de sauvegarde automatique.'}</p>
+      <div class="btn-stack">
+        <button class="btn-secondary" id="bk-now">Sauvegarder maintenant</button>
+        <button class="btn-secondary" id="bk-list-btn">Restaurer une sauvegarde automatique…</button>
+      </div>
+      <div id="bk-list"></div>
     </section>`;
   isPersisted().then(ok => {
     const el = document.getElementById('persist');
@@ -322,6 +342,65 @@ function renderSettings() {
   num('al-min', 'alertMin', v => v >= 0);
   num('al-from', 'quietFrom', v => v >= 0 && v < 24);
   num('al-to', 'quietTo', v => v >= 0 && v < 24);
+  num('al-auction-min', 'auctionMin', v => v >= 15 && v <= 720);
+  document.getElementById('al-auctions').onchange = e => { updateSettings({ auctionAlerts: e.target.checked }); resync(); };
+  // Worker health: last run, calls of the day, notifications refused by ntfy.
+  if (alertsReady()) alertStatus().then(st => {
+    const el = document.getElementById('al-health');
+    if (!el) return;
+    const m = st.last ? Math.round((Date.now() - Date.parse(st.last.at)) / 60000) : null;
+    const late = m == null || m > 15;
+    el.innerHTML = `${late ? '⚠️' : '✓'} Worker : ${m == null ? 'pas encore de passage' : `dernier passage il y a ${m} min`} · ${st.calls + st.sellerCalls} / ${st.cap} appels eBay aujourd’hui`
+      + (st.ntfyFail ? ` · ${st.ntfyFail} notification${st.ntfyFail > 1 ? 's' : ''} refusée${st.ntfyFail > 1 ? 's' : ''} par ntfy (renvoyée${st.ntfyFail > 1 ? 's' : ''} plus tard)` : '')
+      + (st.waiting ? ` · ${st.waiting} alerte${st.waiting > 1 ? 's' : ''} en attente` : '')
+      + (st.last?.err ? ` · dernière erreur : ${esc(st.last.err)}` : '');
+  }).catch(err => { const el = document.getElementById('al-health'); if (el) el.textContent = '⚠️ Worker : ' + err.message; });
+
+  // Automatic backup
+  const bkStatus = t => { const el = document.getElementById('bk-status'); if (el) el.textContent = t; };
+  const bkNow = async () => {
+    if (!cloudReady()) return bkStatus(!alertsReady() ? 'Entre d’abord l’adresse et le code du Worker.' : 'Choisis un mot de passe de sauvegarde.');
+    bkStatus('Sauvegarde…');
+    try {
+      const big = await biggerRemote();
+      if (big && !confirm(`Ton Worker a une sauvegarde de ${big.cards} cartes, ce téléphone en a ${ownedSummary()}. La remplacer quand même ? (Les copies des jours précédents restent.)`)) return bkStatus('Annulé.');
+      await backupNow(true); bkStatus('✓ Sauvegardé : ' + new Date().toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }) + '.'); }
+    catch (err) { bkStatus('✗ ' + err.message); }
+  };
+  document.getElementById('bk-pass').onchange = e => {
+    if (backupPass() && e.target.value.trim() !== backupPass()
+      && !confirm('Changer le mot de passe de sauvegarde ? Les anciennes sauvegardes restent lisibles seulement avec l’ancien.')) { e.target.value = backupPass(); return; }
+    setBackupPass(e.target.value); if (backupPass()) bkNow();
+  };
+  document.getElementById('bk-now').onclick = e => { e.stopPropagation(); bkNow(); };
+  document.getElementById('bk-list-btn').onclick = async e => {
+    e.stopPropagation();
+    const box = document.getElementById('bk-list');
+    box.innerHTML = '<p class="muted small">Chargement…</p>';
+    try {
+      const items = await listBackups();
+      box.innerHTML = items.length ? items.map(b => `<button class="link-row" data-bk="${esc(b.key)}">${b.key === 'bk:latest' ? 'La plus récente' : 'Copie du jour'} ·
+        ${new Date(b.at).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · ${b.cards} cartes</button>`).join('')
+        : '<p class="muted small">Aucune sauvegarde automatique pour l’instant.</p>';
+    } catch (err) { box.innerHTML = `<p class="small">✗ ${esc(err.message)}</p>`; }
+  };
+  document.getElementById('bk-list').onclick = async e => {
+    const b = e.target.closest('[data-bk]');
+    if (!b) return;
+    e.stopPropagation();
+    const pass = backupPass() || prompt('Mot de passe de sauvegarde :') || '';
+    if (!pass) return;
+    try {
+      const s = summarize(await fetchBackup(b.dataset.bk, pass));
+      const date = s.exportedAt ? s.exportedAt.toLocaleString('fr-CA', { dateStyle: 'long', timeStyle: 'short' }) : 'inconnue';
+      if (!confirm(`Restaurer cette sauvegarde ?\n\n• ${s.cards} cartes cochées (${s.versions} versions)\n• ${s.lists} liste(s)\n• Faite le ${date}\n\nTa collection actuelle (${ownedSummary()} cartes) sera remplacée.`)) return;
+      applyBackup(s.data);
+      entriesCache.clear();
+      if (!backupPass()) setBackupPass(pass);
+      alert('Sauvegarde restaurée.');
+      renderSettings();
+    } catch (err) { alert(err.message); }
+  };
   document.getElementById('al-sync').onclick = e => { e.stopPropagation(); resync(); };
   document.getElementById('al-test').onclick = async e => {
     e.stopPropagation();
@@ -456,6 +535,7 @@ await loadData();
 route();
 setTimeout(() => updateBadge().catch(() => {}), 1500); // after the first screen and its images
 setTimeout(() => autoSync().catch(() => {}), 4000);
+startAutoBackup();
 
 // Offline support + ask the browser to keep our data.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

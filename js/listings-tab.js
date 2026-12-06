@@ -175,8 +175,10 @@ function draw(cardId) {
   market = seller ? marketOf(memoRows(file?.items ?? [])) : null;
   const soon = getState().settings.soonHours;
   const dexes = [...new Set(all.map(r => r.l.d))].sort((a, b) => a - b);
+  // Vendeur mode has no "Nouveautés" (all listings are seen now): that sort shows as "Affaires".
+  const shownValue = name => name === 'sort' && seller && filters.sort === 'new' ? 'deal' : filters[name];
   const seg = (name, options) => `<div class="seg wide-seg">${options.map(([v, l]) =>
-    `<button data-${name}="${v}" class="${String(filters[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    `<button data-${name}="${v}" class="${String(shownValue(name)) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const upd = file.status === 'nopass' ? 'Annonces verrouillées : entre leur mot de passe dans Réglages → Annonces eBay.'
     : file.status === 'bad' ? 'Mot de passe des annonces incorrect : corrige-le dans Réglages → Annonces eBay.'
     : file.updated ? `Annonces mises à jour ${ago(file.updated)}` : 'Pas encore d’annonces : la collecte eBay n’a pas encore tourné.';
@@ -207,7 +209,7 @@ function draw(cardId) {
     <div class="filter-row"><label class="price-max">Prix max
       <input id="li-max" type="number" inputmode="decimal" min="0" step="1" placeholder="CA$" value="${filters.max ?? ''}"></label></div>
     </details>
-    <div class="filter-row">${seg('sort', [['new', 'Nouveautés'], ['deal', 'Affaires'], ['price', 'Prix'], ['end', 'Fin']])}</div>`}`;
+    <div class="filter-row">${seg('sort', seller ? [['deal', 'Affaires'], ['price', 'Prix'], ['end', 'Fin']] : [['new', 'Nouveautés'], ['deal', 'Affaires'], ['price', 'Prix'], ['end', 'Fin']])}</div>`}`;
   list = all.filter(r => (cardId ? r.card.id === cardId : true)
     && (cardId || ((!filters.dex || r.l.d === filters.dex) && (filters.q === 'all' || r.l.q === filters.q)
     && (filters.type === 'all' || (filters.type === 'soon' ? r.l.a && r.l.e && Date.parse(r.l.e) - Date.now() <= soon * 3600e3 : (filters.type === 'A') === !!r.l.a))

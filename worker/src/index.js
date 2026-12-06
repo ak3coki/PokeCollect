@@ -14,8 +14,10 @@ const SITE = 'https://ak3coki.github.io/PokeCollect/';
 const ORIGINS = ['https://ak3coki.github.io', 'http://localhost:8765'];
 const API = 'https://api.ebay.com/buy/browse/v1';
 const UA = 'PokeCollect-personal/1.0 (personal card collection tracker)';
-const CAP_ALERTS = 950;   // eBay calls a day for alerts (+ getItem), the seller search gets the rest
-const CAP_TOTAL = 1150;   // all Worker calls a day (with the collection Action: under 3,500)
+const CAP_ALERTS = 1150;  // eBay calls a day for alerts (new listings ~864, auctions ending ~200, getItem <= 50)
+const CAP_TOTAL = 1350;   // all Worker calls a day, seller search included (with the collection Action ~2000: under 3,500)
+const AUCTION_EVERY = 15; // minutes between two "auctions ending soon" checks (3 calls each, not during quiet hours)
+const BACKUP_MAX = 5e6;   // bytes, encrypted collection backup (the Worker cannot read it)
 const GET_ITEM_DAY = 50;  // condition read at eBay before an alert, when the title says nothing
 const SELLER_SEARCHES_DAY = 40, SELLER_PAGES = 5;
 const DAY_MS = 864e5;
@@ -25,7 +27,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const json = (data, status = 200, origin = '') => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json', ...cors(origin) } });
 const cors = origin => ORIGINS.includes(origin)
-  ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type, X-Alert-Code', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin' } : {};
+  ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type, X-Alert-Code, X-Cards', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin' } : {};
 function sameCode(a, b) { // constant time
   if (typeof a !== 'string' || typeof b !== 'string' || !b) return false;
   let d = a.length ^ b.length;
@@ -38,7 +40,7 @@ const money = m => m && m.value != null ? Number(m.value) : null;
 
 async function loadState(env) {
   const s = await env.STATE.get('state', 'json') ?? {};
-  if (s.day !== today()) Object.assign(s, { day: today(), calls: 0, getItems: 0, capWarned: false });
+  if (s.day !== today()) Object.assign(s, { day: today(), calls: 0, getItems: 0, capWarned: false, ntfyFail: 0 });
   s.seen ??= {}; s.sent ??= {}; s.wm ??= {}; s.quiet ??= [];
   // Purge: seen listings after 3 days, notified ones after 30 days (keeps the record small and fast to read).
   const now = Date.now();
@@ -98,14 +100,16 @@ function evaluate(it, pokemon, missing) {
   if (!v || !v.miss) return null; // "à confirmer", or a version I have
   const rate = missing.settings.rate ?? 1.4;
   const toCad = (x, cur) => x == null ? null : cur === 'USD' ? x * rate : x;
-  const price = toCad(money(it.price), it.price?.currency);
+  const opts = it.buyingOptions ?? [], auction = opts.includes('AUCTION') && !opts.includes('FIXED_PRICE');
+  const pr = auction ? (it.currentBidPrice ?? it.price) : it.price;
+  const price = toCad(money(pr), pr?.currency);
   if (price == null) return null;
   const shipCost = it.shippingOptions?.[0]?.shippingCost;
   const total = price + (toCad(money(shipCost), shipCost?.currency) ?? 0);
   const cond = conditionFromTitle(title);
   return { id: legacyId(it), it, card: m.id, cardName: card.name, v, total, tcg: v.usd == null ? null : v.usd * rate,
     k: cond?.k ?? null, ks: cond?.src ?? null, q: m.q, offer: (it.buyingOptions ?? []).includes('BEST_OFFER'),
-    shipKnown: !!shipCost, img: it.image?.imageUrl ?? null, title };
+    shipKnown: !!shipCost, img: it.image?.imageUrl ?? null, title, auction, bids: it.bidCount ?? null, end: it.itemEndDate ?? null };
 }
 const judge = (e, settings, coefs, pct) => assess({ total: e.total, tcg: e.tcg, cond: e.k, coefs, dealPct: pct,
   auction: false, graded: false, versionKnown: true, maxCAD: null });
@@ -113,21 +117,27 @@ const judge = (e, settings, coefs, pct) => assess({ total: e.total, tcg: e.tcg, 
 // ---------- ntfy ----------
 // ntfy.sh sometimes refuses a message (shared Cloudflare addresses, rate limits): up to 3 tries, then false
 // (the alert then waits in the state and goes out with the next run's summary). Logs: HTTP status only.
-let lastNtfy = 0;
-async function notify(env, { title, message, click, tags = [], priority = 4 }) {
+let lastNtfy = 0, ntfyFails = 0;
+async function notify(env, { title, message, click, tags = [], priority = 4, attach }) {
   if (!env.NTFY_TOPIC) return false;
   for (let i = 0; i < 3; i++) {
     if (i) await new Promise(r => setTimeout(r, 700 * i));
     try {
       const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: env.NTFY_TOPIC, title, message, click, tags, priority }) });
+        body: JSON.stringify({ topic: env.NTFY_TOPIC, title, message, click, tags, priority,
+          ...(attach ? { attach, filename: 'carte.jpg' } : {}),
+          ...(click ? { actions: [{ action: 'view', label: 'Voir sur eBay', url: click, clear: true }] } : {}) }) });
       lastNtfy = r.status;
       if (r.ok) return true;
     } catch { lastNtfy = 0; }
   }
   console.log(`ntfy refusé (HTTP ${lastNtfy}) après 3 essais.`);
+  ntfyFails++;
   return false;
 }
+const photo = e => e.img ? e.img.replace(/s-l\d+\./, 's-l500.') : undefined;
+const left = iso => { const m = Math.max(0, Math.round((Date.parse(iso) - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+const auctionLine = (e, a) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (titre)` : 'État non précisé (compté LP)'} · mise ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${Math.round(-a.diff)} % sous ${cad(a.ref)}${e.bids != null ? ` · ${e.bids} enchère${e.bids > 1 ? 's' : ''}` : ''}`;
 const line = (e, a) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${Math.round(-a.diff)} % sous ${cad(a.ref)}${e.offer ? ' · Offre possible' : ''}`;
 
 // Toronto hour, quiet hours "23 -> 7" wrap around midnight.
@@ -139,9 +149,11 @@ function isQuiet(settings) {
 }
 
 // ---------- alerts (cron) ----------
-async function runAlerts(env) {
+async function runAlerts(env, when = Date.now()) {
   const s = await loadState(env);
-  const stats = { calls: 0, new: 0, matched: 0, sent: 0, queued: 0 };
+  const stats = { calls: 0, new: 0, matched: 0, sent: 0, queued: 0, auctions: 0 };
+  ntfyFails = 0;
+  let err = null;
   try {
     if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) { console.log('Clés eBay absentes.'); return; }
     const missing = await env.STATE.get('missing', 'json');
@@ -194,8 +206,33 @@ async function runAlerts(env) {
       s.sent[e.id] = Date.now();
       const url = `https://www.ebay.ca/itm/${e.id}`;
       if (quiet) { s.quiet.push({ m: line(e, a), u: url }); stats.queued++; continue; }
-      if (await notify(env, { title: `🔔 ${Math.round(-a.diff)} % sous le prix : ${e.cardName}`, message: line(e, a), click: url, tags: ['moneybag'] })) stats.sent++;
+      if (await notify(env, { title: `🔔 ${Math.round(-a.diff)} % sous le prix : ${e.cardName}`, message: line(e, a), click: url, tags: ['moneybag'], attach: photo(e) })) stats.sent++;
       else { s.quiet.push({ m: line(e, a), u: url, r: 1 }); stats.queued++; } // not lost: sent with the next summary
+    }
+    // Auctions ending soon (sniping a forgotten auction): every 15 minutes, not during quiet hours (they would be over).
+    const minute = Math.floor(when / 60000) % 60;
+    if (!quiet && settings.auctions !== false && minute % AUCTION_EVERY === 0 && s.calls + 3 <= CAP_ALERTS) {
+      const win = (settings.auctionMin ?? 60) * 60000, now = Date.now();
+      for (const group of groupsOf(pokemon)) {
+        const q = new URLSearchParams({ q: `(${group.map(p => p.n).join(',')})`, category_ids: '183454', limit: '200', sort: 'endingSoonest',
+          filter: 'buyingOptions:{AUCTION},itemLocationCountry:CA,deliveryCountry:CA' });
+        const r = await ebay(tok, `/item_summary/search?${q}`); s.calls++; stats.calls++;
+        if (!r.ok) { console.log(`Enchères refusées (HTTP ${r.status}).`); continue; }
+        for (const it of r.d.itemSummaries ?? []) {
+          const end = Date.parse(it.itemEndDate ?? '');
+          if (!(end > now + 120000)) continue; // ends in less than 2 minutes: too late
+          if (end - now > win) break;          // sorted by end: the rest ends later
+          const id = 'a' + legacyId(it);
+          if (s.sent[id]) continue;
+          const e = evaluate(it, group, missing);
+          if (!e || !e.auction) continue;
+          const a = judge(e, settings, coefs, pct);
+          if (!a.deal || a.ref < min) continue;
+          s.sent[id] = Date.now();
+          const url = `https://www.ebay.ca/itm/${e.id}`;
+          if (await notify(env, { title: `⏱ Fin dans ${left(e.end)} : ${e.cardName}`, message: auctionLine(e, a), click: url, tags: ['hourglass'], attach: photo(e) })) stats.auctions++;
+        }
+      }
     }
     s.quiet = s.quiet.slice(-50);
     if (!quiet && s.quiet.length) { // end of quiet hours: one digest
@@ -205,11 +242,14 @@ async function runAlerts(env) {
         message: s.quiet.slice(0, 8).map(x => `${x.m}\n${x.u}`).join('\n\n') + (n > 8 ? `\n\n… et ${n - 8} autre(s)` : ''), click: s.quiet[0].u });
       if (ok) s.quiet = [];
     }
-  } catch (err) {
-    console.log(`Erreur : ${String(err.message ?? err).slice(0, 120)}`);
+  } catch (e) {
+    err = String(e.message ?? e).slice(0, 120);
+    console.log(`Erreur : ${err}`);
   } finally {
+    s.ntfyFail = (s.ntfyFail ?? 0) + ntfyFails;
+    s.last = { at: new Date().toISOString(), calls: stats.calls, matched: stats.matched, sent: stats.sent + stats.auctions, err };
     await env.STATE.put('state', JSON.stringify(s)); // the run's only write
-    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.queued} en attente.`);
+    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.auctions} enchères, ${stats.queued} en attente.`);
   }
 }
 
@@ -264,7 +304,7 @@ async function sellerSearch(env, seller) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(runAlerts(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(runAlerts(env, event.scheduledTime)); },
 
   async fetch(req, env) {
     const origin = req.headers.get('Origin') ?? '';
@@ -276,7 +316,8 @@ export default {
         const s = await env.STATE.get('state', 'json') ?? {}, m = await env.STATE.get('missing', 'json');
         const seller = (await env.STATE.get('seller', 'json'))?.[today()] ?? 0;
         return json({ day: s.day ?? null, calls: s.day === today() ? s.calls : 0, sellerCalls: seller, cap: CAP_TOTAL,
-          syncedAt: m?.at ?? null, cards: m ? Object.keys(m.cards).length : 0, waiting: s.quiet?.length ?? 0 }, 200, origin);
+          syncedAt: m?.at ?? null, cards: m ? Object.keys(m.cards).length : 0, waiting: s.quiet?.length ?? 0,
+          last: s.last ?? null, ntfyFail: s.day === today() ? s.ntfyFail ?? 0 : 0 }, 200, origin);
       }
       if (path === '/sync' && req.method === 'POST') {
         // Checked before writing: size (KV values are read every 5 minutes), shape, and numbers only in the settings.
@@ -291,7 +332,8 @@ export default {
         const st = body.settings ?? {}, coefs = {};
         for (const k of ['NM', 'LP', 'MP', 'HP', 'DMG']) coefs[k] = num(st.coefs?.[k], 0, 2) ?? { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 }[k];
         const settings = { rate: num(st.rate, 0.5, 3), pct: num(st.pct, 1, 99), min: num(st.min, 0, 100000), quietFrom: num(st.quietFrom, 0, 23),
-          quietTo: num(st.quietTo, 0, 23), dealPct: num(st.dealPct, 0, 99), coefs };
+          quietTo: num(st.quietTo, 0, 23), dealPct: num(st.dealPct, 0, 99), coefs,
+          auctions: typeof st.auctions === 'boolean' ? st.auctions : undefined, auctionMin: num(st.auctionMin, 15, 720) };
         await env.STATE.put('missing', JSON.stringify({ at: new Date().toISOString(), cards: body.cards, settings }));
         console.log(`Synchronisation : ${Object.keys(body.cards).length} cartes.`);
         return json({ ok: true, cards: Object.keys(body.cards).length }, 200, origin);
@@ -299,6 +341,28 @@ export default {
       if (path === '/test' && req.method === 'POST') {
         const ok = await notify(env, { title: 'PokeCollect : test', message: 'Les alertes arrivent bien sur ce téléphone. ✅', tags: ['white_check_mark'], priority: 3 });
         return json(ok ? { ok } : { error: `ntfy a refusé l’envoi (HTTP ${lastNtfy}), réessaie dans une minute.` }, ok ? 200 : 502, origin);
+      }
+      if (path === '/backup' && req.method === 'POST') {
+        const bytes = await req.arrayBuffer();
+        if (!bytes.byteLength || bytes.byteLength > BACKUP_MAX) return json({ error: 'Sauvegarde vide ou trop grosse.' }, 413, origin);
+        const prev = (await env.STATE.list({ prefix: 'bk:latest' })).keys[0]?.metadata;
+        if (prev && Date.now() - Date.parse(prev.at) < 60e3) return json({ error: 'Sauvegarde trop rapprochée.' }, 429, origin);
+        const meta = { at: new Date().toISOString(), size: bytes.byteLength, cards: Number(req.headers.get('X-Cards')) || 0 };
+        await env.STATE.put('bk:latest', bytes, { metadata: meta });
+        await env.STATE.put('bk:' + today(), bytes, { metadata: meta, expirationTtl: 8 * 86400 });
+        console.log(`Sauvegarde : ${bytes.byteLength} octets.`);
+        return json({ ok: true, at: meta.at }, 200, origin);
+      }
+      if (path === '/backups' && req.method === 'GET') {
+        const keys = (await env.STATE.list({ prefix: 'bk:' })).keys;
+        return json({ items: keys.map(k => ({ key: k.name, ...k.metadata })).sort((a, b) => (b.key === 'bk:latest') - (a.key === 'bk:latest') || b.key.localeCompare(a.key)) }, 200, origin);
+      }
+      if (path === '/backup' && req.method === 'GET') {
+        const key = new URL(req.url).searchParams.get('key') ?? 'bk:latest';
+        if (!/^bk:(latest|\d{4}-\d{2}-\d{2})$/.test(key)) return json({ error: 'Sauvegarde inconnue.' }, 400, origin);
+        const v = await env.STATE.get(key, 'arrayBuffer');
+        if (!v) return json({ error: 'Sauvegarde introuvable.' }, 404, origin);
+        return new Response(v, { headers: { 'Content-Type': 'application/octet-stream', ...cors(origin) } });
       }
       if (path === '/seller' && req.method === 'POST') {
         const { seller } = await req.json();

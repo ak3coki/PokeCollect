@@ -35,7 +35,9 @@ export async function shareExport() {
 
 // Reads a backup file and summarizes it before anything is replaced.
 export async function readBackup(file) {
-  const data = JSON.parse(await file.text());
+  return summarize(JSON.parse(await file.text()));
+}
+export function summarize(data) {
   if (data?.version !== 1 || !Array.isArray(data.lists) || typeof data.cards !== 'object') {
     throw new Error('Ce fichier n’est pas une sauvegarde PokeCollect.');
   }
@@ -59,6 +61,9 @@ export function applyBackup(data) {
 export function needsBackupReminder() {
   const { lastExportAt, unsavedSince } = getState().meta;
   if (!unsavedSince) return false;
+  // A recent automatic backup (Worker, js/cloud-backup.js) counts as a backup.
+  const cloud = Number(localStorage.getItem('pokecollect:backup-at')) || 0;
+  if (Date.now() - cloud < REMIND_AFTER) return false;
   return Date.now() - (lastExportAt ?? unsavedSince) > REMIND_AFTER;
 }
 
