@@ -1,16 +1,22 @@
 # eBay listings in Canada for the tracked Pokémon -> data/listings.bin ("Annonces" tab).
 # Keys: repository secrets EBAY_CLIENT_ID / EBAY_CLIENT_SECRET (never in the code, the data or the logs).
 # Every 3 hours (eBay API License: listings shown at most 6 hours old); also by hand, e.g. one Pokémon.
+# GitHub often skips scheduled runs: the schedule tries every hour and stops early (no eBay call) when the last
+# update is less than 2 h 30 old. The Cloudflare Worker can also start it (workflow_dispatch).
 name: eBay listings
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       only:
         description: "Pokédex numbers, comma separated (empty = all tracked Pokémon)"
         required: false
         default: ""
+      ifstale:
+        description: "Only if the last update is over 2 h 30 old (used by the Cloudflare Worker)"
+        required: false
+        default: "false"
 permissions:
   contents: write
 concurrency:
@@ -19,6 +25,8 @@ jobs:
   listings:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      skip: ${{ steps.search.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,20 +37,25 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash tools/data-branch.sh pull
       - name: Search eBay
+        id: search
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
           ONLY: ${{ inputs.only }}
+          IF_STALE: ${{ inputs.ifstale }}
         run: if [ "$ONLY" = probe ]; then node tools/ebay.mjs --probe; else node tools/ebay.mjs ${ONLY:+--only "$ONLY"}; fi
       - name: Card index for the Cloudflare Worker
+        if: steps.search.outputs.skip != 'true'
         run: node tools/alert-index.mjs
       - name: Publish data (data branch, no history)
+        if: steps.search.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash tools/data-branch.sh push
   deploy:
     needs: listings
+    if: needs.listings.outputs.skip != 'true'
     uses: ./.github/workflows/pages.yml
     permissions:
       contents: read

@@ -29,6 +29,13 @@ if (PASS) {
   const sealed = await readFile(OUT).catch(() => null);
   if (sealed) old = await unseal(sealed, PASS).catch(() => { console.log('Ancien fichier illisible (mot de passe changé ?) : on repart de zéro.'); return old; });
 }
+// GitHub's schedule is unreliable (runs skipped for hours): it tries every hour, and an attempt less than
+// 2 h 30 after the last update stops here, without any eBay call. Manual runs and the Worker's trigger always run.
+if ((process.env.GITHUB_EVENT_NAME === 'schedule' || process.env.IF_STALE === 'true') && old.updated && Date.now() - Date.parse(old.updated) < 150 * 60000) {
+  console.log(`Dernière mise à jour il y a ${Math.round((Date.now() - Date.parse(old.updated)) / 60000)} min : rien à faire.`);
+  if (process.env.GITHUB_OUTPUT) await import('node:fs').then(fs => fs.appendFileSync(process.env.GITHUB_OUTPUT, 'skip=true\n'));
+  process.exit(0);
+}
 let calls = 0;
 
 async function token() {

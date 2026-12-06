@@ -253,6 +253,18 @@ async function runAlerts(env, when = Date.now()) {
   }
 }
 
+// ---------- collection trigger ----------
+// GitHub skips many scheduled runs: once an hour the Worker asks it to run the listings collection "only if the
+// last update is over 2 h 30 old" (otherwise the run stops at once, no eBay call). Token: GH_DISPATCH_TOKEN,
+// fine-grained, this repository only, Actions read/write. Without it, nothing happens.
+async function startCollection(env) {
+  if (!env.GH_DISPATCH_TOKEN) return;
+  const r = await fetch('https://api.github.com/repos/ak3coki/PokeCollect/actions/workflows/ebay-listings.yml/dispatches', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + env.GH_DISPATCH_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': UA },
+    body: JSON.stringify({ ref: 'main', inputs: { ifstale: 'true' } }) }).catch(() => null);
+  console.log(`Collecte demandée à GitHub (HTTP ${r?.status ?? 0}).`);
+}
+
 // ---------- "chez ce vendeur" (live, nothing stored but the call count) ----------
 async function sellerSearch(env, seller) {
   if (!/^[\w.\-*]{1,64}$/.test(seller)) return { status: 400, body: { error: 'Nom de vendeur invalide.' } };
@@ -304,7 +316,10 @@ async function sellerSearch(env, seller) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(runAlerts(env, event.scheduledTime)); },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runAlerts(env, event.scheduledTime));
+    if (Math.floor(event.scheduledTime / 60000) % 60 === 45) ctx.waitUntil(startCollection(env));
+  },
 
   async fetch(req, env) {
     const origin = req.headers.get('Origin') ?? '';

@@ -50,7 +50,8 @@ jobs:
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           ALERT_CODE: ${{ secrets.ALERT_CODE }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
         run: |
-          node -e "const k=['EBAY_CLIENT_ID','EBAY_CLIENT_SECRET','ALERT_CODE','NTFY_TOPIC'];const o={};for(const n of k)if(process.env[n])o[n]=process.env[n];require('fs').writeFileSync('/tmp/s.json',JSON.stringify(o));console.log('Secrets copied: '+Object.keys(o).join(', '))"
+          node -e "const k=['EBAY_CLIENT_ID','EBAY_CLIENT_SECRET','ALERT_CODE','NTFY_TOPIC','GH_DISPATCH_TOKEN'];const o={};for(const n of k)if(process.env[n])o[n]=process.env[n];require('fs').writeFileSync('/tmp/s.json',JSON.stringify(o));console.log('Secrets copied: '+Object.keys(o).join(', '))"
           npx -y wrangler@4 secret bulk /tmp/s.json > /dev/null
           rm -f /tmp/s.json
