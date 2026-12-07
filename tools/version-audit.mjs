@@ -52,7 +52,12 @@ const stats = {}, examples = {};
 function compare(src, id, title, oldH, extra = '') {
   const S = stats[src] ??= { lus: 0, inchanges: 0, changes: 0, exclusJaponais: 0, shadowlessPrix1st: 0, parFamille: {}, doutes: {} };
   S.lus++;
-  if (title && nonEnglish(title) && !excluded(title)) { S.exclusJaponais++; ex('Japonais / autre langue', src, id, readVersion(title), 'gardée', 'exclue'); return; }
+  if (title && nonEnglish(title) && !excluded(title)) {
+    S.exclusJaponais++;
+    const code = title.normalize('NFD').toLowerCase().match(/\b(?:sv|s|sm)\d{1,2}[a-z]\b|\/\s*(?:s|sv|sm|xy|bw)-?p\b|\bcp\d\b|\bvmax climax\b|\bvstar universe\b|\bshiny treasure\b|\bterastal festival\b|\bpokemon card game\b/)?.[0];
+    S.codes = S.codes ?? {}; S.codes[code] = (S.codes[code] ?? 0) + 1;
+    return;
+  }
   const vs = versions(id, false), vsNew = versions(id, true);
   const o = versionOf(oldH, vs).v?.key ?? null;
   const nh = title != null ? readVersion(title + extra) : oldH;
@@ -68,7 +73,7 @@ function compare(src, id, title, oldH, extra = '') {
 const lab = (vs, k) => vs.find(v => v.key === k)?.label ?? k;
 function ex(fam, src, id, h, a, b) {
   const l = examples[fam] ??= [];
-  if (l.length < 4) l.push(`${src} · ${setName[id] ?? tcg[id]?.mass?.match(/\[([^\]]+)\]/)?.[1] ?? 'set ?'} · mots lus : ${h.join(', ') || 'aucun'} · avant : ${a} → après : ${b}`);
+  if (l.filter(e => e.startsWith(src)).length < 3) l.push(`${src} · ${setName[id] ?? tcg[id]?.mass?.match(/\[([^\]]+)\]/)?.[1] ?? 'set ?'} · mots lus : ${h.join(', ') || 'aucun'} · avant : ${a} → après : ${b}`);
 }
 
 // 1. eBay listings online now.
@@ -109,6 +114,7 @@ console.log(`Alertes envoyées sur 30 jours : ${sentIds.length} (titres relus ch
 for (const [src, s] of Object.entries(stats)) {
   console.log(`\n== ${src} : ${s.lus} lues · ${s.changes} changent de version · ${s.inchanges} inchangées · ${s.exclusJaponais} exclues (japonais) · ${s.shadowlessPrix1st} « Shadowless » payées au prix 1st Edition`);
   for (const [f, n] of Object.entries(s.parFamille).sort((a, b) => b[1] - a[1])) console.log(`   ${f} : ${n}`);
+  if (s.codes) console.log('   codes japonais trouvés : ' + Object.entries(s.codes).map(([c, n]) => c + ' ×' + n).join(', '));
   for (const [d, n] of Object.entries(s.doutes).sort((a, b) => b[1] - a[1])) console.log(`   → à confirmer (${d}) : ${n}`);
 }
 console.log('\n== Exemples (sans nom, numéro ni prix)');
