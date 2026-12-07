@@ -1,10 +1,12 @@
 # Online shops ("Boutiques" tab): once a day, after the prices (21:30 UTC), read the public Shopify catalogues slowly
 # (tools/shops.mjs), publish data/shops.bin (encrypted) and leave the "🏪 Boutique" alerts to the Worker.
+# Small shops (under 5,000 products at their last reading) are read again every 4 hours (--small).
 # Logs: numbers only. Reading only: nothing is ever bought.
 name: Shops
 on:
   schedule:
     - cron: '40 22 * * *'
+    - cron: '40 2,6,10,14,18 * * *'
   workflow_dispatch:
     inputs:
       only:
@@ -15,6 +17,10 @@ on:
         description: "Pages per collection at most (test)"
         required: false
         default: "400"
+# One run at a time (the next one reads what the previous one published).
+concurrency:
+  group: shops
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -43,7 +49,8 @@ jobs:
           EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
           ONLY: ${{ inputs.only }}
           MAXPAGES: ${{ inputs.maxpages }}
-        run: node tools/shops.mjs /tmp/missing.json ${ONLY:+--only "$ONLY"} --max-pages "${MAXPAGES:-400}"; rm -f /tmp/missing.json
+          SMALL: ${{ github.event.schedule == '40 2,6,10,14,18 * * *' && '--small' || '' }}
+        run: node tools/shops.mjs /tmp/missing.json ${ONLY:+--only "$ONLY"} $SMALL --max-pages "${MAXPAGES:-400}"; rm -f /tmp/missing.json
       - uses: actions/upload-artifact@v4
         with:
           name: shops
@@ -86,6 +93,9 @@ jobs:
           F=../_shops/tools/.cache/shop-alerts.json
           [ -s "$F" ] && [ "$(cat "$F")" != "[]" ] || { echo "Pas d'alerte boutique."; exit 0; }
           ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          # Alerts not yet sent by the Worker are kept (merged).
+          npx -y wrangler@4 kv key get shop-alerts --namespace-id "$ID" --remote > /tmp/old.json 2>/dev/null || echo '[]' > /tmp/old.json
+          node -e "const fs=require('fs');let o=[];try{o=JSON.parse(fs.readFileSync('/tmp/old.json','utf8'))}catch{};if(!Array.isArray(o))o=[];fs.writeFileSync(process.argv[1],JSON.stringify([...o,...JSON.parse(fs.readFileSync(process.argv[1],'utf8'))].slice(-40)))" "$F"; rm -f /tmp/old.json
           npx -y wrangler@4 kv key put shop-alerts --path "$F" --namespace-id "$ID" --remote > /dev/null && echo "Alertes boutique déposées pour le Worker."
   deploy:
     needs: publish

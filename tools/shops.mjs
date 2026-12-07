@@ -29,7 +29,8 @@ const MAX_PAGES = Number(arg('--max-pages') ?? 400), PAUSE = 2000;
 
 const missing = await json(process.argv[2], {});
 const settings = missing.settings ?? {}, coefs = settings.coefs ?? { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 };
-let shops = shopList(settings.shops ?? []).filter(s => s.on);
+const onShops = shopList(settings.shops ?? []).filter(s => s.on);
+let shops = onShops;
 if (arg('--only')) shops = shops.filter(s => arg('--only').split(',').includes(s.id));
 
 // ---- card indexes, by Pokémon name ----
@@ -126,6 +127,10 @@ async function get(url) {
 // ---- previous data ----
 const sealedOf = async f => { const b = await readFile(f).catch(() => null); return b ? unseal(b, PASS).catch(() => null) : null; };
 const prevApp = await sealedOf('data/shops.bin') ?? { items: [] };
+// --small: only the shops under SMALL products at their last reading (or never read yet), read every 4 hours.
+const SMALL = 5000;
+if (process.argv.includes('--small')) shops = shops.filter(s => !(prevApp.report?.[s.id]?.products >= SMALL));
+console.log(`Boutiques lues : ${shops.length}`);
 const hist = await sealedOf('data/shops-hist.bin') ?? { v: {}, stats: {} };
 // hist.v: { "shop|variantId": [price cents, day price set (n), first seen day, tcg cents at first seen | null, alerted price | null, available 0/1] }
 const salesFile = await sealedOf('data/sales.bin');
@@ -233,13 +238,15 @@ for (const shop of shops) {
   console.log(`${shop.name.replace(/[^\w ]/g, '')} : ${st.pages} pages, ${st.products} produits, ${st.matched} variantes reconnues, ${st.inStock} en stock, ${st.noCond} sans état reconnu${st.err ? ` · arrêt : ${st.err}` : ''}`);
 }
 // A shop that failed today keeps yesterday's listings (shown with their date).
-const carried = prevApp.items.filter(x => !keptShops.has(x.s) && shops.some(s => s.id === x.s));
+// A shop not read in this run (--only / --small) keeps its last listings too.
+const carried = prevApp.items.filter(x => !keptShops.has(x.s) && onShops.some(s => s.id === x.s));
+for (const [id, r] of Object.entries(prevApp.report ?? {})) if (!report[id] && onShops.some(s => s.id === id)) report[id] = r;
 const all = [...items, ...carried];
 // History kept 180 days after a price was last set.
 for (const [k, v] of Object.entries(hist.v)) if (tN - v[1] > 180 && !v[5]) delete hist.v[k];
 for (const [k, d] of Object.entries(hist.opp)) if (tN - dayN(d) > 60) delete hist.opp[k];
 // Weekly stats for the report (opportunities 30 % or more under the reference are counted by the report script).
-hist.stats[today] = Object.fromEntries(Object.entries(report).map(([id, s]) => [id, [s.products, s.matched, s.inStock, s.opp30, s.moved, s.stuck]]));
+hist.stats[today] = Object.assign(hist.stats[today] ?? {}, Object.fromEntries(Object.entries(report).filter(([id]) => shops.some(x => x.id === id)).map(([id, s]) => [id, [s.products, s.matched, s.inStock, s.opp30, s.moved, s.stuck]])));
 
 await writeFile('data/shops.bin', await seal({ updated: new Date().toISOString(), report, items: all }, PASS));
 await writeFile('data/shops-hist.bin', await seal(hist, PASS));

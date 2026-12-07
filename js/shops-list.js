@@ -22,6 +22,9 @@ export const DEFAULT_SHOPS = [
   { id: 'etb', name: 'Enter the Battlefield', url: 'https://enterthebattlefield.ca', coll: ['pokemon-singles-all'] },
   { id: 'hobbiesville', name: 'Hobbiesville', url: 'https://hobbiesville.com', coll: ['pokemon-singles-2', 'pokemon-scarlet-violet-singles'], free: 175 },
   { id: 'fusion', name: 'Fusion Gaming', url: 'https://fusiongamingonline.com', coll: ['pokemon-singles'] },
+  // Small shops (under 5,000 singles, prices not set from TCGplayer), read every 4 hours (December 2026).
+  { id: 'pokechalet', name: 'Poké Chalet', url: 'https://pokechalet.com', coll: ['reverse-holo-pokemon-cards-bulk-singles'] },
+  { id: 'pokeman', name: 'Pokeman Canada', url: 'https://www.pokemancanada.com', coll: ['raw-pokemon-cards'] },
 ];
 
 // My list: defaults with my changes applied, plus the shops I added. mine = settings.shops: [{ id, on, ship, free, pickOn, ... }]
