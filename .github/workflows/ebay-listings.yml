@@ -45,6 +45,15 @@ jobs:
           ONLY: ${{ inputs.only }}
           IF_STALE: ${{ inputs.ifstale }}
         run: if [ "$ONLY" = probe ]; then node tools/ebay.mjs --probe; else node tools/ebay.mjs ${ONLY:+--only "$ONLY"}; fi
+      - name: Auction sales (Worker storage, not printed)
+        if: steps.search.outputs.skip != 'true' && inputs.only == ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
+        run: |
+          export KV_ID=$(cd worker && npx -y wrangler@4 kv namespace list 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')}catch{console.log('')}})")
+          node tools/sales-sync.mjs || echo "::warning::Ventes d'enchères non mises à jour."
       - name: Card index for the Cloudflare Worker
         if: steps.search.outputs.skip != 'true'
         run: node tools/alert-index.mjs

@@ -5,7 +5,7 @@ import { addSalesSource, salesOf } from './reference.js';
 import { esc } from './ui.js';
 import { ebayUrl, ebayQuery } from './links.js';
 
-addSalesSource((cardId, key) => (getCardState(cardId)?.sales?.[key] ?? [])
+addSalesSource((card, v) => (getCardState(card.id)?.sales?.[v.key] ?? [])
   .map(x => ({ p: x.p + (x.s ?? 0), k: x.k, d: x.d, m: 1, t: x.t })));
 
 const CONDS = ['NM', 'LP', 'MP', 'HP', 'DMG'];
@@ -13,7 +13,7 @@ const cad = v => 'CA$' + (v < 100 ? v.toFixed(2) : Math.round(v));
 const today = () => new Date().toLocaleDateString('en-CA');
 const DAY = 864e5;
 
-export const salesCount = (card, v) => salesOf(card.id, v.key).length;
+export const salesCount = (card, v) => salesOf(card, v).length;
 
 // Small chart: each sale as a dot (hollow = typed by hand), weekly median as a line; prices brought back to NM.
 function chart(sales) {
@@ -45,7 +45,7 @@ const row = (k = 'LP') => `<div class="sale-row">
 // Panel under a version of the card sheet.
 export function salesPanel(card, v) {
   const typed = (getCardState(card.id)?.sales?.[v.key] ?? []).slice().sort((a, b) => b.d.localeCompare(a.d));
-  const all = salesOf(card.id, v.key), since = new Date(Date.now() - 30 * DAY).toLocaleDateString('en-CA');
+  const all = salesOf(card, v), since = new Date(Date.now() - 30 * DAY).toLocaleDateString('en-CA');
   const n30 = all.filter(s => s.d >= since).length, m30 = all.filter(s => s.d >= since && s.m).length;
   return `<div class="sales-panel" data-sales="${esc(v.key)}">
     <div class="sales-head"><span class="small">${n30} vente${n30 > 1 ? 's' : ''} eBay sur 30 jours${m30 ? ` (dont ${m30} saisie${m30 > 1 ? 's' : ''})` : ''}${n30 < 3 ? ' · 3 nécessaires pour la référence eBay' : ''}</span>

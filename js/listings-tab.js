@@ -13,6 +13,7 @@ import { getSetNames } from './api.js';
 import { app, setHeader, esc } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
 import { unseal } from './seal.js';
+import { resetAuctionSales, auctionSalesReady } from './auction-sales.js';
 import { alertsReady, sellerSearch } from './alerts.js';
 
 const SEEN_KEY = 'pokecollect:listings-seen', HIDDEN_KEY = 'pokecollect:listings-hidden';
@@ -23,7 +24,7 @@ const cad = v => v == null ? '—' : 'CA$' + (v < 100 ? v.toFixed(2) : Math.roun
 
 const PASS_KEY = 'pokecollect:ebay-pass';
 export const getListingsPass = () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch { return ''; } };
-export function setListingsPass(p) { try { p ? localStorage.setItem(PASS_KEY, p) : localStorage.removeItem(PASS_KEY); } catch { /* private mode */ } file = null; }
+export function setListingsPass(p) { try { p ? localStorage.setItem(PASS_KEY, p) : localStorage.removeItem(PASS_KEY); } catch { /* private mode */ } file = null; resetAuctionSales(); }
 
 // file.status: ok | nopass (no password on this phone) | bad (wrong password) | none (no file yet)
 let file = null, loading = null;
@@ -160,7 +161,7 @@ function tick() {
 let dataVer = 0;
 const memo = new Map();
 function memoRows(items) {
-  const key = [dataVer, stateRev(), refStatsReady(), (() => { const h = read(HIDDEN_KEY, []); return h.length + ':' + h[h.length - 1]; })(), Math.floor(Date.now() / 30000)].join('|');
+  const key = [dataVer, stateRev(), refStatsReady(), auctionSalesReady(), (() => { const h = read(HIDDEN_KEY, []); return h.length + ':' + h[h.length - 1]; })(), Math.floor(Date.now() / 30000)].join('|');
   const hit = memo.get(items);
   if (hit?.key === key) return hit.out;
   const out = rows(data.byDex, items);

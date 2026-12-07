@@ -7,7 +7,7 @@
 // never printed. Calls per run: 1 token + 1 to 5 searches per Pokémon (eBay default quota: 5,000 calls a day).
 // If eBay fails, existing listings are kept (each for at most 6 hours after it was last read).
 // Usage: node tools/ebay.mjs [--only 255,4] [--fixture file.json]   (fixture = saved search results, no network)
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { seal, unseal } from '../js/seal.js';
 import { indexCards, matchCard, excluded, gradeOf, versionHints, conditionFromApi, conditionFromTitle } from './ebay-match.mjs';
 
@@ -217,6 +217,13 @@ const left = todo.length - read;
 console.log(`État : ${todo.length} annonces (achat immédiat, non gradées) sans état dans le titre à lire chez eBay ; ${read} lues cette fois (${found} avec un état), ${left} restantes`
   + (left ? ` (≈ ${Math.ceil(left / GET_ITEM_MAX / 8 * 10) / 10} jour(s) à 8 mises à jour par jour)` : '') + '.');
 console.log(`Appels eBay : ${searchCalls} recherche + ${calls - searchCalls} getItem = ${calls} pour cette mise à jour (≈ ${calls * 8} par jour à ce rythme).`);
+// Auctions for the Worker to read just before they end (sale prices, js/auction-sales.js): sure card, raw, ending in
+// the next 8 hours. Sent to the Worker's storage by tools/sales-sync.mjs (never published).
+const horizon = new Date(Date.now() + 8 * 3600e3).toISOString();
+const watch = items.filter(x => x.a && !x.g && x.q === 'S' && x.e && x.e > now && x.e < horizon).map(x => ({ i: x.id, e: x.e, c: x.c, h: x.h, k: x.k }));
+await mkdir('tools/.cache', { recursive: true });
+await writeFile('tools/.cache/watch.json', JSON.stringify(watch));
+console.log(`Enchères canadiennes à surveiller (fin dans moins de 8 h) : ${watch.length}.`);
 if (!PASS) { console.log(`::warning::Secret EBAY_DATA_KEY absent : rien n'est enregistré (${calls} appels eBay utilisés).`); process.exit(0); }
 const bytes = await seal({ updated: now, calls, items }, PASS);
 await writeFile(OUT, bytes);

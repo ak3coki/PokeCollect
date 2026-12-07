@@ -16,7 +16,8 @@ const ORIGINS = ['https://ak3coki.github.io', 'http://localhost:8765'];
 const API = 'https://api.ebay.com/buy/browse/v1';
 const UA = 'PokeCollect-personal/1.0 (personal card collection tracker)';
 const CAP_ALERTS = 1150;  // eBay calls a day for alerts (new listings ~864, auctions ending ~200, getItem <= 50)
-const CAP_TOTAL = 1350;   // all Worker calls a day, seller search included (with the collection Action ~2000: under 3,500)
+const CAP_TOTAL = 1350;   // all Worker alert + seller calls a day (with the collection Action ~2000 and SALES_DAY: under 3,500)
+const SALES_DAY = 100;    // getItems calls a day to read the final bid of Canadian auctions (20 auctions per call)
 const AUCTION_EVERY = 15; // minutes between two "auctions ending soon" checks (3 calls each, not during quiet hours)
 const BACKUP_MAX = 5e6;   // bytes, encrypted collection backup (the Worker cannot read it)
 const GET_ITEM_DAY = 50;  // condition read at eBay before an alert, when the title says nothing
@@ -41,12 +42,13 @@ const money = m => m && m.value != null ? Number(m.value) : null;
 
 async function loadState(env) {
   const s = await env.STATE.get('state', 'json') ?? {};
-  if (s.day !== today()) Object.assign(s, { day: today(), calls: 0, getItems: 0, capWarned: false, ntfyFail: 0, ntfyCodes: {} });
-  s.seen ??= {}; s.sent ??= {}; s.wm ??= {}; s.quiet ??= []; s.blocked ??= []; s.failed ??= []; s.ntfyCodes ??= {};
+  if (s.day !== today()) Object.assign(s, { day: today(), calls: 0, getItems: 0, capWarned: false, ntfyFail: 0, ntfyCodes: {}, salesCalls: 0, salesN: 0 });
+  s.seen ??= {}; s.sent ??= {}; s.wm ??= {}; s.quiet ??= []; s.blocked ??= []; s.failed ??= []; s.ntfyCodes ??= {}; s.capd ??= {}; s.salesBuf ??= [];
   // Purge: seen listings after 3 days, notified ones after 30 days (keeps the record small and fast to read).
   const now = Date.now();
   for (const [id, t] of Object.entries(s.seen)) if (now - t > 3 * DAY_MS) delete s.seen[id];
   for (const [id, t] of Object.entries(s.sent)) if (now - t > 30 * DAY_MS) delete s.sent[id];
+  for (const [id, t] of Object.entries(s.capd)) if (now - t > DAY_MS) delete s.capd[id];
   s.blocked = s.blocked.filter(b => now - b.t < 30 * DAY_MS);
   s.failed = (s.failed ?? []).filter(b => now - b.t < 30 * DAY_MS);
   return s;
@@ -186,6 +188,43 @@ function isQuiet(settings) {
   return from < to ? h >= from && h < to : h >= from || h < to;
 }
 
+// ---------- auction sales ----------
+// The collection Action writes to KV "watch" the Canadian auctions (sure card, raw) ending in the next 8 hours:
+// [{ i: item number, e: end, c: card, h: version hints, k: condition from the title }]. Each run, those ending in the
+// next 5 minutes are read in one getItems call (up to 20): last bid + shipping = sale price (a bid placed in the very
+// last seconds is missed: the price is then a little low, which keeps the reference prudent). Kept only with 1 bid
+// or more. Buffered in the state, written once an hour to KV "sales:<time>" (7 days), merged by the Action into
+// data/sales.bin (encrypted). No title, no seller.
+let watchCache = null;
+async function captureSales(env, s, rate, stats) {
+  if ((s.salesCalls ?? 0) < SALES_DAY) {
+    if (!watchCache || Date.now() - watchCache.at > 15 * 60e3) watchCache = { at: Date.now(), list: (await env.STATE.get('watch', 'json')) ?? [] };
+    const now = Date.now();
+    const due = watchCache.list.filter(w => { const end = Date.parse(w.e); return end > now && end <= now + 330e3 && !s.capd[w.i]; }).slice(0, 20);
+    if (due.length) {
+      const tok = await token(env, s);
+      const r = await ebay(tok, `/item/?item_ids=${encodeURIComponent(due.map(w => `v1|${w.i}|0`).join(','))}`);
+      s.salesCalls = (s.salesCalls ?? 0) + 1; stats.calls++;
+      for (const w of due) s.capd[w.i] = now;
+      if (!r.ok) console.log(`Ventes : getItems refusé (HTTP ${r.status}).`);
+      const toCad = m => m && m.value != null ? Number(m.value) * (m.currency === 'USD' ? rate : 1) : null;
+      for (const it of r.ok ? r.d.items ?? [] : []) {
+        const id = String(legacyId(it)), w = due.find(x => String(x.i) === id);
+        const bids = it.bidCount ?? 0, bid = toCad(it.currentBidPrice ?? it.price);
+        if (!w || !bids || bid == null || it.reservePriceMet === false) continue; // reserve not met: no sale
+        const ship = it.shippingOptions?.[0]?.shippingCost, c = conditionFromApi(it.conditionDescriptors);
+        s.salesBuf.push({ i: id, c: w.c, h: w.h ?? [], k: c?.k ?? w.k ?? null, p: Math.round((bid + (toCad(ship) ?? 0)) * 100) / 100,
+          d: w.e.slice(0, 10), b: bids, ...(ship ? {} : { ns: 1 }) });
+        s.salesN = (s.salesN ?? 0) + 1; stats.sales = (stats.sales ?? 0) + 1;
+      }
+    }
+  }
+  if (s.salesBuf.length && (new Date().getUTCMinutes() < 5 || s.salesBuf.length >= 40)) {
+    await env.STATE.put(`sales:${Date.now()}`, JSON.stringify(s.salesBuf), { expirationTtl: 7 * 86400 });
+    s.salesBuf = [];
+  }
+}
+
 // ---------- alerts (cron) ----------
 async function runAlerts(env, when = Date.now()) {
   const s = await loadState(env);
@@ -196,6 +235,7 @@ async function runAlerts(env, when = Date.now()) {
     if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) { console.log('Clés eBay absentes.'); return; }
     const missing = await env.STATE.get('missing', 'json');
     if (!missing) { console.log('Pas encore synchronisé depuis l’app.'); return; }
+    await captureSales(env, s, missing.settings?.rate ?? 1.4, stats).catch(e => console.log(`Ventes : erreur ${String(e.message ?? e).slice(0, 80)}`));
     const sellerCalls = (await env.STATE.get('seller', 'json'))?.[today()] ?? 0;
     if (s.calls >= CAP_ALERTS || s.calls + sellerCalls >= CAP_TOTAL) {
       if (!s.capWarned) { s.capWarned = await notify(env, { title: 'PokeCollect : alertes en pause', message: 'Plafond d’appels eBay du jour atteint. Reprise demain.', tags: ['pause_button'], priority: 2 }); }
@@ -291,7 +331,7 @@ async function runAlerts(env, when = Date.now()) {
     if (ntfyFails) console.log(`ntfy : codes ${Object.entries(ntfyCodes).map(([k, n]) => k + ' x' + n).join(', ')}`);
     s.last = { at: new Date().toISOString(), calls: stats.calls, matched: stats.matched, sent: stats.sent + stats.auctions, err };
     await env.STATE.put('state', JSON.stringify(s)); // the run's only write
-    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.auctions} enchères, ${stats.queued} en attente.`);
+    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.auctions} enchères, ${stats.queued} en attente, ${stats.sales ?? 0} ventes d’enchères lues.`);
   }
 }
 
@@ -393,7 +433,8 @@ export default {
         return json({ day: s.day ?? null, calls: s.day === today() ? s.calls : 0, sellerCalls: seller, cap: CAP_TOTAL,
           syncedAt: m?.at ?? null, cards: m ? Object.keys(m.cards).length : 0, waiting: s.quiet?.length ?? 0,
           last: s.last ?? null, ntfyFail: s.day === today() ? s.ntfyFail ?? 0 : 0, ntfyCodes: s.day === today() ? s.ntfyCodes ?? {} : {},
-          failed: (s.failed ?? []).filter(f => !f.late && Date.now() - f.t < DAY_MS).length }, 200, origin);
+          failed: (s.failed ?? []).filter(f => !f.late && Date.now() - f.t < DAY_MS).length,
+          sales: { calls: s.day === today() ? s.salesCalls ?? 0 : 0, n: s.day === today() ? s.salesN ?? 0 : 0, cap: SALES_DAY } }, 200, origin);
       }
       if (path === '/sync' && req.method === 'POST') {
         // Checked before writing: size (KV values are read every 5 minutes), shape, and numbers only in the settings.

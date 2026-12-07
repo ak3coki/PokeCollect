@@ -14,6 +14,7 @@ import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
 import { renderMarket } from './market-tab.js';
+import './auction-sales.js';
 import { renderListings, updateBadge, getListingsPass, setListingsPass, loadListings } from './listings-tab.js';
 import { backupPass, setBackupPass, lastCloudBackup, cloudReady, backupNow, listBackups, fetchBackup, startAutoBackup, backupGuard, biggerRemote } from './cloud-backup.js';
 import { alertUrl, alertCode, setAlertUrl, setAlertCode, alertsReady, alertStatus, alertTest, alertBlocked, syncAlerts, lastSync, autoSync } from './alerts.js';

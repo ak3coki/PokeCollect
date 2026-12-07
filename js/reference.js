@@ -26,7 +26,7 @@ export const tcgKey = (card, v) => (v.custom ? (v.tcg?.p && v.tcg?.sub ? `${v.tc
 // Sources are plugged in by other modules (typed sales, auctions caught by the Worker).
 const salesSources = [];
 export const addSalesSource = fn => salesSources.push(fn);
-export const salesOf = (cardId, vKey) => salesSources.flatMap(fn => fn(cardId, vKey) ?? []);
+export const salesOf = (card, v) => salesSources.flatMap(fn => fn(card, v) ?? []);
 
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const DAY = 864e5;
@@ -36,7 +36,7 @@ export function reference(card, v, cond = 'LP') {
   const set = getState().settings, coefs = set.conditionCoefficients, rate = set.usdToCad || 1.4;
   const coef = c => coefs[c ?? 'LP'] ?? 0.7;
   const since = new Date(Date.now() - 30 * DAY).toISOString().slice(0, 10);
-  const sales = salesOf(card.id, v.key).filter(s => s.d >= since && s.p > 0);
+  const sales = salesOf(card, v).filter(s => s.d >= since && s.p > 0);
   if (sales.length >= 3) {
     const own = sales.filter(s => (s.k ?? 'LP') === cond);
     const nm = median(sales.map(s => s.p / coef(s.k)));
