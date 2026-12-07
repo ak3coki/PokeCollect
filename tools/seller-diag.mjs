@@ -47,11 +47,14 @@ for (const [n, typed] of sellers.entries()) {
   const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
   const cands = [['tel que tapé sans espaces', typed.replace(/\s+/g, '')], ['minuscules collées', words.join('')], ['avec tirets', words.join('-')],
     ['avec soulignés', words.join('_')], ['avec points', words.join('.')]].filter(([, c], i, a) => a.findIndex(x => x[1] === c) === i);
-  let raw = cands[0][1];
+  let raw = cands[0][1], found = false;
   for (const [label, c] of cands) {
     const r = await search({ q: 'pokemon', filter: filt(c) });
-    console.log(`  orthographe « ${label} » : ${r.total ?? 'erreur HTTP ' + r.status + ' ' + r.err} annonces « pokemon »`);
-    if (r.total > 0) { raw = c; break; }
+    // eBay ignores an unknown seller in the filter (it then returns everybody's listings): count the listings that are
+    // really this seller's (seller.username).
+    const own = r.items.filter(it => (it.seller?.username ?? '').toLowerCase() === c.toLowerCase()).length;
+    console.log(`  orthographe « ${label} » : ${r.total ?? 'erreur HTTP ' + r.status + ' ' + r.err} annonces « pokemon », dont ${own}/${r.items.length} vraiment à ce vendeur`);
+    if (own > 0 && !found) { raw = c; found = true; }
   }
   for (const [label, name] of [['tel que tapé', raw], ['en minuscules', raw.toLowerCase()]]) {
     if (label === 'en minuscules' && name === raw) continue;
