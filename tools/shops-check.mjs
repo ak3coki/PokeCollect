@@ -98,7 +98,7 @@ if (arg('--align')) {
     }
     const ratios = []; let read = 0, vintage = 0;
     for (let page = 1; page <= PAGES; page++) {
-      const d = await get(`${s.url}/collections/${colls[0]}/products.json?limit=250&page=${page}`); await sleep(2500);
+      const d = await get(`${s.url}/collections/${colls[0]}/products.json?limit=250&page=${page}`, true, CA); await sleep(2500);
       const list = d?.products ?? [];
       for (const p of list) {
         read++;

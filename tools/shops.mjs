@@ -114,7 +114,9 @@ function robotsRules(txt) {
 
 async function get(url) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) }).catch(() => null);
+    // Canadian market: GitHub runners are in the US, and a shop with Shopify Markets then answers with its US prices
+    // (Hobbiesville: USD base, CAD converted for Canada). The cookie gives the prices a visitor in Canada sees.
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', Cookie: 'localization=CA; cart_currency=CAD' }, signal: AbortSignal.timeout(30000) }).catch(() => null);
     if (r && r.ok) return { ok: true, d: await r.json().catch(() => null) };
     if (r && (r.status === 429 || r.status === 503) && attempt === 0) { await sleep(30000); continue; }
     return { ok: false, status: r?.status ?? 'réseau' };
