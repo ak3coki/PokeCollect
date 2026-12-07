@@ -10,6 +10,7 @@ import {
   setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings, setManualPrice, setMaxPrice,
 } from './store.js';
 import { loadListings, listingCount } from './listings-tab.js';
+import { reference, loadRefStats, refStatsReady } from './reference.js';
 import { loadBulba, refreshBulba } from './bulba.js';
 import { linkItem } from './resolve.js';
 import { searchText, ebayQuery, gradedQuery, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
@@ -463,6 +464,15 @@ function buySection(card) {
 const openDetail = id => openCardSheet(cards.find(c => c.id === id), () => { drawFilters(); drawGrid(); });
 
 // Card sheet, from any tab. onClose: redraw what the sheet may have changed.
+// Reference price of a version (js/reference.js) and its source, for my card's condition (else LP).
+function refLine(card, v, o) {
+  const cond = o && o.condition && o.condition !== 'GRADED' ? o.condition : 'LP';
+  const r = reference(card, v, cond);
+  if (!r) return '';
+  const rate = getState().settings.usdToCad || 1.4;
+  return `<div class="ref-line small"><span>Référence ${cond} <b>${money(r.cad / rate)}</b></span> <span class="muted">· ${esc(r.src)}</span>${r.thin ? ' <span class="tag li-suspect">Peu de données</span>' : ''}</div>`;
+}
+
 export async function openCardSheet(card, onClose) {
   const id = card.id;
   if (!Object.keys(setNames).length) setNames = await getSetNames().catch(() => ({}));
@@ -487,6 +497,7 @@ export async function openCardSheet(card, onClose) {
   const rate = currency === 'CAD' ? usdToCad : 1;
   pressInfo(body, '.variant-row label', el => [card, versionsOf(card).find(v => v.key === el.querySelector('input').dataset.variant)]);
 
+  if (!refStatsReady()) loadRefStats().then(() => { if (sheet.isConnected) render(); });
   const render = () => {
     const owned = getCardState(id)?.variants ?? {};
     body.innerHTML = `
@@ -509,6 +520,7 @@ export async function openCardSheet(card, onClose) {
               ? `<button class="icon-mini" data-remove-custom="${esc(v.key)}" aria-label="Supprimer">🗑</button>`
               : `<button class="icon-mini" data-hide-v="${esc(v.key)}" aria-label="${hiddenV ? 'Réafficher' : 'Masquer'}">${hiddenV ? '↺' : '⊘'}</button>`}
           </div>
+          ${refLine(card, v, o)}
           ${v.bulba ? `<div class="bulba-note muted small">Bulbapedia : ${esc(v.bulba.note)}</div>` : ''}
           ${info?.source === 'TCGplayer' ? '' : `<label class="manual-price muted small">Prix manuel (${currency})
             <input type="number" inputmode="decimal" min="0" step="0.01" data-manual="${esc(v.key)}"

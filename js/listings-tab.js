@@ -4,6 +4,8 @@
 // unclear -> "version à confirmer". Listings of versions I own are left out.
 import { getState, getCardState, isOwned, updateSettings, stateRev } from './store.js';
 import { visibleVersions, tierOfVersion, priceUSD } from './collection.js';
+import { reference, refStatsReady, loadRefStats } from './reference.js';
+loadRefStats();
 import { versionOf, assess } from './listing-match.js';
 import { loadAllCards } from './allcards.js';
 import { getPokemon } from './data.js';
@@ -61,10 +63,11 @@ function rows(byDex, items = file?.items ?? []) {
     if (!shown(card, v, versions)) continue;
     const toCad = x => x == null ? null : l.cur === 'USD' ? x * rate : x;
     const total = toCad(l.p) + (toCad(l.s) ?? 0);
-    const usd = v && !l.g ? priceUSD(card, v) : null;
-    const tcg = usd == null ? null : usd * rate;
+    // Reference (js/reference.js): eBay sales, else TCGplayer 30-day median, prudent one when "peu de données".
+    const rf = v && !l.g ? reference(card, v, l.k ?? 'LP') : null;
+    const tcg = rf ? rf.cad / (coefs[l.k ?? 'LP'] ?? 0.7) : null;
     const a = assess({ total, tcg, cond: l.k, coefs, dealPct: s.dealPct, auction: !!l.a, graded: !!l.g, versionKnown: !!v, maxCAD: getCardState(card.id)?.maxCAD });
-    out.push({ l, card, v, base, total, tcg, ...a,
+    out.push({ l, card, v, base, total, tcg, rf, ...a,
       tier: tierOfVersion(card, v ?? versions.find(x => !isOwned(card.id, x.key))) });
   }
   return out;
@@ -157,7 +160,7 @@ function tick() {
 let dataVer = 0;
 const memo = new Map();
 function memoRows(items) {
-  const key = [dataVer, stateRev(), (() => { const h = read(HIDDEN_KEY, []); return h.length + ':' + h[h.length - 1]; })(), Math.floor(Date.now() / 30000)].join('|');
+  const key = [dataVer, stateRev(), refStatsReady(), (() => { const h = read(HIDDEN_KEY, []); return h.length + ':' + h[h.length - 1]; })(), Math.floor(Date.now() / 30000)].join('|');
   const hit = memo.get(items);
   if (hit?.key === key) return hit.out;
   const out = rows(data.byDex, items);
@@ -273,14 +276,15 @@ function row(r, i) {
     isNew ? '<span class="tag li-new">Nouveau</span>' : '',
     r.deal ? '<span class="tag li-deal">Bonne affaire</span>' : '',
     r.suspect ? '<span class="tag li-suspect">Écart suspect, à vérifier</span>' : '',
+    r.rf?.thin ? '<span class="tag li-suspect">Peu de données</span>' : '',
     l.g ? `<span class="tag li-graded">Gradée ${esc(l.g === 'Gradée' ? '' : l.g)}</span>`
       : l.k ? `<span class="tag li-cond">${l.k} · ${l.ks === 'a' ? 'eBay' : 'titre'}</span>` : '<span class="tag li-cond li-unk">État non précisé</span>',
   ].join('');
   const diff = r.diff == null || l.a ? '' : ` <span class="${r.diff <= 0 ? 'up' : 'down'}">${r.diff > 0 ? '+' : ''}${Math.round(r.diff)} %</span>`;
   const ref = l.g ? '<span class="muted">Gradée : pas comparée au prix raw</span>'
     : !r.v ? '<span class="muted">Version à confirmer : pas de comparaison</span>'
-    : r.tcg == null ? '<span class="muted">Pas de prix TCGplayer</span>'
-    : `${l.a ? 'Repère ' : ''}TCGplayer ${cad(r.tcg)} × ${pct} % (${l.k ? r.cond : 'LP par prudence'}) = <b>${cad(r.ref)}</b>${diff}`;
+    : r.tcg == null ? '<span class="muted">Pas de prix de référence</span>'
+    : `${l.a ? 'Repère ' : ''}${cad(r.tcg)} NM × ${pct} % (${l.k ? r.cond : 'LP par prudence'}) = <b>${cad(r.ref)}</b>${diff}<br><span class="muted small">${esc(r.rf.src)}</span>`;
   const price = l.a ? `Mise actuelle <b>${cad(r.total)}</b>` : `<b>${cad(r.total)}</b>`;
   const bids = l.a ? [l.b != null ? `${l.b} enchère${l.b > 1 ? 's' : ''}` : '', l.bt ? `mise vue ${ago(l.bt)}` : ''].filter(Boolean).join(' · ') : '';
   return `<div class="li-row">
