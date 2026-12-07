@@ -13,7 +13,7 @@ setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')
 const missing = JSON.parse(await readFile(process.argv[2], 'utf8'));
 // TCGplayer series of a version when the app has not re-synced yet (older payload without it): data/tcgcsv/.
 const tcg = {};
-for (const f of await (await import('node:fs/promises')).readdir('data/tcgcsv')) if (/^d+.json$/.test(f)) Object.assign(tcg, JSON.parse(await readFile('data/tcgcsv/' + f, 'utf8')).cards);
+for (const f of await (await import('node:fs/promises')).readdir('data/tcgcsv')) if (/^\d+\.json$/.test(f)) Object.assign(tcg, JSON.parse(await readFile('data/tcgcsv/' + f, 'utf8')).cards);
 const keyOf = (cardId, v) => { const c = tcg[cardId]; if (!c) return null; if (!v.custom) return c.ref?.[v.key] ?? null;
   const t = (c.versions ?? []).find(x => 'b:' + x.sig === v.key || x.sig === v.key); return t?.p && t?.sub ? `${t.p}|${t.sub}` : null; };
 const st = JSON.parse(await readFile('data/ref-stats.json', 'utf8')).s;
