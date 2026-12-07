@@ -22,7 +22,7 @@ const settings = missing.settings ?? {}, coefs = settings.coefs ?? { NM: 1, LP: 
 const pct = settings.pct ?? 25, min = settings.min ?? 20, rate = settings.rate ?? 1.4;
 const since = new Date(Date.now() - 7 * 864e5).toISOString();
 const n = { listings: 0, mine: 0, old: 0, ok: 0, check: 0, blocked: 0, oldAlsoNew: 0, newOnly: 0 };
-const why = {};
+const why = {}, chg = {};
 for (const x of file.items ?? []) {
   if ((x.f ?? '') < since || x.g) continue;
   n.listings++;
@@ -36,6 +36,10 @@ for (const x of file.items ?? []) {
   const e = { v, total: toCad(x.p) + toCad(x.s), k: x.k, auction: !!x.a };
   const L = levels(e, st, settings, coefs, pct, min);
   if (!L) continue;
+  // Previous prudent rule (condition coefficient also applied to the cheapest TCGplayer listing), for comparison.
+  const x0 = v.k ? st[v.k] : null, c0 = coefs[x.k ?? 'LP'] ?? 0.7;
+  const P = x0 ? levels(e, { [v.k]: [x0[0], x0[1] == null ? null : Math.round(x0[1] * c0), x0[2]] }, settings, coefs, pct, min) : L;
+  if ((P?.lvl ?? '-') !== (L.lvl ?? '-')) { const t = (P?.lvl ?? 'aucune') + ' -> ' + (L.lvl ?? 'aucune'); chg[t] = (chg[t] ?? 0) + 1; }
   if (L.oldOk) n.old++;
   if (L.lvl === 'ok') n.ok++;
   if (L.lvl === 'check') n.check++;
@@ -48,3 +52,5 @@ console.log(`Ancienne règle : ${n.old} alertes`);
 console.log(`Nouvelles règles : ${n.ok} « affaire fiable », ${n.check} « à vérifier » (dont ${n.newOnly} que l'ancienne règle n'envoyait pas)`);
 console.log(`Bloquées (ancienne règle oui, nouvelle non) : ${n.blocked}`);
 for (const [w, c] of Object.entries(why)) console.log(`  ${c} × ${w}`);
+console.log('Changements dus au prix bas sans coefficient d’état :');
+for (const [t, c] of Object.entries(chg)) console.log(`  ${c} × ${t}`);

@@ -6,7 +6,8 @@
 //   3. Else today's known price (TCGplayer, manual, Dex) x condition.
 // "Peu de données": fewer than 3 eBay sales and a fragile TCGplayer price (cheapest listing 40 % or more under the
 // market, price changed fewer than 6 times in 90 days, or frozen for 14 days). Then the prudent reference is used to
-// judge a listing: lowest of today's market, the 30-day median and the cheapest TCGplayer listing.
+// judge a listing: lowest of today's market x condition, the 30-day median x condition and the cheapest TCGplayer
+// listing (any condition already: no condition coefficient on it).
 import { getState } from './store.js';
 import { priceInfo } from './collection.js';
 
@@ -22,7 +23,7 @@ export const refStatsReady = () => stats != null;
 export const tcgKey = (card, v) => (v.custom ? (v.tcg?.p && v.tcg?.sub ? `${v.tcg.p}|${v.tcg.sub}` : null) : card.tcg?.ref?.[v.key]) ?? null;
 
 // eBay sales of a version: [{ p: total CA$, k: condition, d: 'YYYY-MM-DD', m: 1 if typed by hand }].
-// Sources are plugged in later (typed sales, auctions caught by the Worker).
+// Sources are plugged in by other modules (typed sales, auctions caught by the Worker).
 const salesSources = [];
 export const addSalesSource = fn => salesSources.push(fn);
 export const salesOf = (cardId, vKey) => salesSources.flatMap(fn => fn(cardId, vKey) ?? []);
@@ -41,7 +42,8 @@ export function reference(card, v, cond = 'LP') {
     const nm = median(sales.map(s => s.p / coef(s.k)));
     const cad = own.length >= 3 ? median(own.map(s => s.p)) : nm * coef(cond);
     const manual = sales.filter(s => s.m).length;
-    return { cad, nm, n: sales.length, manual, thin: false, src: `eBay vendus · ${sales.length} ventes${manual ? ` (dont ${manual} saisie${manual > 1 ? 's' : ''})` : ''}` };
+    return { cad, nm, n: sales.length, manual, thin: false,
+      src: 'eBay vendus · ' + sales.length + ' ventes' + (manual ? ` (dont ${manual} saisie${manual > 1 ? 's' : ''})` : '') };
   }
   const info = priceInfo(card, v), x = stats?.[tcgKey(card, v)];
   const today = info?.usd ?? null;
@@ -49,9 +51,10 @@ export function reference(card, v, cond = 'LP') {
     const med = x[0] / 100, lo = x[1] != null ? x[1] / 100 : null, fragile = !!x[2];
     const nm = med * rate;
     if (!fragile) return { cad: nm * coef(cond), nm, n: sales.length, thin: false, src: 'TCGplayer médiane 30 j' };
-    const p = Math.min(today ?? med, med, lo ?? Infinity) * rate;
-    return { cad: p * coef(cond), nm: p, median: nm, prudent: p, n: sales.length, thin: true,
-      src: `réf. prudente (${p === (lo ?? -1) * rate ? 'annonce TCGplayer la moins chère' : 'TCGplayer'}) · médiane 30 j ${nm.toFixed(2)} CA$` };
+    const c = coef(cond), byCond = Math.min(today ?? med, med) * rate * c, low = lo != null ? lo * rate : Infinity;
+    const cad = Math.min(byCond, low);
+    return { cad, nm: cad / c, median: nm, prudent: cad, n: sales.length, thin: true,
+      src: 'réf. prudente (' + (cad === low ? 'annonce TCGplayer la moins chère, tous états' : 'TCGplayer × état') + ') · médiane 30 j NM ' + nm.toFixed(2) + ' CA$' };
   }
   if (today == null) return null;
   return { cad: today * rate * coef(cond), nm: today * rate, n: sales.length, thin: false,

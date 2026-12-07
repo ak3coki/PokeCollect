@@ -28,9 +28,12 @@ export function levels(e, st, settings, coefs, pct, min) {
     if (a.deal && a.ref >= min) return { lvl: 'ok', a, src: 'TCGplayer médiane 30 j', oldOk, old };
     return { lvl: null, a, oldOk, old, why: a.suspect ? 'trop bas pour être vrai (−80 % ou plus)' : `médiane 30 j TCGplayer plus basse : réf. ${cad(a.ref)}` };
   }
-  const p = Math.min(usd, med, lo ?? Infinity);
-  const src = !x ? 'prix du jour, sans historique' : p === lo ? 'annonce TCGplayer la moins chère' : p === med ? 'TCGplayer médiane 30 j' : 'TCGplayer du jour';
-  const a = judgeAt(e, p * rate, coefs, pct);
+  // The cheapest TCGplayer listing is any condition (product-level price, no condition): no condition coefficient on it.
+  const coef = coefs[e.k ?? 'LP'] ?? 0.7;
+  const cands = [[usd * rate * coef, 'TCGplayer du jour'], [med * rate * coef, 'TCGplayer médiane 30 j'], ...(lo != null ? [[lo * rate, 'annonce TCGplayer la moins chère, tous états']] : [])];
+  const [refCad, src0] = cands.reduce((m, c) => c[0] < m[0] ? c : m);
+  const src = !x ? 'prix du jour, sans historique' : src0;
+  const a = judgeAt(e, refCad / coef, coefs, pct);
   if (a.deal && a.ref - e.total >= gap && e.total >= floor) return { lvl: 'check', a, src, oldOk, old };
   const why = a.suspect ? 'trop bas pour être vrai (−80 % ou plus)'
     : !a.deal ? `marché mince : au-dessus de la réf. prudente ${cad(a.ref)} (${src})`

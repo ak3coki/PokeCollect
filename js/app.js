@@ -423,12 +423,12 @@ function renderSettings() {
       const { items, failed = [] } = await alertBlocked();
       const fail = failed.length ? `<p class="small"><b>Pas pu être envoyées par ntfy</b></p>` + failed.map(b => `<div class="al-blocked">
           <a href="${esc(b.u)}" target="_blank" rel="noopener"><b>${esc(b.c)}</b> · ${esc(b.v)}</a>
-          <div class="small">${new Date(b.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · CA${b.p}</div>
+          <div class="small">${new Date(b.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · CA$${b.p}</div>
           <div class="small muted">${esc(b.why)} · ${b.late ? 'envoyée plus tard dans un récapitulatif' : 'pas encore envoyée'}</div></div>`).join('') + '<p class="small"><b>Non envoyées par choix (règles)</b></p>' : '';
       box.innerHTML = fail + (!items.length ? '<p class="muted small">Aucune : toutes les annonces que l’ancienne règle aurait signalées ont été notifiées.</p>'
         : `<p class="muted small">Annonces que l’ancienne règle (prix TCGplayer du jour) aurait notifiées, avec la raison du non-envoi.</p>` + items.map(b => `<div class="al-blocked">
           <a href="https://www.ebay.ca/itm/${esc(b.id)}" target="_blank" rel="noopener"><b>${esc(b.c)}</b> · ${esc(b.v)}</a>
-          <div class="small">${new Date(b.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · ${b.a ? 'enchère · ' : ''}${esc(b.k ?? 'état ?')} · CA${b.p} (ancienne réf. CA${Math.round(b.o)})</div>
+          <div class="small">${new Date(b.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · ${b.a ? 'enchère · ' : ''}${esc(b.k ?? 'état ?')} · CA$${b.p} (ancienne réf. CA$${Math.round(b.o)})</div>
           <div class="small muted">${esc(b.why ?? '')}</div></div>`).join(''));
     } catch (err) { box.innerHTML = `<p class="small">✗ ${esc(err.message)}</p>`; }
   };
