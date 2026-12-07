@@ -11,7 +11,7 @@ import { tokensOf, signature, reverseTwin } from './bulba-parse.js';
 // Titles to drop: lots, fakes, non-English cards, sealed products, accessories, multi-card "pick" listings.
 const EXCLUDE = [
   /\blots?\b|\bbundle\b|\bcollection of\b|\bx\s?\d{2,}\b|\b\d{2,}\s?x\b/i,
-  /\bproxy\b|\bcustom\b|\borica\b|\bfake\b|\breplica\b|\bunofficial\b|\bfan ?made\b|\bmetal card\b|\b24k\b|\bgold (?:plated|foil card)\b/i,
+  /\bproxy\b|\bcustom\b|\borica\b|\bfake\b|\breplica\b|\bunofficial\b|\bfan ?made\b|\bmetal card\b|\bjumbo\b|\boversized?\b|\b24k\b|\bgold (?:plated|foil card)\b/i,
   /japan(?:ese)?|\bjp\b|\bjpn\b|korean|\bkor\b|chinese|\bchn\b|\bthai\b|indonesian|german|deutsch|french|fran[cç]ais|italian|italiano|spanish|espa[nñ]ol|portugu[eê]se?/i,
   /\bsealed\b|\bbooster\b|\betb\b|elite trainer|\bblister\b|\btins?\b(?! promo)|\bbox set\b|\bfactory\b/i,
   /\bsleeves?\b|\bbinder\b|\bplaymat\b|\bsticker\b|\bcoin\b|\bpin\b|\bfigure\b|\bplush\b|\bcode card\b|\bonline code\b|\btcg live\b|\bdigital\b/i,
@@ -107,7 +107,12 @@ export function matchCard(title, pokemonName, index) {
   if (fulls.length > 1) return null; // several cards in one listing
   const byFull = pick(index.filter(c => c.full && fulls.includes(c.full)));
   if (byFull.length === 1) return { id: byFull[0], q: 'S' };
-  if (byFull.length > 1) return null; // two of this Pokémon's cards named: several cards or ambiguous
+  if (byFull.length > 1) { // same number in two sets ("4/102" Base Set and Base Set Shadowless): the set named in the title, longest name
+    const named = index.filter(c => c.full && fulls.includes(c.full) && c.setRe.test(t));
+    const longest = Math.max(0, ...named.map(c => c.set.length));
+    const best = pick(named.filter(c => c.set.length === longest));
+    return best.length === 1 ? { id: best[0], q: 'S' } : null; // else: several cards or ambiguous
+  }
   const byPromo = pick(index.filter(c => c.promo?.test(t)));
   if (byPromo.length === 1) return { id: byPromo[0], q: 'S' };
   if (byPromo.length > 1 || fulls.length) return null; // a full number of another card/Pokémon: not ours

@@ -471,7 +471,7 @@ export default {
         const body = JSON.parse(text);
         const okCard = c => c && typeof c.name === 'string' && c.name.length < 200 && Array.isArray(c.v) && c.v.length < 100
           && c.v.every(v => Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && (v[4] == null || typeof v[4] === 'number') && (v[5] == null || (typeof v[5] === 'string' && v[5].length < 40))
-          && (v[6] == null || (Array.isArray(v[6]) && v[6].length <= 60 && v[6].every(x => Array.isArray(x) && typeof x[0] === 'number' && x[0] > 0 && x[0] < 1e6 && (x[1] == null || ['NM', 'LP', 'MP', 'HP', 'DMG'].includes(x[1])) && typeof x[2] === 'string' && /^d{4}-dd-dd$/.test(x[2])))));
+          && (v[6] == null || (Array.isArray(v[6]) && v[6].length <= 60 && v[6].every(x => Array.isArray(x) && typeof x[0] === 'number' && x[0] > 0 && x[0] < 1e6 && (x[1] == null || ['NM', 'LP', 'MP', 'HP', 'DMG'].includes(x[1])) && typeof x[2] === 'string' && /^\d{4}-\d\d-\d\d$/.test(x[2])))));
         if (!body || typeof body.cards !== 'object' || Array.isArray(body.cards) || Object.keys(body.cards).length > 5000
           || !Object.values(body.cards).every(okCard)) return json({ error: 'Données invalides.' }, 400, origin);
         const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : undefined;
