@@ -1,0 +1,24 @@
+# Shops report: opportunities per week and shop, prices that do not follow TCGplayer. Numbers and public shop names.
+name: Shops report
+on:
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get current data (data branch)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/data-branch.sh pull
+      - name: Report
+        env:
+          EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
+        run: node tools/shops-report.mjs

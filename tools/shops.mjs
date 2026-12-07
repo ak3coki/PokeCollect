@@ -77,8 +77,8 @@ function matchProduct(product) {
   }
   return null;
 }
-// Shop condition names: the usual ones, plus "Slightly Played" (= LP), "Played" alone (= MP), "Excellent" (= LP).
-const shopCond = s => /slightly played|\bsp\b/i.test(s) ? 'LP' : /(?<!lightly |moderately |heavily |slightly )\bplayed\b/i.test(s) && !/near mint/i.test(s) ? 'MP' : conditionFromTitle(s)?.k ?? null;
+// Shop condition names: the usual ones, plus "Slightly Played" (= LP), "Played" alone and Face to Face "PL" (= MP, prudent).
+const shopCond = s => /^\s*pl\s*$/i.test(s) ? 'MP' : /slightly played|\bsp\b/i.test(s) ? 'LP' : /(?<!lightly |moderately |heavily |slightly )\bplayed\b/i.test(s) && !/near mint/i.test(s) ? 'MP' : conditionFromTitle(s)?.k ?? null;
 function identify(product, m, variant) {
   const vt = variant.title === 'Default Title' ? '' : variant.title ?? '';
   const h = versionHints(`${product.title} ${printing(vt)}`);
@@ -134,11 +134,29 @@ const mktIdx = new Map(mkt.dates.map((d, i) => [dayN(d), i]));
 const tcgAt = (key, n) => { const a = mkt.s[key]; if (!a) return null; for (let k = 0; k < 10; k++) { const i = mktIdx.get(n - k); if (i != null && a[i] != null) return a[i]; } return null; };
 const tN = dayN(today);
 
+// ---- report figures (tools/shops-report.mjs) ----
+// Opportunity: in stock, delivered price 30 % or more under the TCGplayer reference (30-day median x condition, prudent
+// when fragile), first day seen kept in hist.opp. Price that does not follow TCGplayer: TCGplayer moved 10 % or more
+// since the offer was first seen, shop price unchanged since then.
+hist.opp ??= {};
+const rate = settings.rate ?? 1.4;
+function track(st, key, shop, id, price, hv, tcgNow) {
+  const big = id.pk ? bigByPid.get(id.pk)?.v?.[id.sub] : null;
+  const x = id.c ? refStats[id.tk] : big ? [big[1], big[2], big[3]] : null;
+  const mk = id.c ? (tcgNow != null ? tcgNow / 100 : null) : big ? big[0] / 100 : null; // market price today, US $
+  if (x) {
+    const c = coefs[id.k ?? 'LP'] ?? 0.7, med = x[0] / 100, lo = x[1] != null ? x[1] / 100 : Infinity;
+    const ref = x[2] ? Math.min(Math.min(mk ?? med, med) * rate * c, lo * rate) : med * rate * c;
+    if (delivered(price, shop).total <= 0.7 * ref) { st.opp30++; hist.opp[key] ??= today; }
+  }
+  if (hv[3] && tcgNow && Math.abs(tcgNow / hv[3] - 1) >= 0.1) { st.moved++; if (hv[1] === hv[2]) st.stuck++; }
+}
+
 // ---- crawl ----
 const items = [], alerts = [], report = {};
 const keptShops = new Set();
 for (const shop of shops) {
-  const st = { pages: 0, products: 0, variants: 0, inStock: 0, matched: 0, noCond: 0, err: null };
+  const st = { pages: 0, products: 0, variants: 0, inStock: 0, matched: 0, noCond: 0, opp30: 0, moved: 0, stuck: 0, err: null };
   report[shop.id] = st;
   const robots = robotsRules(await fetch(shop.url + '/robots.txt', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.text() : '').catch(() => ''));
   const pause = Math.max(PAUSE, (robots.delay ?? 0) * 1000);
@@ -178,6 +196,7 @@ for (const shop of shops) {
           hist.v[key] = hv;
           if (!v.available) continue;
           st.inStock++;
+          track(st, key, shop, id, price, hv, tcgNow);
           // "Prix pas à jour": same price for 60 days or more while TCGplayer rose 30 % or more since that day.
           let up = null;
           if (id.tk && tN - hv[1] >= 60) { const then = tcgAt(id.tk, hv[1]); if (then && tcgNow) { const pct = Math.round((tcgNow - then) / then * 100); if (pct >= 30) up = pct; } }
@@ -216,8 +235,9 @@ const carried = prevApp.items.filter(x => !keptShops.has(x.s) && shops.some(s =>
 const all = [...items, ...carried];
 // History kept 180 days after a price was last set.
 for (const [k, v] of Object.entries(hist.v)) if (tN - v[1] > 180 && !v[5]) delete hist.v[k];
+for (const [k, d] of Object.entries(hist.opp)) if (tN - dayN(d) > 60) delete hist.opp[k];
 // Weekly stats for the report (opportunities 30 % or more under the reference are counted by the report script).
-hist.stats[today] = Object.fromEntries(Object.entries(report).map(([id, s]) => [id, [s.products, s.matched, s.inStock]]));
+hist.stats[today] = Object.fromEntries(Object.entries(report).map(([id, s]) => [id, [s.products, s.matched, s.inStock, s.opp30, s.moved, s.stuck]]));
 
 await writeFile('data/shops.bin', await seal({ updated: new Date().toISOString(), report, items: all }, PASS));
 await writeFile('data/shops-hist.bin', await seal(hist, PASS));
