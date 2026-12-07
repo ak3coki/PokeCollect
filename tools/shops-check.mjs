@@ -84,17 +84,27 @@ if (arg('--price')) {
 
 if (arg('--align')) {
   console.log('\nBoutique · produits lus · cartes comparées (NM) · à ±5 % du market × 1,40 · ratio habituel prix/market · à ±5 % de ce ratio');
-  for (const id of arg('--align').split(',')) {
+  const forced = {};
+  for (const raw of arg('--align').split(',')) {
+    const [id, h] = raw.split(':'); if (h) forced[id] = h;
     const s = shopOf(id);
     let colls = s.coll ?? [];
     const robots = await fetch(s.url + '/robots.txt', { headers: { 'User-Agent': UA } }).then(r => r.ok ? r.text() : '').catch(() => '');
     if (/Disallow:\s*\/collections\/?\s*$|Disallow:\s*\/\*?products\.json/im.test(robots)) { console.log(`${s.name} · interdit par robots.txt`); continue; }
     let total = null;
+    if (forced[id]) colls = [forced[id]];
     if (!colls.length) {
       const c = await get(`${s.url}/collections.json?limit=250`); await sleep(2500);
-      const pk = (c?.collections ?? []).filter(x => /pok/i.test(x.handle + x.title) && /single|unit|carte/i.test(x.handle + ' ' + x.title)).sort((a, b) => (b.products_count ?? 0) - (a.products_count ?? 0));
-      colls = pk.slice(0, 1).map(x => x.handle); total = pk[0]?.products_count ?? null;
-      if (!colls.length) { console.log(`${s.name} · pas de collection Pokémon à l’unité lisible`); continue; }
+      if (!c) {
+        const p = await get(`${s.url}/products.json?limit=1`); await sleep(2500);
+        console.log(`${s.name} · ${p ? 'collections.json fermé (Shopify)' : 'pas de JSON Shopify public'}`); continue;
+      }
+      const all = (c.collections ?? []).filter(x => /pok/i.test(x.handle + x.title)).sort((a, b) => (b.products_count ?? 0) - (a.products_count ?? 0));
+      const pk = all.filter(x => /single|unit|carte|card/i.test(x.handle + ' ' + x.title));
+      const best = pk[0] ?? all[0];
+      if (!best) { console.log(`${s.name} · aucune collection Pokémon (${(c.collections ?? []).length} collections : ${(c.collections ?? []).slice(0, 8).map(x => x.handle).join(', ')})`); continue; }
+      colls = [best.handle]; total = best.products_count ?? null;
+      console.log(`${s.name} · collection choisie ${best.handle} (autres : ${all.slice(0, 5).map(x => x.handle + ' ' + (x.products_count ?? '?')).join(', ')})`);
     }
     const ratios = []; let read = 0, vintage = 0;
     for (let page = 1; page <= PAGES; page++) {
