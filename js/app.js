@@ -367,6 +367,7 @@ function renderSettings() {
       + (st.ntfyFail ? ` · ${st.ntfyFail} envoi${st.ntfyFail > 1 ? 's' : ''} refusé${st.ntfyFail > 1 ? 's' : ''} par ntfy aujourd’hui (codes : ${Object.entries(st.ntfyCodes ?? {}).map(([k, n]) => k + ' ×' + n).join(', ') || '?'})` : '')
       + (st.failed ? ` · ⚠️ ${st.failed} alerte${st.failed > 1 ? 's' : ''} pas encore arrivée${st.failed > 1 ? 's' : ''} (voir le journal)` : '')
       + (st.waiting ? ` · ${st.waiting} alerte${st.waiting > 1 ? 's' : ''} en attente` : '')
+      + (st.sales ? ` · enchères vendues lues aujourd’hui : ${st.sales.n} (${st.sales.calls} / ${st.sales.cap} appels)` : '')
       + (st.last?.err ? ` · dernière erreur : ${esc(st.last.err)}` : '');
   }).catch(err => { const el = document.getElementById('al-health'); if (el) el.textContent = '⚠️ Worker : ' + err.message; });
 
