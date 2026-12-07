@@ -39,10 +39,12 @@ export function shopList(mine = []) {
 }
 
 // Delivered price of one card bought alone (CA$): shipping unless free from the threshold or picked up.
-export function delivered(price, shop) {
+// Unknown shipping: a prudent estimate (settings.shopShip, 10 CA$ by default) is added, est: true ("port estimé").
+export const SHIP_DEFAULT = 10;
+export function delivered(price, shop, def = SHIP_DEFAULT) {
   if (shop.pickOn && shop.pick) return { total: price, ship: 0, known: true };
   if (shop.free != null && price >= shop.free) return { total: price, ship: 0, known: true };
-  if (shop.ship == null) return { total: price, ship: null, known: false };
+  if (shop.ship == null) return { total: price + def, ship: def, known: false, est: true };
   return { total: price + shop.ship, ship: shop.ship, known: true };
 }
 

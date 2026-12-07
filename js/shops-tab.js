@@ -12,7 +12,7 @@ import { loadAllCards } from './allcards.js';
 import { getSetNames } from './api.js';
 import { app, setHeader, esc } from './ui.js';
 import { unseal } from './seal.js';
-import { shopList, delivered, parseShopUrl, DEFAULT_SHOPS } from './shops-list.js';
+import { shopList, delivered, parseShopUrl, DEFAULT_SHOPS, SHIP_DEFAULT } from './shops-list.js';
 import { autoSync } from './alerts.js';
 import { openCardSheet } from './pokemon-page.js';
 loadRefStats();
@@ -36,6 +36,8 @@ function loadShops() {
 
 const shops = () => shopList(getState().settings.shops ?? []);
 const days = n => Math.floor(Date.now() / 864e5) - n;
+// « lu il y a 3 h » from the time the shop was read.
+const ago = iso => { if (!iso) return ''; const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 60 ? 'lu il y a ' + m + ' min' : m < 2880 ? 'lu il y a ' + Math.round(m / 60) + ' h' : 'lu il y a ' + Math.round(m / 1440) + ' j'; };
 
 // Offers with card, version, delivered price, reference, gap.
 let memo = null;
@@ -48,7 +50,7 @@ function rows() {
   for (const l of file?.items ?? []) {
     const shop = byId.get(l.s);
     if (!shop || !shop.on) continue;
-    const dl = delivered(l.p, shop), cond = l.k ?? 'LP';
+    const dl = delivered(l.p, shop, s.shopShip ?? SHIP_DEFAULT), cond = l.k ?? 'LP';
     let card = null, v = null, versions = null, rf = null, missing = false, mine = false;
     if (l.c) {
       card = cardById.get(l.c);
@@ -61,7 +63,10 @@ function rows() {
     } else if (l.rv) rf = statsRef([l.rv[1], l.rv[2], l.rv[3]], l.rv[0] / 100, cond);
     const tcg = rf ? rf.cad / (coefs[cond] ?? 0.7) : null;
     const a = assess({ total: dl.total, tcg, cond: l.k, coefs, dealPct: s.dealPct, auction: false, graded: false, versionKnown: !!rf, maxCAD: card ? getCardState(card.id)?.maxCAD : null });
-    out.push({ l, shop, dl, card, v, rf, missing, mine, ...a });
+    // « Bonne affaire »: same levels as the alerts: delivered price (prudent shipping when unknown) at least alertPct %
+    // under the reference and at least alertMin CA$ under it.
+    const deal = !a.suspect && a.diff != null && a.diff <= -(s.alertPct ?? 25) && a.ref - dl.total >= (s.alertMin ?? 20);
+    out.push({ l, shop, dl, card, v, rf, missing, mine, ...a, deal });
   }
   memo = { key, out };
   return out;
@@ -130,7 +135,7 @@ function row(r) {
   const diff = r.diff == null ? '' : ` <span class="${r.diff <= 0 ? 'up' : 'down'}">${r.diff > 0 ? '+' : ''}${Math.round(r.diff)} %</span>`;
   const ref = !rf ? '<span class="muted">Pas de référence (version à confirmer ou sans prix)</span>'
     : `Référence ${l.k ?? 'LP par prudence'} <b>${cad(r.ref)}</b>${diff}<br><span class="muted small">${esc(rf.src)}</span>`;
-  const ship = shop.pickOn && shop.pick ? ' <small class="muted">retrait en magasin</small>' : !dl.known ? ' <small class="muted">+ port ?</small>'
+  const ship = shop.pickOn && shop.pick ? ' <small class="muted">retrait en magasin</small>' : dl.est ? ` <small class="muted">(dont ${cad(dl.ship)} de port estimé)</small>`
     : dl.ship ? ` <small class="muted">(dont ${cad(dl.ship)} de port)</small>` : ' <small class="muted">port gratuit</small>';
   return `<div class="li-row"><a class="li-main" href="${esc(shop.url)}/products/${esc(l.u)}" target="_blank" rel="noopener">
     ${img ? `<img class="li-img" src="${esc(img)}" alt="" loading="lazy">` : '<div class="li-img"></div>'}
@@ -138,7 +143,7 @@ function row(r) {
       <div class="li-title muted small">${esc(l.t)}</div><div class="li-badges">${badges}</div>
       <div class="li-prices"><b>${cad(dl.total)}</b>${ship}</div>
       <div class="li-ref small">${ref}</div>
-      <div class="li-meta small">🏪 ${esc(shop.name)} · prix inchangé depuis ${since > 0 ? since + ' j' : 'aujourd’hui'}${since >= 0 && l.nw ? ' · nouveau' : ''}</div></div></a>
+      <div class="li-meta small">🏪 ${esc(shop.name)} · ${l.nw ? 'nouveau' : since > 0 ? 'prix inchangé depuis ' + since + ' j' : 'prix changé aujourd’hui'}${l.at ? ' · ' + ago(l.at) : ''}</div></div></a>
     ${card ? `<div class="li-actions"><button class="btn-small" data-card="${esc(card.id)}">Fiche</button></div>` : ''}</div>`;
 }
 
@@ -148,6 +153,7 @@ function renderManage() {
   const list = shops();
   app.innerHTML = `<p class="muted small">Lues chaque nuit (catalogue public Shopify, lentement). Les changements comptent dès la prochaine lecture.
     Port : prix d’envoi d’une commande de cartes à l’unité ; gratuit dès : seuil de livraison gratuite (vide = inconnu).</p>
+    <div class="card filter-row small"><label>Port estimé quand il est inconnu CA$ <input id="sh-shipdef" type="number" step="0.5" min="0" max="100" inputmode="decimal" value="${getState().settings.shopShip ?? SHIP_DEFAULT}" style="width:5em"></label></div>
     <div class="sh-manage">${list.map(s => `<div class="card sh-shop" data-id="${esc(s.id)}">
       <div class="filter-row"><label><input type="checkbox" data-k="on"${s.on ? ' checked' : ''}> <b>${esc(s.name)}</b></label>
         <a class="small" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace('https://', ''))}</a>
@@ -182,7 +188,10 @@ function renderManage() {
     }
     return out;
   };
-  app.onchange = e => { if (e.target.closest('.sh-shop')) save(current()); };
+  app.onchange = e => {
+    if (e.target.id === 'sh-shipdef') { const x = parseFloat(e.target.value); if (x >= 0 && x <= 100) { updateSettings({ shopShip: x }); autoSync?.().catch(() => {}); const m = document.getElementById('sh-msg'); if (m) m.textContent = '✓ Enregistré.'; } return; }
+    if (e.target.closest('.sh-shop')) save(current());
+  };
   app.onclick = e => {
     const b = e.target.closest('button[data-del]');
     if (b) { b.closest('.sh-shop').remove(); save(current()); renderManage(); }

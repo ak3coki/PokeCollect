@@ -507,7 +507,7 @@ export default {
         const settings = { rate: num(st.rate, 0.5, 3), pct: num(st.pct, 1, 99), min: num(st.min, 0, 100000), quietFrom: num(st.quietFrom, 0, 23),
           quietTo: num(st.quietTo, 0, 23), dealPct: num(st.dealPct, 0, 99), coefs,
           auctions: typeof st.auctions === 'boolean' ? st.auctions : undefined, auctionMin: num(st.auctionMin, 15, 720),
-          checkGap: num(st.checkGap, 0, 1000), checkMin: num(st.checkMin, 0, 10000), shops: shopsOf(st.shops) };
+          checkGap: num(st.checkGap, 0, 1000), checkMin: num(st.checkMin, 0, 10000), shopShip: num(st.shopShip, 0, 100), shops: shopsOf(st.shops) };
         await env.STATE.put('missing', JSON.stringify({ at: new Date().toISOString(), cards: body.cards, settings }));
         console.log(`Synchronisation : ${Object.keys(body.cards).length} cartes.`);
         return json({ ok: true, cards: Object.keys(body.cards).length }, 200, origin);

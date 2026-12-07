@@ -137,6 +137,11 @@ const SMALL = 5000;
 if (process.argv.includes('--small')) shops = shops.filter(s => !(prevApp.report?.[s.id]?.products >= SMALL));
 console.log(`Boutiques lues : ${shops.length}`);
 const hist = await sealedOf('data/shops-hist.bin') ?? { v: {}, stats: {} };
+// v2 (8 December 2026): catalogues read in the Canadian market context. Prices read before (US prices for some shops)
+// are dropped once, history included.
+if (hist.ver !== 2) { hist.v = {}; hist.opp = {}; hist.stats = {}; hist.ver = 2; }
+// « nouveau » only for shops already read before this run (a shop's first reading is not "new" offers).
+const seenShops = new Set(Object.keys(hist.v).map(k => k.split('|')[0]));
 // hist.v: { "shop|variantId": [price cents, day price set (n), first seen day, tcg cents at first seen | null, alerted price | null, available 0/1] }
 const salesFile = await sealedOf('data/sales.bin');
 const auc = new Map(); for (const x of salesFile?.sales ?? []) (auc.get(x.c) ?? auc.set(x.c, []).get(x.c)).push(x);
@@ -151,7 +156,7 @@ const tN = dayN(today);
 // when fragile), first day seen kept in hist.opp. Price that does not follow TCGplayer: TCGplayer moved 10 % or more
 // since the offer was first seen, shop price unchanged since then.
 hist.opp ??= {};
-const rate = settings.rate ?? 1.4;
+const rate = settings.rate ?? 1.4, SHIP = settings.shopShip ?? 10;
 function track(st, key, shop, id, price, hv, tcgNow) {
   const big = id.pk ? bigByPid.get(id.pk)?.v?.[id.sub] : null;
   const x = id.c ? refStats[id.tk] : big ? [big[1], big[2], big[3]] : null;
@@ -159,7 +164,7 @@ function track(st, key, shop, id, price, hv, tcgNow) {
   if (x) {
     const c = coefs[id.k ?? 'LP'] ?? 0.7, med = x[0] / 100, lo = x[1] != null ? x[1] / 100 : Infinity;
     const ref = x[2] ? Math.min(Math.min(mk ?? med, med) * rate * c, lo * rate) : med * rate * c;
-    if (delivered(price, shop).total <= 0.7 * ref) { st.opp30++; hist.opp[key] ??= today; }
+    if (delivered(price, shop, SHIP).total <= 0.7 * ref) { st.opp30++; hist.opp[key] ??= today; }
   }
   if (hv[3] && tcgNow && Math.abs(tcgNow / hv[3] - 1) >= 0.1) { st.moved++; if (hv[1] === hv[2]) st.stuck++; }
 }
@@ -170,6 +175,7 @@ const keptShops = new Set();
 for (const shop of shops) {
   const st = { pages: 0, products: 0, variants: 0, inStock: 0, matched: 0, noCond: 0, opp30: 0, moved: 0, stuck: 0, err: null };
   report[shop.id] = st;
+  const at = new Date().toISOString(); // time this shop was read (shown as « lu il y a 3 h »)
   const robots = robotsRules(await fetch(shop.url + '/robots.txt', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.text() : '').catch(() => ''));
   const pause = Math.max(PAUSE, (robots.delay ?? 0) * 1000);
   await sleep(pause);
@@ -214,7 +220,7 @@ for (const shop of shops) {
           if (id.tk && tN - hv[1] >= 60) { const then = tcgAt(id.tk, hv[1]); if (then && tcgNow) { const pct = Math.round((tcgNow - then) / then * 100); if (pct >= 30) up = pct; } }
           const img = p.images?.[0]?.src ?? p.image?.src ?? null;
           const it = { s: shop.id, u: `${p.handle}?variant=${v.id}`, t: p.title.slice(0, 120), i: img ? img.replace(/\?.*$/, '') : null, p: price,
-            ...(id.c ? { c: id.c, h: id.h } : (() => { const c = bigByPid.get(id.pk); return { pk: id.pk, sub: id.sub, n: c.n, sn: c.s, no: c.no, im: c.i, rv: c.v[id.sub] }; })()), k: id.k, d: hv[1], ...(up != null ? { up } : {}), ...(!h0 ? { nw: 1 } : {}) };
+            ...(id.c ? { c: id.c, h: id.h } : (() => { const c = bigByPid.get(id.pk); return { pk: id.pk, sub: id.sub, n: c.n, sn: c.s, no: c.no, im: c.i, rv: c.v[id.sub] }; })()), k: id.k, d: hv[1], at, ...(up != null ? { up } : {}), ...(!h0 && seenShops.has(shop.id) ? { nw: 1 } : {}) };
           items.push(it);
           // Alert: my missing version, new in stock or cheaper than last time, 30 % or more under the reference.
           const card = id.c ? missing.cards?.[id.c] : null;
@@ -223,7 +229,7 @@ for (const shop of shops) {
             const vv = versionOf(id.h, versions).v;
             if (vv?.miss) {
               vv.sales = versionSales(vv.typed, auc.get(id.c), vv.key, versions);
-              const dl = delivered(price, shop);
+              const dl = delivered(price, shop, SHIP);
               const e = { v: vv, total: dl.total, k: id.k };
               const L = levels(e, refStats, settings, coefs, Math.max(30, settings.pct ?? 25), settings.min ?? 20);
               if (L?.lvl && L.a?.diff != null && L.a.diff <= -30) {
@@ -244,7 +250,7 @@ for (const shop of shops) {
 }
 // A shop that failed today keeps yesterday's listings (shown with their date).
 // A shop not read in this run (--only / --small) keeps its last listings too.
-const carried = prevApp.items.filter(x => !keptShops.has(x.s) && onShops.some(s => s.id === x.s));
+const carried = prevApp.items.filter(x => x.at && !keptShops.has(x.s) && onShops.some(s => s.id === x.s)); // no read time = before v2: dropped
 for (const [id, r] of Object.entries(prevApp.report ?? {})) if (!report[id] && onShops.some(s => s.id === id)) report[id] = r;
 const all = [...items, ...carried];
 // History kept 180 days after a price was last set.
