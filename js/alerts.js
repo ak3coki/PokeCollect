@@ -57,7 +57,8 @@ async function payload() {
       v: versions.map(v => [v.key, v.label, v.custom ? 1 : 0, isOwned(card.id, v.key) ? 0 : 1, priceUSD(card, v) ?? null, tcgKey(card, v)]) };
   }
   const settings = { rate: s.usdToCad, pct: s.alertPct, min: s.alertMin, quietFrom: s.quietFrom, quietTo: s.quietTo,
-    dealPct: s.dealPct, coefs: s.conditionCoefficients, auctions: !!s.auctionAlerts, auctionMin: s.auctionMin };
+    dealPct: s.dealPct, coefs: s.conditionCoefficients, auctions: !!s.auctionAlerts, auctionMin: s.auctionMin,
+    checkGap: s.checkGap ?? 10, checkMin: s.checkMin ?? 15 };
   return { cards, settings, complete: !!data?.complete };
 }
 // Short fingerprint of what would be sent (to know whether a new sync is needed).

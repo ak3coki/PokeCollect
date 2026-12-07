@@ -41,13 +41,14 @@ const money = m => m && m.value != null ? Number(m.value) : null;
 
 async function loadState(env) {
   const s = await env.STATE.get('state', 'json') ?? {};
-  if (s.day !== today()) Object.assign(s, { day: today(), calls: 0, getItems: 0, capWarned: false, ntfyFail: 0 });
-  s.seen ??= {}; s.sent ??= {}; s.wm ??= {}; s.quiet ??= []; s.blocked ??= [];
+  if (s.day !== today()) Object.assign(s, { day: today(), calls: 0, getItems: 0, capWarned: false, ntfyFail: 0, ntfyCodes: {} });
+  s.seen ??= {}; s.sent ??= {}; s.wm ??= {}; s.quiet ??= []; s.blocked ??= []; s.failed ??= []; s.ntfyCodes ??= {};
   // Purge: seen listings after 3 days, notified ones after 30 days (keeps the record small and fast to read).
   const now = Date.now();
   for (const [id, t] of Object.entries(s.seen)) if (now - t > 3 * DAY_MS) delete s.seen[id];
   for (const [id, t] of Object.entries(s.sent)) if (now - t > 30 * DAY_MS) delete s.sent[id];
   s.blocked = s.blocked.filter(b => now - b.t < 30 * DAY_MS);
+  s.failed = (s.failed ?? []).filter(b => now - b.t < 30 * DAY_MS);
   return s;
 }
 
@@ -125,6 +126,12 @@ async function loadRefStats() {
   return refStats ?? {};
 }
 // Alerts the former rule would have sent and the new one did not (Réglages > journal, 30 days).
+// Alerts ntfy refused 3 times: kept in the journal (and resent with the next run's summary).
+function logFailed(s, e, url) {
+  s.failed.push({ t: Date.now(), id: e.id, c: e.cardName, v: e.v.label, p: Math.round(e.total * 100) / 100, u: url,
+    why: `ntfy refusé (${Object.keys(ntfyCodes).join(', ') || 'HTTP ' + lastNtfy})` });
+  s.failed = s.failed.slice(-100);
+}
 function logBlocked(s, e, L) {
   if (!L || L.lvl || !L.oldOk) return;
   s.blocked.push({ t: Date.now(), id: e.id, c: e.cardName, v: e.v.label, k: e.k, p: Math.round(e.total * 100) / 100,
@@ -137,11 +144,11 @@ const soldUrl = e => 'https://www.ebay.ca/sch/i.html?' + new URLSearchParams({ _
 // ---------- ntfy ----------
 // ntfy.sh sometimes refuses a message (shared Cloudflare addresses, rate limits): up to 3 tries, then false
 // (the alert then waits in the state and goes out with the next run's summary). Logs: HTTP status only.
-let lastNtfy = 0, ntfyFails = 0;
+let lastNtfy = 0, ntfyFails = 0, ntfyCodes = {};
 async function notify(env, { title, message, click, tags = [], priority = 4, attach, more = [] }) {
   if (!env.NTFY_TOPIC) return false;
   for (let i = 0; i < 3; i++) {
-    if (i) await new Promise(r => setTimeout(r, 700 * i));
+    if (i) await new Promise(r => setTimeout(r, i === 1 ? 3000 : 8000)); // spaced tries: 0 s, 3 s, 11 s
     try {
       const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: env.NTFY_TOPIC, title, message, click, tags, priority,
@@ -149,7 +156,10 @@ async function notify(env, { title, message, click, tags = [], priority = 4, att
           ...(click ? { actions: [{ action: 'view', label: 'Voir sur eBay', url: click, clear: true }, ...more] } : {}) }) });
       lastNtfy = r.status;
       if (r.ok) return true;
-    } catch { lastNtfy = 0; }
+      const code = (await r.json().catch(() => ({}))).code; // ntfy error code, e.g. 42901 = rate limit
+      const k = code ? `${r.status}/${code}` : String(r.status);
+      ntfyCodes[k] = (ntfyCodes[k] ?? 0) + 1;
+    } catch { lastNtfy = 0; ntfyCodes.reseau = (ntfyCodes.reseau ?? 0) + 1; }
   }
   console.log(`ntfy refusé (HTTP ${lastNtfy}) après 3 essais.`);
   ntfyFails++;
@@ -157,12 +167,12 @@ async function notify(env, { title, message, click, tags = [], priority = 4, att
 }
 const photo = e => e.img ? e.img.replace(/s-l\d+\./, 's-l500.') : undefined;
 const left = iso => { const m = Math.max(0, Math.round((Date.parse(iso) - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-const refText = L => `${Math.round(-L.a.diff)} % sous ${cad(L.a.ref)} (${L.lvl === 'check' ? 'réf. prudente : ' : ''}${L.src})`;
-const auctionLine = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (titre)` : 'État non précisé (compté LP)'} · mise ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.bids != null ? ` · ${e.bids} enchère${e.bids > 1 ? 's' : ''}` : ''}${L.lvl === 'check' ? '\n⚠️ marché mince : vérifie les ventes eBay' : ''}`;
-const line = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.offer ? ' · Offre possible' : ''}${L.lvl === 'check' ? '\n⚠️ marché mince : vérifie les ventes eBay' : ''}`;
+const refText = L => L.noRef ? 'pas de prix de référence' : `${Math.round(-L.a.diff)} % sous ${cad(L.a.ref)} (${L.lvl === 'check' ? 'réf. prudente : ' : ''}${L.src})`;
+const auctionLine = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (titre)` : 'État non précisé (compté LP)'} · mise ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.bids != null ? ` · ${e.bids} enchère${e.bids > 1 ? 's' : ''}` : ''}${L.lvl === 'check' ? (L.noRef ? '\n⚠️ pas de prix de référence : vérifie les ventes eBay' : '\n⚠️ marché mince : vérifie les ventes eBay') : ''}`;
+const line = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.offer ? ' · Offre possible' : ''}${L.lvl === 'check' ? (L.noRef ? '\n⚠️ pas de prix de référence : vérifie les ventes eBay' : '\n⚠️ marché mince : vérifie les ventes eBay') : ''}`;
 // One alert, by level: normal notification, or low priority (no sound) with an "eBay vendus" button.
 const alertMsg = (e, L, auction) => L.lvl === 'check'
-  ? { title: `⚠️ Marché mince · ${Math.round(-L.a.diff)} % sous la réf. prudente : ${e.cardName}`, priority: 2, tags: ['warning'],
+  ? { title: L.noRef ? `⚠️ Pas de prix de référence : ${e.cardName}` : `⚠️ Marché mince · ${Math.round(-L.a.diff)} % sous la réf. prudente : ${e.cardName}`, priority: 2, tags: ['warning'],
       more: [{ action: 'view', label: 'eBay vendus', url: soldUrl(e) }] }
   : auction ? { title: `⏱ Fin dans ${left(e.end)} : ${e.cardName}`, tags: ['hourglass'] }
   : { title: `🔔 ${Math.round(-L.a.diff)} % sous le prix : ${e.cardName}`, tags: ['moneybag'] };
@@ -179,7 +189,7 @@ function isQuiet(settings) {
 async function runAlerts(env, when = Date.now()) {
   const s = await loadState(env);
   const stats = { calls: 0, new: 0, matched: 0, sent: 0, queued: 0, auctions: 0 };
-  ntfyFails = 0;
+  ntfyFails = 0; ntfyCodes = {};
   let err = null;
   try {
     if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET) { console.log('Clés eBay absentes.'); return; }
@@ -235,7 +245,7 @@ async function runAlerts(env, when = Date.now()) {
       const url = `https://www.ebay.ca/itm/${e.id}`, lv = L.lvl === 'check' ? 1 : 0;
       if (quiet) { s.quiet.push({ m: line(e, L), u: url, lv }); stats.queued++; continue; }
       if (await notify(env, { ...alertMsg(e, L), message: line(e, L), click: url, attach: photo(e) })) stats.sent++;
-      else { s.quiet.push({ m: line(e, L), u: url, r: 1, lv }); stats.queued++; } // not lost: sent with the next summary
+      else { s.quiet.push({ m: line(e, L), u: url, r: 1, lv }); stats.queued++; logFailed(s, e, url); } // not lost: sent with the next summary
     }
     // Auctions ending soon (sniping a forgotten auction): every 15 minutes, not during quiet hours (they would be over).
     const minute = Math.floor(when / 60000) % 60;
@@ -259,6 +269,7 @@ async function runAlerts(env, when = Date.now()) {
           s.sent[id] = Date.now();
           const url = `https://www.ebay.ca/itm/${e.id}`;
           if (await notify(env, { ...alertMsg(e, L, true), message: auctionLine(e, L), click: url, attach: photo(e) })) stats.auctions++;
+          else { s.quiet.push({ m: auctionLine(e, L), u: url, r: 1, lv: L.lvl === 'check' ? 1 : 0 }); logFailed(s, e, url); }
         }
       }
     }
@@ -268,13 +279,15 @@ async function runAlerts(env, when = Date.now()) {
       const night = s.quiet.some(x => !x.r);
       const ok = await notify(env, { title: `PokeCollect : ${n} alerte${n > 1 ? 's' : ''} ${night ? 'pendant les heures silencieuses' : 'en attente'}`, priority: 3, tags: ['crescent_moon'],
         message: s.quiet.slice(0, 8).map(x => `${x.lv ? '⚠️ ' : ''}${x.m}\n${x.u}`).join('\n\n') + (n > 8 ? `\n\n… et ${n - 8} autre(s)` : ''), click: s.quiet[0].u });
-      if (ok) s.quiet = [];
+      if (ok) { const sentNow = new Set(s.quiet.map(x => x.u)); for (const f of s.failed) if (sentNow.has(f.u)) f.late = 1; s.quiet = []; }
     }
   } catch (e) {
     err = String(e.message ?? e).slice(0, 120);
     console.log(`Erreur : ${err}`);
   } finally {
     s.ntfyFail = (s.ntfyFail ?? 0) + ntfyFails;
+    for (const [k, n] of Object.entries(ntfyCodes)) s.ntfyCodes[k] = (s.ntfyCodes[k] ?? 0) + n;
+    if (ntfyFails) console.log(`ntfy : codes ${Object.entries(ntfyCodes).map(([k, n]) => k + ' x' + n).join(', ')}`);
     s.last = { at: new Date().toISOString(), calls: stats.calls, matched: stats.matched, sent: stats.sent + stats.auctions, err };
     await env.STATE.put('state', JSON.stringify(s)); // the run's only write
     console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.auctions} enchères, ${stats.queued} en attente.`);
@@ -370,14 +383,16 @@ export default {
     try {
       if (path === '/blocked' && req.method === 'GET') { // alerts the former rule would have sent (30 days)
         const s = await env.STATE.get('state', 'json') ?? {};
-        return json({ items: (s.blocked ?? []).filter(b => Date.now() - b.t < 30 * DAY_MS).reverse() }, 200, origin);
+        return json({ items: (s.blocked ?? []).filter(b => Date.now() - b.t < 30 * DAY_MS).reverse(),
+          failed: (s.failed ?? []).filter(b => Date.now() - b.t < 30 * DAY_MS).reverse() }, 200, origin);
       }
       if (path === '/status' && req.method === 'GET') {
         const s = await env.STATE.get('state', 'json') ?? {}, m = await env.STATE.get('missing', 'json');
         const seller = (await env.STATE.get('seller', 'json'))?.[today()] ?? 0;
         return json({ day: s.day ?? null, calls: s.day === today() ? s.calls : 0, sellerCalls: seller, cap: CAP_TOTAL,
           syncedAt: m?.at ?? null, cards: m ? Object.keys(m.cards).length : 0, waiting: s.quiet?.length ?? 0,
-          last: s.last ?? null, ntfyFail: s.day === today() ? s.ntfyFail ?? 0 : 0 }, 200, origin);
+          last: s.last ?? null, ntfyFail: s.day === today() ? s.ntfyFail ?? 0 : 0, ntfyCodes: s.day === today() ? s.ntfyCodes ?? {} : {},
+          failed: (s.failed ?? []).filter(f => !f.late && Date.now() - f.t < DAY_MS).length }, 200, origin);
       }
       if (path === '/sync' && req.method === 'POST') {
         // Checked before writing: size (KV values are read every 5 minutes), shape, and numbers only in the settings.
@@ -393,7 +408,8 @@ export default {
         for (const k of ['NM', 'LP', 'MP', 'HP', 'DMG']) coefs[k] = num(st.coefs?.[k], 0, 2) ?? { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 }[k];
         const settings = { rate: num(st.rate, 0.5, 3), pct: num(st.pct, 1, 99), min: num(st.min, 0, 100000), quietFrom: num(st.quietFrom, 0, 23),
           quietTo: num(st.quietTo, 0, 23), dealPct: num(st.dealPct, 0, 99), coefs,
-          auctions: typeof st.auctions === 'boolean' ? st.auctions : undefined, auctionMin: num(st.auctionMin, 15, 720) };
+          auctions: typeof st.auctions === 'boolean' ? st.auctions : undefined, auctionMin: num(st.auctionMin, 15, 720),
+          checkGap: num(st.checkGap, 0, 1000), checkMin: num(st.checkMin, 0, 10000) };
         await env.STATE.put('missing', JSON.stringify({ at: new Date().toISOString(), cards: body.cards, settings }));
         console.log(`Synchronisation : ${Object.keys(body.cards).length} cartes.`);
         return json({ ok: true, cards: Object.keys(body.cards).length }, 200, origin);

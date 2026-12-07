@@ -215,6 +215,13 @@ function renderSettings() {
       <label class="field">… et si ce prix ajusté vaut au moins (CA$)
         <input id="al-min" type="number" inputmode="decimal" step="5" min="0" value="${s.alertMin}">
       </label>
+      <p class="muted small">« Affaire fiable » (avec son) : prix TCGplayer solide, ces deux seuils. « À vérifier » (sans son, ⚠️) : marché mince, sous la référence prudente du % ci-dessus et :</p>
+      <label class="field">… au moins … CA$ sous la référence prudente
+        <input id="al-check-gap" type="number" inputmode="decimal" step="5" min="0" value="${s.checkGap ?? 10}">
+      </label>
+      <label class="field">… annonce d’au moins (CA$, aussi pour les versions sans prix de référence)
+        <input id="al-check-min" type="number" inputmode="decimal" step="5" min="0" value="${s.checkMin ?? 15}">
+      </label>
       <div class="field">Heures silencieuses (heure de Toronto)
         <div class="al-quiet">de <select id="al-from">${hourOptions(s.quietFrom)}</select> à <select id="al-to">${hourOptions(s.quietTo)}</select></div>
       </div>
@@ -346,6 +353,8 @@ function renderSettings() {
   num('al-from', 'quietFrom', v => v >= 0 && v < 24);
   num('al-to', 'quietTo', v => v >= 0 && v < 24);
   num('al-auction-min', 'auctionMin', v => v >= 15 && v <= 720);
+  num('al-check-gap', 'checkGap', v => v >= 0);
+  num('al-check-min', 'checkMin', v => v >= 0);
   document.getElementById('al-auctions').onchange = e => { updateSettings({ auctionAlerts: e.target.checked }); resync(); };
   // Worker health: last run, calls of the day, notifications refused by ntfy.
   if (alertsReady()) alertStatus().then(st => {
@@ -354,7 +363,8 @@ function renderSettings() {
     const m = st.last ? Math.round((Date.now() - Date.parse(st.last.at)) / 60000) : null;
     const late = m == null || m > 15;
     el.innerHTML = `${late ? '⚠️' : '✓'} Worker : ${m == null ? 'pas encore de passage' : `dernier passage il y a ${m} min`} · ${st.calls + st.sellerCalls} / ${st.cap} appels eBay aujourd’hui`
-      + (st.ntfyFail ? ` · ${st.ntfyFail} notification${st.ntfyFail > 1 ? 's' : ''} refusée${st.ntfyFail > 1 ? 's' : ''} par ntfy (renvoyée${st.ntfyFail > 1 ? 's' : ''} plus tard)` : '')
+      + (st.ntfyFail ? ` · ${st.ntfyFail} envoi${st.ntfyFail > 1 ? 's' : ''} refusé${st.ntfyFail > 1 ? 's' : ''} par ntfy aujourd’hui (codes : ${Object.entries(st.ntfyCodes ?? {}).map(([k, n]) => k + ' ×' + n).join(', ') || '?'})` : '')
+      + (st.failed ? ` · ⚠️ ${st.failed} alerte${st.failed > 1 ? 's' : ''} pas encore arrivée${st.failed > 1 ? 's' : ''} (voir le journal)` : '')
       + (st.waiting ? ` · ${st.waiting} alerte${st.waiting > 1 ? 's' : ''} en attente` : '')
       + (st.last?.err ? ` · dernière erreur : ${esc(st.last.err)}` : '');
   }).catch(err => { const el = document.getElementById('al-health'); if (el) el.textContent = '⚠️ Worker : ' + err.message; });
@@ -410,12 +420,16 @@ function renderSettings() {
     const box = document.getElementById('al-blocked');
     box.innerHTML = '<p class="muted small">Chargement…</p>';
     try {
-      const { items } = await alertBlocked();
-      box.innerHTML = !items.length ? '<p class="muted small">Aucune : toutes les annonces que l’ancienne règle aurait signalées ont été notifiées.</p>'
+      const { items, failed = [] } = await alertBlocked();
+      const fail = failed.length ? `<p class="small"><b>Pas pu être envoyées par ntfy</b></p>` + failed.map(b => `<div class="al-blocked">
+          <a href="${esc(b.u)}" target="_blank" rel="noopener"><b>${esc(b.c)}</b> · ${esc(b.v)}</a>
+          <div class="small">${new Date(b.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · CA${b.p}</div>
+          <div class="small muted">${esc(b.why)} · ${b.late ? 'envoyée plus tard dans un récapitulatif' : 'pas encore envoyée'}</div></div>`).join('') + '<p class="small"><b>Non envoyées par choix (règles)</b></p>' : '';
+      box.innerHTML = fail + (!items.length ? '<p class="muted small">Aucune : toutes les annonces que l’ancienne règle aurait signalées ont été notifiées.</p>'
         : `<p class="muted small">Annonces que l’ancienne règle (prix TCGplayer du jour) aurait notifiées, avec la raison du non-envoi.</p>` + items.map(b => `<div class="al-blocked">
           <a href="https://www.ebay.ca/itm/${esc(b.id)}" target="_blank" rel="noopener"><b>${esc(b.c)}</b> · ${esc(b.v)}</a>
           <div class="small">${new Date(b.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · ${b.a ? 'enchère · ' : ''}${esc(b.k ?? 'état ?')} · CA${b.p} (ancienne réf. CA${Math.round(b.o)})</div>
-          <div class="small muted">${esc(b.why ?? '')}</div></div>`).join('');
+          <div class="small muted">${esc(b.why ?? '')}</div></div>`).join(''));
     } catch (err) { box.innerHTML = `<p class="small">✗ ${esc(err.message)}</p>`; }
   };
   document.getElementById('al-test').onclick = async e => {
@@ -552,6 +566,8 @@ await loadData();
 route();
 setTimeout(() => updateBadge().catch(() => {}), 1500); // after the first screen and its images
 setTimeout(() => autoSync().catch(() => {}), 4000);
+// Badge on Réglages when an alert could not be sent by ntfy in the last 24 h (details: Réglages > Alertes > journal).
+setTimeout(() => { if (alertsReady() && navigator.onLine) alertStatus().then(st => { const b = document.getElementById('settings-badge'); if (b) { b.hidden = !st.failed; b.textContent = st.failed || ''; } }).catch(() => {}); }, 6000);
 startAutoBackup();
 
 // Offline support + ask the browser to keep our data.

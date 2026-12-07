@@ -10,21 +10,31 @@ const judgeAt = (e, tcg, coefs, pct) => assess({ total: e.total, tcg, cond: e.k,
 //   "check" fragile reference (thin market): prudent reference = lowest of today's market, 30-day median and the
 //           cheapest TCGplayer listing, x condition; only the % threshold. Low-priority notification "⚠️ marché mince".
 // "old" = the former rule (today's market price x condition), to log the alerts that no longer go out.
+// "check" also needs, by default, 10 CA$ under the reference and a listing of 15 CA$ or more (Réglages > Alertes).
+// No price at all for the version (no TCGplayer product): "check" with "pas de prix de référence" (listing >= 15 CA$).
 export function levels(e, st, settings, coefs, pct, min) {
   const rate = settings.rate ?? 1.4, usd = e.v.usd;
-  if (usd == null) return null;
+  const gap = settings.checkGap ?? 10, floor = settings.checkMin ?? 15;
+  if (usd == null) {
+    if (e.total >= floor) return { lvl: 'check', noRef: true, a: { diff: null, ref: null }, src: 'pas de prix de référence', oldOk: false };
+    return null;
+  }
   const old = judgeAt(e, usd * rate, coefs, pct), oldOk = old.deal && old.ref >= min;
   const x = e.v.k ? st[e.v.k] : null;
   const med = x ? x[0] / 100 : usd, lo = x && x[1] != null ? x[1] / 100 : null;
   const fragile = x ? !!x[2] : true; // unknown reliability: prudent
   if (!fragile) {
     const a = judgeAt(e, med * rate, coefs, pct);
-    if (a.deal && a.ref >= min) return { lvl: 'ok', a, src: x ? 'TCGplayer médiane 30 j' : 'TCGplayer', oldOk, old };
+    if (a.deal && a.ref >= min) return { lvl: 'ok', a, src: 'TCGplayer médiane 30 j', oldOk, old };
     return { lvl: null, a, oldOk, old, why: a.suspect ? 'trop bas pour être vrai (−80 % ou plus)' : `médiane 30 j TCGplayer plus basse : réf. ${cad(a.ref)}` };
   }
   const p = Math.min(usd, med, lo ?? Infinity);
-  const src = p === lo ? 'annonce TCGplayer la moins chère' : p === med && x ? 'TCGplayer médiane 30 j' : 'TCGplayer du jour';
+  const src = !x ? 'prix du jour, sans historique' : p === lo ? 'annonce TCGplayer la moins chère' : p === med ? 'TCGplayer médiane 30 j' : 'TCGplayer du jour';
   const a = judgeAt(e, p * rate, coefs, pct);
-  if (a.deal) return { lvl: 'check', a, src, oldOk, old };
-  return { lvl: null, a, oldOk, old, why: a.suspect ? 'trop bas pour être vrai (−80 % ou plus)' : `marché mince : au-dessus de la réf. prudente ${cad(a.ref)} (${src})` };
+  if (a.deal && a.ref - e.total >= gap && e.total >= floor) return { lvl: 'check', a, src, oldOk, old };
+  const why = a.suspect ? 'trop bas pour être vrai (−80 % ou plus)'
+    : !a.deal ? `marché mince : au-dessus de la réf. prudente ${cad(a.ref)} (${src})`
+    : e.total < floor ? `marché mince : annonce sous ${cad(floor)} (minimum « à vérifier »)`
+    : `marché mince : moins de ${cad(gap)} sous la réf. prudente ${cad(a.ref)}`;
+  return { lvl: null, a, oldOk, old, why };
 }
