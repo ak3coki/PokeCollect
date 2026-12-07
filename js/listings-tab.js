@@ -101,7 +101,8 @@ let data = null, setNames = {}, list = [], seenAtOpen = null, token = 0, timer =
 // "Vendeur" mode (#/listings/@name): one seller's listings of my missing cards, searched live by my Worker,
 // shown like the others and compared with the other eBay listings in Canada. Kept in memory only, never saved.
 let sellerMode = null, live = null; // live: { name, loading, items, read, error }
-const cleanSeller = s => s.trim().replace(/^@/, '').replace(/\s+/g, '');
+// eBay user ID (lower case, as in ebay.ca/usr/<id>); a pasted profile or store address is accepted.
+const cleanSeller = s => s.trim().replace(/^.*ebay\.[a-z.]+\/(?:usr|str)\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
 function goSeller(name) {
   name = cleanSeller(name);
   if (!name) return;
@@ -115,7 +116,7 @@ async function runSeller(name, t) {
   live = { name, loading: true };
   try {
     const d = await sellerSearch(name), f = new Date().toISOString();
-    live = { name, items: d.items.map(l => ({ ...l, f })), read: d.read };
+    live = { name, items: d.items.map(l => ({ ...l, f })), read: d.read, warn: d.warn ?? null };
   } catch (err) { live = { name, error: err.message }; }
   if (t === token && data && file) draw(null);
 }
@@ -192,10 +193,12 @@ function draw(cardId) {
   const sellerBox = cardId ? '' : `<form class="mi-seller" id="li-seller-form">
       <input id="li-seller" type="text" placeholder="Chez un vendeur eBay…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(seller ?? '')}">
       <button class="btn-small" type="submit">Chercher</button></form>
+    <p class="muted small mi-seller-help">Identifiant de l’adresse ebay.ca/usr/… , pas le nom de la boutique.</p>
     ${recent.length && !seller ? `<div class="chips mi-sellers">${recent.map(n => `<span class="chip"><button data-goseller="${esc(n)}">${esc(n)}</button></span>`).join('')}</div>` : ''}`;
   const head = !seller ? `<p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p>`
     : `<div class="filter-row"><span>Chez <b>${esc(seller)}</b>, en direct${sl?.items ? ` · ${sl.read} annonces lues chez lui` : ''}</span>
       <a class="btn-small" href="#/listings">Toutes les annonces</a></div>
+      ${sl?.warn ? `<p class="small li-warn">⚠️ ${esc(sl.warn)}</p>` : ''}
       ${sl?.items ? '<p class="muted small">Comparé au prix TCGplayer et aux autres annonces eBay au Canada. Rien n’est enregistré.</p>' : ''}`;
   top.innerHTML = `${sellerBox}${head}
     ${cardId ? `<div class="filter-row"><span>${card ? esc(card.name) + ' · ' + esc(setNames[card.setId] ?? card.setId) + ' #' + esc(card.localId) : 'Cette carte'}</span>
@@ -234,7 +237,7 @@ function draw(cardId) {
       : '<p class="empty">Recherche chez eBay…</p>';
     return;
   }
-  if (seller && !list.length) { body.innerHTML = `<p class="empty">${all.length ? 'Aucune annonce avec ces filtres.' : 'Ce vendeur n’a aucune annonce de tes versions manquantes en ce moment.'}</p>`; return; }
+  if (seller && !list.length) { body.innerHTML = `<p class="empty">${all.length ? 'Aucune annonce avec ces filtres.' : sl?.read === 0 ? `eBay ne trouve aucune annonce Pokémon chez « ${esc(seller)} ». Vérifie l’identifiant : c’est celui de l’adresse ebay.ca/usr/… (souvent différent du nom affiché de la boutique).` : `${sl?.read ?? 0} annonces lues chez lui, mais aucune de tes versions manquantes en ce moment.`}</p>`; return; }
   if (!list.length) { body.innerHTML = `<p class="empty">${all.length ? 'Aucune annonce avec ces filtres.' : 'Aucune annonce pour tes cartes manquantes pour l’instant.'}</p>`; return; }
   body.innerHTML = `<p class="muted small">${list.length} annonce${list.length > 1 ? 's' : ''}${data.complete ? '' : ' · chargement des cartes…'}</p>
     <div class="li-list">${list.map((r, i) => row(r, i)).join('')}</div>`;

@@ -21,7 +21,7 @@ const SALES_DAY = 100;    // getItems calls a day to read the final bid of Canad
 const AUCTION_EVERY = 15; // minutes between two "auctions ending soon" checks (3 calls each, not during quiet hours)
 const BACKUP_MAX = 5e6;   // bytes, encrypted collection backup (the Worker cannot read it)
 const GET_ITEM_DAY = 50;  // condition read at eBay before an alert, when the title says nothing
-const SELLER_SEARCHES_DAY = 40, SELLER_PAGES = 5;
+const SELLER_SEARCHES_DAY = 40, SELLER_PAGES = 12; // calls per seller search: each group once, then next pages
 const DAY_MS = 864e5;
 
 // ---------- small helpers ----------
@@ -376,6 +376,7 @@ async function startCollection(env) {
 
 // ---------- "chez ce vendeur" (live, nothing stored but the call count) ----------
 async function sellerSearch(env, seller) {
+  seller = String(seller ?? '').trim().replace(/^@/, '').toLowerCase(); // eBay user IDs are lower case
   if (!/^[\w.\-*]{1,64}$/.test(seller)) return { status: 400, body: { error: 'Nom de vendeur invalide.' } };
   const missing = await env.STATE.get('missing', 'json');
   if (!missing) return { status: 409, body: { error: 'Synchronise d’abord les alertes depuis l’app.' } };
@@ -404,24 +405,32 @@ async function sellerSearch(env, seller) {
       g: gradeOf(title), h: versionHints(title), k: cond?.k ?? null, ks: cond?.src ?? null,
       ...(opts.includes('BEST_OFFER') ? { o: 1 } : {}), ...(auction ? { b: it.bidCount ?? null } : {}) };
   };
-  for (const group of groupsOf(pokemon)) {
-    let url = `/item_summary/search?${new URLSearchParams({ q: `(${group.map(p => p.n).join(',')})`, category_ids: '183454', limit: '200',
-      filter: `sellers:{${seller}},buyingOptions:{FIXED_PRICE|AUCTION}` })}`;
-    while (url && calls < SELLER_PAGES) {
-      const r = await ebay(tok, url); calls++;
-      if (!r.ok) break;
+  // Every group is searched once first; then the next pages, group after group, while calls remain.
+  const queue = groupsOf(pokemon).map(group => ({ group, url: `/item_summary/search?${new URLSearchParams({ q: `(${group.map(p => p.n).join(',')})`, category_ids: '183454', limit: '200',
+    filter: `sellers:{${seller}},buyingOptions:{FIXED_PRICE|AUCTION}` })}` }));
+  const errors = [];
+  let missed = 0;
+  for (let round = 0; queue.some(x => x.url); round++) {
+    for (const x of queue) {
+      if (!x.url) continue;
+      if (calls >= SELLER_PAGES) { missed++; x.url = null; continue; }
+      const r = await ebay(tok, x.url); calls++;
+      if (!r.ok) { errors.push(`HTTP ${r.status}${r.d.errors?.[0]?.message ? ' : ' + r.d.errors[0].message.slice(0, 120) : ''}`); x.url = null; continue; }
       total += (r.d.itemSummaries ?? []).length;
       for (const it of r.d.itemSummaries ?? []) {
-        const l = toListing(it, group);
+        const l = toListing(it, x.group);
         if (!l || seen.has(l.id)) continue;
         seen.add(l.id); out.push(l);
       }
-      url = r.d.next ? r.d.next.replace(API, '') : null;
+      x.url = r.d.next ? r.d.next.replace(API, '') : null;
     }
   }
   await env.STATE.put('seller', JSON.stringify({ [today()]: used + calls, n: { [today()]: searches + 1 } }));
-  console.log(`Vendeur : ${calls} appels, ${total} annonces lues, ${out.length} à moi.`);
-  return { status: 200, body: { items: out, read: total, calls } };
+  console.log(`Vendeur : ${calls} appels, ${total} annonces lues, ${out.length} à moi, ${errors.length} erreurs.`);
+  if (errors.length && !total) return { status: 502, body: { error: `eBay a refusé la recherche (${errors[0]}).` } };
+  const warn = [errors.length ? `${errors.length} recherche${errors.length > 1 ? 's' : ''} refusée${errors.length > 1 ? 's' : ''} par eBay (${errors[0]}) : résultats incomplets.` : '',
+    missed ? 'Ce vendeur a beaucoup d’annonces : toutes n’ont pas pu être lues (plafond par recherche).' : ''].filter(Boolean).join(' ');
+  return { status: 200, body: { items: out, read: total, calls, ...(warn ? { warn } : {}) } };
 }
 
 export default {

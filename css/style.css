@@ -547,3 +547,4 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .sales-chart polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
 .sales-chart circle { fill: var(--accent); }
 .sales-chart circle.manual { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.li-warn { color: #b45309; }
