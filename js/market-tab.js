@@ -142,6 +142,7 @@ function row(r, c, tag) {
       </div>
     </a>
     <div class="btn-row mk-links">
+      <a class="btn-small" href="${esc(ebayUrl(ebayQueryOf(r), false))}" target="_blank" rel="noopener">eBay en vente</a>
       <a class="btn-small" href="${esc(ebayUrl(ebayQueryOf(r), true))}" target="_blank" rel="noopener">eBay vendus</a>
       <a class="btn-small" href="${tcg}" target="_blank" rel="noopener">TCGplayer</a>
     </div>
