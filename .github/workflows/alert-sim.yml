@@ -1,0 +1,30 @@
+# By hand: alerts of each level over the last 7 days (former rule vs new rules). Numbers only in the log.
+name: Alert simulation (7 days)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get current data (data branch)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/data-branch.sh pull
+      - name: Cards synced by the app (Worker storage, not printed)
+        working-directory: worker
+        run: |
+          ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          npx -y wrangler@4 kv key get missing --namespace-id "$ID" --remote > /tmp/missing.json 2>/dev/null
+      - name: Simulation
+        env:
+          EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
+        run: node tools/alert-sim.mjs /tmp/missing.json; rm -f /tmp/missing.json

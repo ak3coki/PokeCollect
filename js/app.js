@@ -16,7 +16,7 @@ import { renderMissing } from './missing-tab.js';
 import { renderMarket } from './market-tab.js';
 import { renderListings, updateBadge, getListingsPass, setListingsPass, loadListings } from './listings-tab.js';
 import { backupPass, setBackupPass, lastCloudBackup, cloudReady, backupNow, listBackups, fetchBackup, startAutoBackup, backupGuard, biggerRemote } from './cloud-backup.js';
-import { alertUrl, alertCode, setAlertUrl, setAlertCode, alertsReady, alertStatus, alertTest, syncAlerts, lastSync, autoSync } from './alerts.js';
+import { alertUrl, alertCode, setAlertUrl, setAlertCode, alertsReady, alertStatus, alertTest, alertBlocked, syncAlerts, lastSync, autoSync } from './alerts.js';
 const hourOptions = sel => Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === sel ? 'selected' : ''}>${h} h</option>`).join('');
 
 const backBtn = document.getElementById('back');
@@ -228,7 +228,9 @@ function renderSettings() {
       <div class="btn-stack">
         <button class="btn-primary" id="al-sync">Synchroniser les alertes</button>
         <button class="btn-secondary" id="al-test">Envoyer une notification test</button>
+        <button class="btn-secondary" id="al-blocked-btn">Alertes non envoyées (30 j)</button>
       </div>
+      <div id="al-blocked"></div>
       <p class="muted small" id="al-status">${alertsReady() ? (lastSync() ? 'Dernière synchronisation : ' + new Date(lastSync()).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }) + '.' : 'Pas encore synchronisé.') : 'Entre l’adresse et le code.'}</p>
     </section>
     <section class="list-card form">
@@ -403,6 +405,19 @@ function renderSettings() {
     } catch (err) { alert(err.message); }
   };
   document.getElementById('al-sync').onclick = e => { e.stopPropagation(); resync(); };
+  document.getElementById('al-blocked-btn').onclick = async e => {
+    e.stopPropagation();
+    const box = document.getElementById('al-blocked');
+    box.innerHTML = '<p class="muted small">Chargement…</p>';
+    try {
+      const { items } = await alertBlocked();
+      box.innerHTML = !items.length ? '<p class="muted small">Aucune : toutes les annonces que l’ancienne règle aurait signalées ont été notifiées.</p>'
+        : `<p class="muted small">Annonces que l’ancienne règle (prix TCGplayer du jour) aurait notifiées, avec la raison du non-envoi.</p>` + items.map(b => `<div class="al-blocked">
+          <a href="https://www.ebay.ca/itm/${esc(b.id)}" target="_blank" rel="noopener"><b>${esc(b.c)}</b> · ${esc(b.v)}</a>
+          <div class="small">${new Date(b.t).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })} · ${b.a ? 'enchère · ' : ''}${esc(b.k ?? 'état ?')} · CA${b.p} (ancienne réf. CA${Math.round(b.o)})</div>
+          <div class="small muted">${esc(b.why ?? '')}</div></div>`).join('');
+    } catch (err) { box.innerHTML = `<p class="small">✗ ${esc(err.message)}</p>`; }
+  };
   document.getElementById('al-test').onclick = async e => {
     e.stopPropagation();
     alStatus('Envoi…');

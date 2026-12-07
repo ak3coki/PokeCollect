@@ -215,3 +215,28 @@ const out = [...pick].map(r => {
 });
 await writeFile(OUT, JSON.stringify({ date: today, updated, source: 'TCGplayer via tcgcsv.com', minPrice: MIN_PRICE / 100, rows: out, lists }));
 console.log(`Marché : ${rows.length} séries avec un mouvement, ${out.length} gardées, historique ${hist.dates.length} dates / ${Object.keys(hist.s).length} séries`);
+
+// ---- Reliability of the TCGplayer price of my cards (alerts: "affaire fiable" or "à vérifier") ----
+// data/ref-stats.json { date, s: { "pid|sub": [median 30 days, lowest TCGplayer listing today, fragile 0/1] } } (cents)
+// Fragile = the lowest listing is 40 % or more under the market price, or the price changed fewer than 6 times in
+// 90 days, or it has not moved for 14 days (few sales). From data/history/ (every tracked card, any price).
+{
+  const stats = {};
+  for (const f of await readdir('data/history').catch(() => [])) {
+    const h = await json(`data/history/${f}`, null);
+    if (!h) continue;
+    const idx = new Map(h.dates.map((d, i) => [day(d), i]));
+    for (const [k, a] of Object.entries(h.s)) {
+      const pts = n0 => { const v = []; for (let n = t - n0 + 1; n <= t; n++) { const i = idx.get(n); if (i != null && a[i] != null) v.push(Math.round(a[i] * 100)); } return v; };
+      const m30 = pts(30), m90 = pts(90), m14 = pts(14);
+      if (!m30.length) continue;
+      const med = median(m30), cur = price.get(k) ?? m30[m30.length - 1], lo = low.get(k) ?? null;
+      let changes = 0; for (let i = 1; i < m90.length; i++) if (m90[i] !== m90[i - 1]) changes++;
+      const fragile = (lo != null && cur && (cur - lo) / cur >= 0.4) || changes < Math.min(6, m90.length / 10)
+        || (m14.length >= 10 && new Set(m14).size === 1);
+      stats[k] = [med, lo, fragile ? 1 : 0];
+    }
+  }
+  await writeFile('data/ref-stats.json', JSON.stringify({ date: today, s: stats }));
+  console.log(`Fiabilité des prix : ${Object.keys(stats).length} séries, ${Object.values(stats).filter(x => x[2]).length} fragiles`);
+}

@@ -5,7 +5,7 @@ name: Deploy Worker
 on:
   push:
     branches: [main]
-    paths: ['worker/**', 'js/listing-match.js', 'js/bulba-parse.js', 'data/version-aliases.json', '.github/workflows/worker.yml']
+    paths: ['worker/**', 'js/listing-match.js', 'js/alert-levels.js', 'js/bulba-parse.js', 'data/version-aliases.json', '.github/workflows/worker.yml']
   workflow_dispatch:
 permissions:
   contents: read

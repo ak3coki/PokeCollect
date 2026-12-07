@@ -7,6 +7,7 @@
 import { setVersionAliases } from '../../js/bulba-parse.js';
 import { indexCards, matchCard, excluded, gradeOf, versionHints, versionOf, conditionFromTitle, conditionFromApi, assess } from '../../js/listing-match.js';
 import aliases from '../../data/version-aliases.json';
+import { levels } from '../../js/alert-levels.js';
 
 setVersionAliases(aliases);
 
@@ -41,11 +42,12 @@ const money = m => m && m.value != null ? Number(m.value) : null;
 async function loadState(env) {
   const s = await env.STATE.get('state', 'json') ?? {};
   if (s.day !== today()) Object.assign(s, { day: today(), calls: 0, getItems: 0, capWarned: false, ntfyFail: 0 });
-  s.seen ??= {}; s.sent ??= {}; s.wm ??= {}; s.quiet ??= [];
+  s.seen ??= {}; s.sent ??= {}; s.wm ??= {}; s.quiet ??= []; s.blocked ??= [];
   // Purge: seen listings after 3 days, notified ones after 30 days (keeps the record small and fast to read).
   const now = Date.now();
   for (const [id, t] of Object.entries(s.seen)) if (now - t > 3 * DAY_MS) delete s.seen[id];
   for (const [id, t] of Object.entries(s.sent)) if (now - t > 30 * DAY_MS) delete s.sent[id];
+  s.blocked = s.blocked.filter(b => now - b.t < 30 * DAY_MS);
   return s;
 }
 
@@ -95,7 +97,7 @@ function evaluate(it, pokemon, missing) {
   if (!m) return null;
   const card = missing.cards[m.id];
   if (!card) return null; // no missing version for this card
-  const versions = card.v.map(([key, label, custom, miss, usd]) => ({ key, label, custom: !!custom, miss: !!miss, usd }));
+  const versions = card.v.map(([key, label, custom, miss, usd, k]) => ({ key, label, custom: !!custom, miss: !!miss, usd, k: k ?? null }));
   const { v } = versionOf(versionHints(title), versions);
   if (!v || !v.miss) return null; // "à confirmer", or a version I have
   const rate = missing.settings.rate ?? 1.4;
@@ -111,14 +113,32 @@ function evaluate(it, pokemon, missing) {
     k: cond?.k ?? null, ks: cond?.src ?? null, q: m.q, offer: (it.buyingOptions ?? []).includes('BEST_OFFER'),
     shipKnown: !!shipCost, img: it.image?.imageUrl ?? null, title, auction, bids: it.bidCount ?? null, end: it.itemEndDate ?? null };
 }
-const judge = (e, settings, coefs, pct) => assess({ total: e.total, tcg: e.tcg, cond: e.k, coefs, dealPct: pct,
-  auction: false, graded: false, versionKnown: true, maxCAD: null });
+// Reliability of each TCGplayer price (data/ref-stats.json, built every night by tools/market.mjs):
+// { "productId|finish": [30-day median, lowest TCGplayer listing today, fragile 0/1] } in US cents.
+let refStats = null, refAt = 0;
+async function loadRefStats() {
+  if (refStats && Date.now() - refAt < 3600e3) return refStats;
+  try {
+    const r = await fetch(SITE + 'data/ref-stats.json', { cf: { cacheTtl: 3600 } });
+    if (r.ok) { refStats = (await r.json()).s ?? {}; refAt = Date.now(); }
+  } catch {}
+  return refStats ?? {};
+}
+// Alerts the former rule would have sent and the new one did not (Réglages > journal, 30 days).
+function logBlocked(s, e, L) {
+  if (!L || L.lvl || !L.oldOk) return;
+  s.blocked.push({ t: Date.now(), id: e.id, c: e.cardName, v: e.v.label, k: e.k, p: Math.round(e.total * 100) / 100,
+    o: Math.round(L.old.ref * 100) / 100, why: L.why, a: e.auction ? 1 : 0 });
+  s.blocked = s.blocked.slice(-300);
+}
+const soldUrl = e => 'https://www.ebay.ca/sch/i.html?' + new URLSearchParams({ _nkw: `${e.cardName.replace(/\s*\([^)]*\)\s*$/, '')} ${e.v.custom ? e.v.label.replace(/[()·:]/g, ' ') : ''}`.replace(/\s+/g, ' ').trim(),
+  _sacat: '183454', LH_Sold: '1', LH_Complete: '1' });
 
 // ---------- ntfy ----------
 // ntfy.sh sometimes refuses a message (shared Cloudflare addresses, rate limits): up to 3 tries, then false
 // (the alert then waits in the state and goes out with the next run's summary). Logs: HTTP status only.
 let lastNtfy = 0, ntfyFails = 0;
-async function notify(env, { title, message, click, tags = [], priority = 4, attach }) {
+async function notify(env, { title, message, click, tags = [], priority = 4, attach, more = [] }) {
   if (!env.NTFY_TOPIC) return false;
   for (let i = 0; i < 3; i++) {
     if (i) await new Promise(r => setTimeout(r, 700 * i));
@@ -126,7 +146,7 @@ async function notify(env, { title, message, click, tags = [], priority = 4, att
       const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: env.NTFY_TOPIC, title, message, click, tags, priority,
           ...(attach ? { attach, filename: 'carte.jpg' } : {}),
-          ...(click ? { actions: [{ action: 'view', label: 'Voir sur eBay', url: click, clear: true }] } : {}) }) });
+          ...(click ? { actions: [{ action: 'view', label: 'Voir sur eBay', url: click, clear: true }, ...more] } : {}) }) });
       lastNtfy = r.status;
       if (r.ok) return true;
     } catch { lastNtfy = 0; }
@@ -137,8 +157,15 @@ async function notify(env, { title, message, click, tags = [], priority = 4, att
 }
 const photo = e => e.img ? e.img.replace(/s-l\d+\./, 's-l500.') : undefined;
 const left = iso => { const m = Math.max(0, Math.round((Date.parse(iso) - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-const auctionLine = (e, a) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (titre)` : 'État non précisé (compté LP)'} · mise ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${Math.round(-a.diff)} % sous ${cad(a.ref)}${e.bids != null ? ` · ${e.bids} enchère${e.bids > 1 ? 's' : ''}` : ''}`;
-const line = (e, a) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${Math.round(-a.diff)} % sous ${cad(a.ref)}${e.offer ? ' · Offre possible' : ''}`;
+const refText = L => `${Math.round(-L.a.diff)} % sous ${cad(L.a.ref)} (${L.lvl === 'check' ? 'réf. prudente : ' : ''}${L.src})`;
+const auctionLine = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (titre)` : 'État non précisé (compté LP)'} · mise ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.bids != null ? ` · ${e.bids} enchère${e.bids > 1 ? 's' : ''}` : ''}${L.lvl === 'check' ? '\n⚠️ marché mince : vérifie les ventes eBay' : ''}`;
+const line = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.offer ? ' · Offre possible' : ''}${L.lvl === 'check' ? '\n⚠️ marché mince : vérifie les ventes eBay' : ''}`;
+// One alert, by level: normal notification, or low priority (no sound) with an "eBay vendus" button.
+const alertMsg = (e, L, auction) => L.lvl === 'check'
+  ? { title: `⚠️ Marché mince · ${Math.round(-L.a.diff)} % sous la réf. prudente : ${e.cardName}`, priority: 2, tags: ['warning'],
+      more: [{ action: 'view', label: 'eBay vendus', url: soldUrl(e) }] }
+  : auction ? { title: `⏱ Fin dans ${left(e.end)} : ${e.cardName}`, tags: ['hourglass'] }
+  : { title: `🔔 ${Math.round(-L.a.diff)} % sous le prix : ${e.cardName}`, tags: ['moneybag'] };
 
 // Toronto hour, quiet hours "23 -> 7" wrap around midnight.
 function isQuiet(settings) {
@@ -167,6 +194,7 @@ async function runAlerts(env, when = Date.now()) {
     const settings = missing.settings ?? {}, coefs = settings.coefs ?? { NM: 1, LP: 0.7, MP: 0.45, HP: 0.25, DMG: 0.15 };
     const pct = settings.pct ?? 25, min = settings.min ?? 20, quiet = isQuiet(settings);
     const pokemon = await cardIndex();
+    const st = await loadRefStats();
     const tok = await token(env, s);
     const hits = [];
     for (const [gi, group] of groupsOf(pokemon).entries()) {
@@ -191,23 +219,23 @@ async function runAlerts(env, when = Date.now()) {
         if (s.sent[id]) continue;
         // Without condition in the title: is it worth asking eBay? (only if it would pass even as Near Mint)
         if (!e.k && s.getItems < GET_ITEM_DAY && s.calls < CAP_ALERTS) {
-          const best = judge({ ...e, k: 'NM' }, settings, coefs, pct);
-          if (best.deal && best.ref >= min) {
+          const best = levels({ ...e, k: 'NM' }, st, settings, coefs, pct, min);
+          if (best?.lvl || best?.oldOk) {
             const g = await ebay(tok, `/item/${encodeURIComponent(it.itemId)}`); s.calls++; s.getItems++; stats.calls++;
             const c = g.ok ? conditionFromApi(g.d.conditionDescriptors) : null;
             if (c) { e.k = c.k; e.ks = 'a'; }
           }
         }
-        const a = judge(e, settings, coefs, pct);
-        if (a.deal && a.ref >= min) hits.push({ e, a });
+        const L = levels(e, st, settings, coefs, pct, min);
+        if (L?.lvl) hits.push({ e, L }); else logBlocked(s, e, L);
       }
     }
-    for (const { e, a } of hits) {
+    for (const { e, L } of hits) {
       s.sent[e.id] = Date.now();
-      const url = `https://www.ebay.ca/itm/${e.id}`;
-      if (quiet) { s.quiet.push({ m: line(e, a), u: url }); stats.queued++; continue; }
-      if (await notify(env, { title: `🔔 ${Math.round(-a.diff)} % sous le prix : ${e.cardName}`, message: line(e, a), click: url, tags: ['moneybag'], attach: photo(e) })) stats.sent++;
-      else { s.quiet.push({ m: line(e, a), u: url, r: 1 }); stats.queued++; } // not lost: sent with the next summary
+      const url = `https://www.ebay.ca/itm/${e.id}`, lv = L.lvl === 'check' ? 1 : 0;
+      if (quiet) { s.quiet.push({ m: line(e, L), u: url, lv }); stats.queued++; continue; }
+      if (await notify(env, { ...alertMsg(e, L), message: line(e, L), click: url, attach: photo(e) })) stats.sent++;
+      else { s.quiet.push({ m: line(e, L), u: url, r: 1, lv }); stats.queued++; } // not lost: sent with the next summary
     }
     // Auctions ending soon (sniping a forgotten auction): every 15 minutes, not during quiet hours (they would be over).
     const minute = Math.floor(when / 60000) % 60;
@@ -226,11 +254,11 @@ async function runAlerts(env, when = Date.now()) {
           if (s.sent[id]) continue;
           const e = evaluate(it, group, missing);
           if (!e || !e.auction) continue;
-          const a = judge(e, settings, coefs, pct);
-          if (!a.deal || a.ref < min) continue;
+          const L = levels(e, st, settings, coefs, pct, min);
+          if (!L?.lvl) { if (!s.blocked.some(b => b.id === e.id)) logBlocked(s, e, L); continue; }
           s.sent[id] = Date.now();
           const url = `https://www.ebay.ca/itm/${e.id}`;
-          if (await notify(env, { title: `⏱ Fin dans ${left(e.end)} : ${e.cardName}`, message: auctionLine(e, a), click: url, tags: ['hourglass'], attach: photo(e) })) stats.auctions++;
+          if (await notify(env, { ...alertMsg(e, L, true), message: auctionLine(e, L), click: url, attach: photo(e) })) stats.auctions++;
         }
       }
     }
@@ -239,7 +267,7 @@ async function runAlerts(env, when = Date.now()) {
       const n = s.quiet.length;
       const night = s.quiet.some(x => !x.r);
       const ok = await notify(env, { title: `PokeCollect : ${n} alerte${n > 1 ? 's' : ''} ${night ? 'pendant les heures silencieuses' : 'en attente'}`, priority: 3, tags: ['crescent_moon'],
-        message: s.quiet.slice(0, 8).map(x => `${x.m}\n${x.u}`).join('\n\n') + (n > 8 ? `\n\n… et ${n - 8} autre(s)` : ''), click: s.quiet[0].u });
+        message: s.quiet.slice(0, 8).map(x => `${x.lv ? '⚠️ ' : ''}${x.m}\n${x.u}`).join('\n\n') + (n > 8 ? `\n\n… et ${n - 8} autre(s)` : ''), click: s.quiet[0].u });
       if (ok) s.quiet = [];
     }
   } catch (e) {
@@ -251,6 +279,19 @@ async function runAlerts(env, when = Date.now()) {
     await env.STATE.put('state', JSON.stringify(s)); // the run's only write
     console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.auctions} enchères, ${stats.queued} en attente.`);
   }
+}
+
+// One sample notification per alert level, once, when the KV key "test-levels" exists (set by hand with wrangler).
+async function levelTests(env) {
+  if (!(await env.STATE.get('test-levels'))) return;
+  await env.STATE.delete('test-levels');
+  const e = { cardName: "Torchic 3 (McDonald's Collection 2015)", v: { label: 'Holo', custom: false }, k: 'LP', ks: 't', total: 30, shipKnown: true, offer: false };
+  const ok = { lvl: 'ok', a: { diff: -40, ref: 50 }, src: 'TCGplayer médiane 30 j' };
+  const chk = { lvl: 'check', a: { diff: -30, ref: 42.86 }, src: 'annonce TCGplayer la moins chère' };
+  const url = SITE;
+  await notify(env, { ...alertMsg(e, ok), title: '[TEST] ' + alertMsg(e, ok).title, message: line(e, ok), click: url });
+  await notify(env, { ...alertMsg(e, chk), title: '[TEST] ' + alertMsg(e, chk).title, message: line(e, chk), click: url });
+  console.log('Notifications de test des deux niveaux envoyées.');
 }
 
 // ---------- collection trigger ----------
@@ -317,7 +358,7 @@ async function sellerSearch(env, seller) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runAlerts(env, event.scheduledTime));
+    ctx.waitUntil(levelTests(env).then(() => runAlerts(env, event.scheduledTime)));
     if (Math.floor(event.scheduledTime / 60000) % 60 === 45) ctx.waitUntil(startCollection(env));
   },
 
@@ -327,6 +368,10 @@ export default {
     if (!sameCode(req.headers.get('X-Alert-Code') ?? '', env.ALERT_CODE)) return json({ error: 'Code incorrect.' }, 401, origin);
     const path = new URL(req.url).pathname;
     try {
+      if (path === '/blocked' && req.method === 'GET') { // alerts the former rule would have sent (30 days)
+        const s = await env.STATE.get('state', 'json') ?? {};
+        return json({ items: (s.blocked ?? []).filter(b => Date.now() - b.t < 30 * DAY_MS).reverse() }, 200, origin);
+      }
       if (path === '/status' && req.method === 'GET') {
         const s = await env.STATE.get('state', 'json') ?? {}, m = await env.STATE.get('missing', 'json');
         const seller = (await env.STATE.get('seller', 'json'))?.[today()] ?? 0;
@@ -340,7 +385,7 @@ export default {
         if (text.length > 2e6) return json({ error: 'Données trop grosses.' }, 413, origin);
         const body = JSON.parse(text);
         const okCard = c => c && typeof c.name === 'string' && c.name.length < 200 && Array.isArray(c.v) && c.v.length < 100
-          && c.v.every(v => Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && (v[4] == null || typeof v[4] === 'number'));
+          && c.v.every(v => Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && (v[4] == null || typeof v[4] === 'number') && (v[5] == null || (typeof v[5] === 'string' && v[5].length < 40)));
         if (!body || typeof body.cards !== 'object' || Array.isArray(body.cards) || Object.keys(body.cards).length > 5000
           || !Object.values(body.cards).every(okCard)) return json({ error: 'Données invalides.' }, 400, origin);
         const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : undefined;

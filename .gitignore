@@ -17,3 +17,4 @@ worker/.wrangler/
 worker/node_modules/
 data/market/
 data/market-movers.json
+data/ref-stats.json

@@ -534,3 +534,5 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .badge.mk-mine { background: #1e3a5f; color: #93c5fd; font-size: 10px; }
 .mk-line .mk-spark { margin-left: auto; }
 .li-filters .badge { display: inline-block; }
+.al-blocked { padding: 8px 0; border-bottom: 1px solid var(--surface-2); }
+.al-blocked a { color: var(--text); text-decoration: none; }
