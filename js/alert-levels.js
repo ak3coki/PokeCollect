@@ -11,6 +11,7 @@ const judgeAt = (e, tcg, coefs, pct) => assess({ total: e.total, tcg, cond: e.k,
 //           cheapest TCGplayer listing, x condition; only the % threshold. Low-priority notification "⚠️ marché mince".
 // "old" = the former rule (today's market price x condition), to log the alerts that no longer go out.
 // "check" also needs, by default, 10 CA$ under the reference and a listing of 15 CA$ or more (Réglages > Alertes).
+// "Too good" (80 % or more under the reference): never blocked, sent as "check" with "⚠️ trop beau" (listing >= 15 CA$).
 // No price at all for the version (no TCGplayer product): "check" with "pas de prix de référence" (listing >= 15 CA$).
 export function levels(e, st, settings, coefs, pct, min) {
   const rate = settings.rate ?? 1.4, usd = e.v.usd;
@@ -26,7 +27,8 @@ export function levels(e, st, settings, coefs, pct, min) {
   if (!fragile) {
     const a = judgeAt(e, med * rate, coefs, pct);
     if (a.deal && a.ref >= min) return { lvl: 'ok', a, src: 'TCGplayer médiane 30 j', oldOk, old };
-    return { lvl: null, a, oldOk, old, why: a.suspect ? 'trop bas pour être vrai (−80 % ou plus)' : `médiane 30 j TCGplayer plus basse : réf. ${cad(a.ref)}` };
+    if (a.suspect && e.total >= floor) return { lvl: 'check', tooGood: true, a, src: 'TCGplayer médiane 30 j', oldOk, old };
+    return { lvl: null, a, oldOk, old, why: a.suspect ? `trop beau, mais annonce sous ${cad(floor)}` : `médiane 30 j TCGplayer plus basse : réf. ${cad(a.ref)}` };
   }
   // The cheapest TCGplayer listing is any condition (product-level price, no condition): no condition coefficient on it.
   const coef = coefs[e.k ?? 'LP'] ?? 0.7;
@@ -35,7 +37,8 @@ export function levels(e, st, settings, coefs, pct, min) {
   const src = !x ? 'prix du jour, sans historique' : src0;
   const a = judgeAt(e, refCad / coef, coefs, pct);
   if (a.deal && a.ref - e.total >= gap && e.total >= floor) return { lvl: 'check', a, src, oldOk, old };
-  const why = a.suspect ? 'trop bas pour être vrai (−80 % ou plus)'
+  if (a.suspect && e.total >= floor) return { lvl: 'check', tooGood: true, a, src, oldOk, old };
+  const why = a.suspect ? `trop beau, mais annonce sous ${cad(floor)}`
     : !a.deal ? `marché mince : au-dessus de la réf. prudente ${cad(a.ref)} (${src})`
     : e.total < floor ? `marché mince : annonce sous ${cad(floor)} (minimum « à vérifier »)`
     : `marché mince : moins de ${cad(gap)} sous la réf. prudente ${cad(a.ref)}`;

@@ -275,7 +275,7 @@ function row(r, i) {
     l.q === 'S' ? '<span class="tag li-sure">Sûr</span>' : '<span class="tag li-prob">Probable</span>',
     isNew ? '<span class="tag li-new">Nouveau</span>' : '',
     r.deal ? '<span class="tag li-deal">Bonne affaire</span>' : '',
-    r.suspect ? '<span class="tag li-suspect">Écart suspect, à vérifier</span>' : '',
+    r.suspect ? '<span class="tag li-suspect">⚠️ Trop beau : vérifier la version et les photos</span>' : '',
     r.rf?.thin ? '<span class="tag li-suspect">Peu de données</span>' : '',
     l.g ? `<span class="tag li-graded">Gradée ${esc(l.g === 'Gradée' ? '' : l.g)}</span>`
       : l.k ? `<span class="tag li-cond">${l.k} · ${l.ks === 'a' ? 'eBay' : 'titre'}</span>` : '<span class="tag li-cond li-unk">État non précisé</span>',

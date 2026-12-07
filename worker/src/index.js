@@ -167,12 +167,13 @@ async function notify(env, { title, message, click, tags = [], priority = 4, att
 }
 const photo = e => e.img ? e.img.replace(/s-l\d+\./, 's-l500.') : undefined;
 const left = iso => { const m = Math.max(0, Math.round((Date.parse(iso) - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-const refText = L => L.noRef ? 'pas de prix de référence' : `${Math.round(-L.a.diff)} % sous ${cad(L.a.ref)} (${L.lvl === 'check' ? 'réf. prudente : ' : ''}${L.src})`;
-const auctionLine = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (titre)` : 'État non précisé (compté LP)'} · mise ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.bids != null ? ` · ${e.bids} enchère${e.bids > 1 ? 's' : ''}` : ''}${L.lvl === 'check' ? (L.noRef ? '\n⚠️ pas de prix de référence : vérifie les ventes eBay' : '\n⚠️ marché mince : vérifie les ventes eBay') : ''}`;
-const line = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.offer ? ' · Offre possible' : ''}${L.lvl === 'check' ? (L.noRef ? '\n⚠️ pas de prix de référence : vérifie les ventes eBay' : '\n⚠️ marché mince : vérifie les ventes eBay') : ''}`;
+const refText = L => L.noRef ? 'pas de prix de référence' : `${Math.round(-L.a.diff)} % sous ${cad(L.a.ref)} (${L.lvl === 'check' && !L.tooGood ? 'réf. prudente : ' : ''}${L.src})`;
+const warn = L => L.lvl !== 'check' ? '' : '\n⚠️ ' + (L.noRef ? 'pas de prix de référence : vérifie les ventes eBay' : L.tooGood ? 'trop beau : vérifier la version et les photos' : 'marché mince : vérifie les ventes eBay');
+const auctionLine = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (titre)` : 'État non précisé (compté LP)'} · mise ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.bids != null ? ` · ${e.bids} enchère${e.bids > 1 ? 's' : ''}` : ''}${warn(L)}`;
+const line = (e, L) => `${e.cardName} · ${e.v.label}\n${e.k ? `${e.k} (${e.ks === 'a' ? 'eBay' : 'titre'})` : 'État non précisé (compté LP)'} · ${cad(e.total)}${e.shipKnown ? ' livré' : ' + livraison ?'} · ${refText(L)}${e.offer ? ' · Offre possible' : ''}${warn(L)}`;
 // One alert, by level: normal notification, or low priority (no sound) with an "eBay vendus" button.
 const alertMsg = (e, L, auction) => L.lvl === 'check'
-  ? { title: L.noRef ? `⚠️ Pas de prix de référence : ${e.cardName}` : `⚠️ Marché mince · ${Math.round(-L.a.diff)} % sous la réf. prudente : ${e.cardName}`, priority: 2, tags: ['warning'],
+  ? { title: L.noRef ? `⚠️ Pas de prix de référence : ${e.cardName}` : L.tooGood ? `⚠️ Trop beau · ${Math.round(-L.a.diff)} % sous la réf. : ${e.cardName}` : `⚠️ Marché mince · ${Math.round(-L.a.diff)} % sous la réf. prudente : ${e.cardName}`, priority: 2, tags: ['warning'],
       more: [{ action: 'view', label: 'eBay vendus', url: soldUrl(e) }] }
   : auction ? { title: `⏱ Fin dans ${left(e.end)} : ${e.cardName}`, tags: ['hourglass'] }
   : { title: `🔔 ${Math.round(-L.a.diff)} % sous le prix : ${e.cardName}`, tags: ['moneybag'] };
