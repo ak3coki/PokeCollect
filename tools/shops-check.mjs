@@ -55,6 +55,17 @@ function marketOf(p, v) {
   return null;
 }
 
+// --dump domain:collection,... : how a shop writes its products (title, options, tags, start of description).
+if (arg('--dump')) {
+  for (const raw of arg('--dump').split(',')) {
+    const [dom, coll] = raw.split(':');
+    const d = await get(`https://${dom}/collections/${coll}/products.json?limit=250&page=2`, true, CA) ?? await get(`https://${dom}/collections/${coll}/products.json?limit=12`, true, CA); await sleep(2500);
+    console.log(`\n== ${dom}/${coll}`);
+    for (const p of (d?.products ?? []).filter((_, i) => i % 20 === 0).slice(0, 10))
+      console.log(JSON.stringify({ t: p.title, type: p.product_type, tags: (p.tags ?? []).slice(0, 10), opt: (p.options ?? []).map(o => o.name + ': ' + o.values.join(' / ')), v: (p.variants ?? []).slice(0, 4).map(v => v.title + ' = ' + v.price), body: (p.body_html ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 160) }));
+  }
+}
+
 if (arg('--price')) {
   for (const id of arg('--price').split(',')) {
     const s = shopOf(id);

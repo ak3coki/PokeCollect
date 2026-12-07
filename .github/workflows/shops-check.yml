@@ -11,6 +11,10 @@ on:
         description: "Shop ids or domains for the alignment check (comma separated)"
         required: false
         default: ""
+      dump:
+        description: "domain:collection list, show how products are written"
+        required: false
+        default: ""
       pages:
         description: "Pages of 250 products per shop"
         required: false
@@ -35,4 +39,5 @@ jobs:
           PRICE: ${{ inputs.price }}
           ALIGN: ${{ inputs.align }}
           PAGES: ${{ inputs.pages }}
-        run: node tools/shops-check.mjs ${PRICE:+--price "$PRICE"} ${ALIGN:+--align "$ALIGN"} --pages "${PAGES:-8}"
+          DUMP: ${{ inputs.dump }}
+        run: node tools/shops-check.mjs ${DUMP:+--dump "$DUMP"} ${PRICE:+--price "$PRICE"} ${ALIGN:+--align "$ALIGN"} --pages "${PAGES:-8}"
