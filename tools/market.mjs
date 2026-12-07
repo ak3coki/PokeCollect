@@ -216,6 +216,31 @@ const out = [...pick].map(r => {
 await writeFile(OUT, JSON.stringify({ date: today, updated, source: 'TCGplayer via tcgcsv.com', minPrice: MIN_PRICE / 100, rows: out, lists }));
 console.log(`Marché : ${rows.length} séries avec un mouvement, ${out.length} gardées, historique ${hist.dates.length} dates / ${Object.keys(hist.s).length} séries`);
 
+// ---- Index of the Pokémon cards worth 5 $ or more, for the shops (tools/shops.mjs, "toutes les cartes ≥ 5 $") ----
+// data/market/cards.json [{ p: productId, n: name, s: set, no: number, d: [dexIds], i: image, v: { sub: [market, median 30 d,
+// lowest listing | null, fragile 0/1] } }] (US cents). Fragile: same rules as data/ref-stats.json.
+{
+  const byPid = new Map();
+  for (const [k, a] of Object.entries(hist.s)) {
+    const cur = price.get(k);
+    if (cur == null || cur < MIN_PRICE) continue;
+    const [pid, sub] = k.split('|'), e = product.get(Number(pid));
+    if (!e) continue;
+    const d = dexOf(e.p.name);
+    if (!d.length) continue;
+    const m30 = []; for (let n = t - 29; n <= t; n++) { const i = dayIdx.get(n); if (i != null && a[i] != null) m30.push(a[i]); }
+    const span = []; for (let n = t - 89; n <= t; n++) { const i = dayIdx.get(n); if (i != null && a[i] != null) span.push(a[i]); }
+    let changes = 0; for (let i = 1; i < span.length; i++) if (span[i] !== span[i - 1]) changes++;
+    const recent = span.slice(-14), lo = low.get(k) ?? null;
+    const fragile = (recent.length >= 10 && new Set(recent).size === 1) || changes < 6 || (lo != null && (cur - lo) / cur >= 0.4);
+    const o = byPid.get(pid) ?? { p: Number(pid), n: e.p.name, s: e.g.name, no: e.num, d, i: e.p.imageUrl, v: {} };
+    o.v[sub] = [cur, m30.length ? median(m30) : cur, lo, fragile ? 1 : 0];
+    byPid.set(pid, o);
+  }
+  await writeFile('data/market/cards.json', JSON.stringify([...byPid.values()]));
+  console.log(`Index des cartes à 5 $ ou plus (boutiques) : ${byPid.size} cartes.`);
+}
+
 // ---- Reliability of the TCGplayer price of my cards (alerts: "affaire fiable" or "à vérifier") ----
 // data/ref-stats.json { date, s: { "pid|sub": [median 30 days, lowest TCGplayer listing today, fragile 0/1] } } (cents)
 // Fragile = the lowest listing is 40 % or more under the market price, or the price changed fewer than 6 times in

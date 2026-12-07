@@ -131,6 +131,22 @@ async function loadRefStats() {
 }
 // Alerts the former rule would have sent and the new one did not (Réglages > journal, 30 days).
 // Alerts ntfy refused 3 times: kept in the journal (and resent with the next run's summary).
+// Shop alert (built by tools/shops.mjs): { lv, tooGood, name, ver, k, shop, total, shipKnown, pick, diff, ref, src, url, img, drop }
+const shopTitle = a => a.tooGood ? `⚠️ 🏪 Trop beau · ${a.diff} % sous la réf. : ${a.name}`
+  : a.lv ? `⚠️ 🏪 Boutique · ${a.diff} % sous la réf. prudente : ${a.name}` : `🏪 Boutique · ${a.diff} % sous la réf. : ${a.name}`;
+const shopLine = a => `🏪 ${a.name} · ${a.ver}\n${a.k ?? 'État non précisé (compté LP)'} · ${cad(a.total)}${a.pick ? ` · retrait ${a.pick}` : a.shipKnown ? ' livré' : ' + port ?'} · ${a.shop}${a.drop ? ' · prix en baisse' : ''}\n`
+  + `${a.diff} % sous ${cad(a.ref)} (${a.lv && !a.tooGood ? 'réf. prudente : ' : ''}${a.src})`
+  + (a.tooGood ? '\n⚠️ trop beau : vérifier la version et les photos' : a.lv ? '\n⚠️ marché mince : vérifie les ventes eBay' : '');
+// Shop list synced by the app (settings.shops), checked field by field.
+function shopsOf(list) {
+  if (!Array.isArray(list)) return undefined;
+  const str = (v, n, re) => typeof v === 'string' && v.length <= n && (!re || re.test(v)) ? v : undefined;
+  const num = (v, hi) => typeof v === 'number' && v >= 0 && v <= hi ? v : undefined; // absent = the default
+  return list.slice(0, 60).map(x => ({ id: str(x?.id, 40, /^[\w-]+$/), name: str(x?.name, 60), url: str(x?.url, 200, /^https:\/\/[\w.-]+$/),
+    coll: Array.isArray(x?.coll) ? x.coll.filter(c => str(c, 100, /^[\w-]+$/)).slice(0, 5) : undefined,
+    on: x?.on !== false, ship: num(x?.ship, 100), free: num(x?.free, 10000), pick: str(x?.pick, 30), pickOn: !!x?.pickOn, added: !!x?.added }))
+    .filter(x => x.id).map(x => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)));
+}
 function logFailed(s, e, url) {
   s.failed.push({ t: Date.now(), id: e.id, c: e.cardName, v: e.v.label, p: Math.round(e.total * 100) / 100, u: url,
     why: `ntfy refusé (${Object.keys(ntfyCodes).join(', ') || 'HTTP ' + lastNtfy})` });
@@ -328,6 +344,17 @@ async function runAlerts(env, when = Date.now()) {
         }
       }
     }
+    // Shops (tools/shops.mjs, once a day): alerts left in KV "shop-alerts", sent once.
+    const shopAlerts = await env.STATE.get('shop-alerts', 'json');
+    if (shopAlerts?.length) {
+      await env.STATE.delete('shop-alerts');
+      for (const a of shopAlerts.slice(0, 20)) {
+        const m = shopLine(a), lv = a.lv ? 1 : 0;
+        if (quiet) { s.quiet.push({ m, u: a.url, lv }); stats.queued++; continue; }
+        const ok = await notify(env, { title: shopTitle(a), message: m, click: a.url, attach: a.img ?? undefined, priority: lv ? 2 : 4, tags: lv ? ['warning'] : ['convenience_store'] });
+        if (ok) stats.sent++; else { s.quiet.push({ m, u: a.url, r: 1, lv }); stats.queued++; logFailed(s, { id: 'shop', cardName: a.name, v: { label: a.ver }, total: a.total }, a.url); }
+      }
+    }
     s.quiet = s.quiet.slice(-50);
     if (!quiet && s.quiet.length) { // end of quiet hours: one digest
       const n = s.quiet.length;
@@ -480,7 +507,7 @@ export default {
         const settings = { rate: num(st.rate, 0.5, 3), pct: num(st.pct, 1, 99), min: num(st.min, 0, 100000), quietFrom: num(st.quietFrom, 0, 23),
           quietTo: num(st.quietTo, 0, 23), dealPct: num(st.dealPct, 0, 99), coefs,
           auctions: typeof st.auctions === 'boolean' ? st.auctions : undefined, auctionMin: num(st.auctionMin, 15, 720),
-          checkGap: num(st.checkGap, 0, 1000), checkMin: num(st.checkMin, 0, 10000) };
+          checkGap: num(st.checkGap, 0, 1000), checkMin: num(st.checkMin, 0, 10000), shops: shopsOf(st.shops) };
         await env.STATE.put('missing', JSON.stringify({ at: new Date().toISOString(), cards: body.cards, settings }));
         console.log(`Synchronisation : ${Object.keys(body.cards).length} cartes.`);
         return json({ ok: true, cards: Object.keys(body.cards).length }, 200, origin);

@@ -45,7 +45,8 @@ const DEFAULT_SETTINGS = {
   dealPct: 20, // Annonces: "Bonne affaire" when the total is at least this % under TCGplayer
   soonHours: 2, // Annonces: "Enchères qui se terminent bientôt" = ending within this many hours
   alertPct: 25, alertMin: 20, // Worker alerts: at least this % under the adjusted price, and that price at least this CA$
-  checkGap: 10, checkMin: 15, // "À vérifier" alerts (thin market): at least this CA$ under the prudent reference, listing at least this CA$
+  checkGap: 10, checkMin: 15, shops: [], // shops: my changes to the shop list (js/shops-list.js)
+  // "À vérifier" alerts (thin market): at least this CA$ under the prudent reference, listing at least this CA$
   auctionAlerts: true, auctionMin: 60, // Worker alerts: auctions ending within this many minutes, current bid under the adjusted price
   quietFrom: 23, quietTo: 7, // Worker alerts: quiet hours (Toronto time), then one summary
   ebaySellers: [], // Manquantes: last 10 eBay sellers searched (newest first)

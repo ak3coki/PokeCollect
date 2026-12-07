@@ -33,6 +33,20 @@ const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
 const DAY = 864e5;
 
 // { cad: reference for this condition (prudent one when "peu de données"), nm, src, n, manual, thin, median, prudent }
+// TCGplayer reference from its 30-day stats x = [median, lowest listing | null, fragile 0/1] (US cents), today's
+// market price in US $ (or null). Also used for the shops' 5 $+ cards (js/shops-tab.js).
+export function statsRef(x, today, cond = 'LP') {
+  const set = getState().settings, coefs = set.conditionCoefficients, rate = set.usdToCad || 1.4;
+  const c = coefs[cond ?? 'LP'] ?? 0.7;
+  const med = x[0] / 100, lo = x[1] != null ? x[1] / 100 : null, fragile = !!x[2];
+  const nm = med * rate;
+  if (!fragile) return { cad: nm * c, nm, thin: false, src: 'TCGplayer médiane 30 j' };
+  const byCond = Math.min(today ?? med, med) * rate * c, low = lo != null ? lo * rate : Infinity;
+  const cad = Math.min(byCond, low);
+  return { cad, nm: cad / c, median: nm, prudent: cad, thin: true,
+    src: 'réf. prudente (' + (cad === low ? 'annonce TCGplayer la moins chère, tous états' : 'TCGplayer × état') + ') · médiane 30 j NM ' + nm.toFixed(2) + ' CA$' };
+}
+
 export function reference(card, v, cond = 'LP') {
   const set = getState().settings, coefs = set.conditionCoefficients, rate = set.usdToCad || 1.4;
   const coef = c => coefs[c ?? 'LP'] ?? 0.7;
@@ -42,15 +56,7 @@ export function reference(card, v, cond = 'LP') {
   if (eb) return { cad: eb.cad, nm: eb.nm, n: eb.n, manual: eb.manual, thin: false, src: eb.src };
   const info = priceInfo(card, v), x = stats?.[tcgKey(card, v)];
   const today = info?.usd ?? null;
-  if (x) {
-    const med = x[0] / 100, lo = x[1] != null ? x[1] / 100 : null, fragile = !!x[2];
-    const nm = med * rate;
-    if (!fragile) return { cad: nm * coef(cond), nm, n: sales.length, thin: false, src: 'TCGplayer médiane 30 j' };
-    const c = coef(cond), byCond = Math.min(today ?? med, med) * rate * c, low = lo != null ? lo * rate : Infinity;
-    const cad = Math.min(byCond, low);
-    return { cad, nm: cad / c, median: nm, prudent: cad, n: sales.length, thin: true,
-      src: 'réf. prudente (' + (cad === low ? 'annonce TCGplayer la moins chère, tous états' : 'TCGplayer × état') + ') · médiane 30 j NM ' + nm.toFixed(2) + ' CA$' };
-  }
+  if (x) return { ...statsRef(x, today, cond), n: sales.length };
   if (today == null) return null;
   return { cad: today * rate * coef(cond), nm: today * rate, n: sales.length, thin: false,
     src: info.source === 'TCGplayer' ? 'TCGplayer du jour' : info.source === 'manuel' ? 'ton prix manuel' : 'export Dex' };

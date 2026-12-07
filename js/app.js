@@ -15,6 +15,7 @@ import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
 import { renderMarket } from './market-tab.js';
 import './auction-sales.js';
+import { renderShops } from './shops-tab.js';
 import { renderListings, updateBadge, getListingsPass, setListingsPass, loadListings } from './listings-tab.js';
 import { backupPass, setBackupPass, lastCloudBackup, cloudReady, backupNow, listBackups, fetchBackup, startAutoBackup, backupGuard, biggerRemote } from './cloud-backup.js';
 import { alertUrl, alertCode, setAlertUrl, setAlertCode, alertsReady, alertStatus, alertTest, alertBlocked, syncAlerts, lastSync, autoSync } from './alerts.js';
@@ -542,6 +543,7 @@ function route() {
   for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange', 'onkeydown', 'onsubmit']) app[ev] = null;
   window.scrollTo(0, 0);
   if (TABS.includes(page)) setTab(page);
+  else if (page === 'shops') setTab('listings');
   else setTab(currentTab); // keeps the tab it was opened from highlighted
   if (page === 'pokemon') renderPokemon(Number(arg));
   else if (page === 'list') renderListEditor(arg);
@@ -551,6 +553,7 @@ function route() {
   else if (page === 'missing') renderMissing();
   else if (page === 'listings') renderListings(arg ? decodeURIComponent(arg) : null);
   else if (page === 'market') renderMarket();
+  else if (page === 'shops') renderShops(arg);
   else if (page === 'review') renderReview();
   else if (page === 'value') renderValue();
   else renderHome();

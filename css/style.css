@@ -548,3 +548,7 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .sales-chart circle { fill: var(--accent); }
 .sales-chart circle.manual { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
 .li-warn { color: #b45309; }
+.li-stale { background: #7c3aed; color: #fff; }
+.sh-shop { margin: 8px 0; padding: 10px; }
+.sh-shop input[type=number], .sh-shop input[type=text] { padding: 4px 6px; }
+#sh-add input { display: block; width: 100%; margin: 6px 0; }

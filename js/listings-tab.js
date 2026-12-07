@@ -195,7 +195,7 @@ function draw(cardId) {
       <button class="btn-small" type="submit">Chercher</button></form>
     <p class="muted small mi-seller-help">Identifiant de l’adresse ebay.ca/usr/… , pas le nom de la boutique.</p>
     ${recent.length && !seller ? `<div class="chips mi-sellers">${recent.map(n => `<span class="chip"><button data-goseller="${esc(n)}">${esc(n)}</button></span>`).join('')}</div>` : ''}`;
-  const head = !seller ? `<p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p>`
+  const head = !seller ? `<div class="filter-row"><p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p><a class="btn-small" href="#/shops">🏪 Boutiques</a></div>`
     : `<div class="filter-row"><span>Chez <b>${esc(seller)}</b>, en direct${sl?.items ? ` · ${sl.read} annonces lues chez lui` : ''}</span>
       <a class="btn-small" href="#/listings">Toutes les annonces</a></div>
       ${sl?.warn ? `<p class="small li-warn">⚠️ ${esc(sl.warn)}</p>` : ''}

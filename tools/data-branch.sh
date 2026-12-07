@@ -5,7 +5,7 @@
 #   tools/data-branch.sh pull   copy the branch's files into data/
 #   tools/data-branch.sh push   publish data/tcgcsv, data/history, data/listings.bin, data/alert-cards.json, data/market* as the new branch
 set -euo pipefail
-FILES="data/tcgcsv data/history data/listings.bin data/alert-cards.json data/market data/market-movers.json data/ref-stats.json data/sales.bin"
+FILES="data/tcgcsv data/history data/listings.bin data/alert-cards.json data/market data/market-movers.json data/ref-stats.json data/sales.bin data/shops.bin data/shops-hist.bin"
 REPO="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 case "$1" in
   pull)
