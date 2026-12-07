@@ -26,6 +26,7 @@ export const DEFAULT_SHOPS = [
   { id: 'pokechalet', name: 'Poké Chalet', url: 'https://pokechalet.com', coll: ['singles'], ship: 5 },
   { id: 'pokeman', name: 'Pokeman Canada', url: 'https://www.pokemancanada.com', coll: ['raw-pokemon-cards'] },
   { id: 'kingdomtitans', name: 'Kingdom Titans', url: 'https://kingdomtitans.cards', coll: ['pokemon-singles'] },
+  { id: 'desertcity', name: 'Desert City Games', url: 'https://www.desertcitygamestcg.ca', coll: ['pokemon-singles'], free: 150, pick: 'Kamloops' },
 ];
 
 // My list: defaults with my changes applied, plus the shops I added. mine = settings.shops: [{ id, on, ship, free, pickOn, ... }]
