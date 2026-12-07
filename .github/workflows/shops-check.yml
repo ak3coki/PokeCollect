@@ -1,0 +1,38 @@
+# By hand: shop checks (JSON price vs product page, alignment with TCGplayer). Public shop data only.
+name: Shops check
+on:
+  workflow_dispatch:
+    inputs:
+      price:
+        description: "Shop ids for the price check (comma separated)"
+        required: false
+        default: ""
+      align:
+        description: "Shop ids or domains for the alignment check (comma separated)"
+        required: false
+        default: ""
+      pages:
+        description: "Pages of 250 products per shop"
+        required: false
+        default: "8"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get current data (data branch)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/data-branch.sh pull
+      - name: Check
+        env:
+          PRICE: ${{ inputs.price }}
+          ALIGN: ${{ inputs.align }}
+          PAGES: ${{ inputs.pages }}
+        run: node tools/shops-check.mjs ${PRICE:+--price "$PRICE"} ${ALIGN:+--align "$ALIGN"} --pages "${PAGES:-8}"
