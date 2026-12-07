@@ -66,6 +66,19 @@ if (arg('--dump')) {
   }
 }
 
+// --find shopId:words,... : products of a shop matching some words, every variant with its Canadian JSON price.
+if (arg('--find')) {
+  for (const raw of arg('--find').split(',')) {
+    const [id, q] = raw.split(':'), s = shopOf(id);
+    const r = await get(`${s.url}/search/suggest.json?q=${encodeURIComponent(q)}&resources[type]=product&resources[limit]=6`, true, CA); await sleep(2500);
+    console.log(`\n== ${s.name} · « ${q} »`);
+    for (const p of r?.resources?.results?.products ?? []) {
+      const full = (await get(`${s.url}/products/${p.handle}.json`, true, CA))?.product; await sleep(2500);
+      console.log(`- ${p.title.slice(0, 80)}\n    ${(full?.variants ?? []).map(v => `${v.title} = ${v.price}${v.compare_at_price ? ' (barré ' + v.compare_at_price + ')' : ''}${v.available ? '' : ' (épuisé)'}`).join(' · ')}`);
+    }
+  }
+}
+
 if (arg('--price')) {
   for (const id of arg('--price').split(',')) {
     const s = shopOf(id);

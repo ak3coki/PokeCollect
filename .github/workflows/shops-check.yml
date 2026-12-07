@@ -11,6 +11,10 @@ on:
         description: "Shop ids or domains for the alignment check (comma separated)"
         required: false
         default: ""
+      find:
+        description: "shopId:words list, every variant with its Canadian price"
+        required: false
+        default: ""
       dump:
         description: "domain:collection list, show how products are written"
         required: false
@@ -40,4 +44,5 @@ jobs:
           ALIGN: ${{ inputs.align }}
           PAGES: ${{ inputs.pages }}
           DUMP: ${{ inputs.dump }}
-        run: node tools/shops-check.mjs ${DUMP:+--dump "$DUMP"} ${PRICE:+--price "$PRICE"} ${ALIGN:+--align "$ALIGN"} --pages "${PAGES:-8}"
+          FIND: ${{ inputs.find }}
+        run: node tools/shops-check.mjs ${FIND:+--find "$FIND"} ${DUMP:+--dump "$DUMP"} ${PRICE:+--price "$PRICE"} ${ALIGN:+--align "$ALIGN"} --pages "${PAGES:-8}"
