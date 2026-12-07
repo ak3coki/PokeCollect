@@ -409,15 +409,19 @@ async function sellerSearch(env, seller) {
   const queue = groupsOf(pokemon).map(group => ({ group, url: `/item_summary/search?${new URLSearchParams({ q: `(${group.map(p => p.n).join(',')})`, category_ids: '183454', limit: '200',
     filter: `sellers:{${seller}},buyingOptions:{FIXED_PRICE|AUCTION}` })}` }));
   const errors = [];
-  let missed = 0;
+  let missed = 0, foreign = 0;
   for (let round = 0; queue.some(x => x.url); round++) {
     for (const x of queue) {
       if (!x.url) continue;
       if (calls >= SELLER_PAGES) { missed++; x.url = null; continue; }
       const r = await ebay(tok, x.url); calls++;
       if (!r.ok) { errors.push(`HTTP ${r.status}${r.d.errors?.[0]?.message ? ' : ' + r.d.errors[0].message.slice(0, 120) : ''}`); x.url = null; continue; }
-      total += (r.d.itemSummaries ?? []).length;
-      for (const it of r.d.itemSummaries ?? []) {
+      // An ID eBay does not know is ignored by the filter (everybody's listings come back): keep only this seller's.
+      const page = r.d.itemSummaries ?? [];
+      const mine = page.filter(it => (it.seller?.username ?? '').toLowerCase() === seller);
+      if (page.length && !mine.length) { foreign += page.length; x.url = null; continue; }
+      total += mine.length;
+      for (const it of mine) {
         const l = toListing(it, x.group);
         if (!l || seen.has(l.id)) continue;
         seen.add(l.id); out.push(l);
@@ -427,6 +431,7 @@ async function sellerSearch(env, seller) {
   }
   await env.STATE.put('seller', JSON.stringify({ [today()]: used + calls, n: { [today()]: searches + 1 } }));
   console.log(`Vendeur : ${calls} appels, ${total} annonces lues, ${out.length} à moi, ${errors.length} erreurs.`);
+  if (!total && foreign) return { status: 404, body: { error: `eBay ne connaît pas l’identifiant « ${seller} ». Prends celui de l’adresse de sa page : ebay.ca/usr/… (souvent différent du nom affiché de la boutique).` } };
   if (errors.length && !total) return { status: 502, body: { error: `eBay a refusé la recherche (${errors[0]}).` } };
   const warn = [errors.length ? `${errors.length} recherche${errors.length > 1 ? 's' : ''} refusée${errors.length > 1 ? 's' : ''} par eBay (${errors[0]}) : résultats incomplets.` : '',
     missed ? 'Ce vendeur a beaucoup d’annonces : toutes n’ont pas pu être lues (plafond par recherche).' : ''].filter(Boolean).join(' ');
