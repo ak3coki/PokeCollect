@@ -80,10 +80,15 @@ function matchProduct(product) {
 }
 // Shop condition names: the usual ones, plus "Slightly Played" (= LP), "Played" alone and Face to Face "PL" (= MP, prudent).
 const shopCond = s => /^\s*pl\s*$/i.test(s) ? 'MP' : /slightly played|\bsp\b/i.test(s) ? 'LP' : /(?<!lightly |moderately |heavily |slightly )\bplayed\b/i.test(s) && !/near mint/i.test(s) ? 'MP' : conditionFromTitle(s)?.k ?? null;
+// Condition written in the description ("Card Condition: Never Played" at Poké Chalet; "Never Played" = NM).
+const bodyCond = html => {
+  const t = (html ?? '').replace(/<[^>]*>/g, ' ').match(/condition\s*:\s*([a-z][a-z -]{1,30})/i)?.[1] ?? '';
+  return /never played/i.test(t) ? 'NM' : t ? shopCond(t) : null;
+};
 function identify(product, m, variant) {
   const vt = variant.title === 'Default Title' ? '' : variant.title ?? '';
   const h = versionHints(`${product.title} ${printing(vt)}`);
-  const k = shopCond(vt) ?? (conditionFromTitle(product.title ?? ''))?.k ?? null;
+  const k = shopCond(vt) ?? (conditionFromTitle(product.title ?? ''))?.k ?? bodyCond(product.body_html) ?? null;
   if (m.c) {
     const ref = tcg[m.c]?.ref ?? {};
     const versions = Object.keys(ref).map(key => ({ key, label: key, custom: key.startsWith('b:') }));

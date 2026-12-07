@@ -25,6 +25,7 @@ export const DEFAULT_SHOPS = [
   // Small shops (under 5,000 singles, prices not set from TCGplayer), read every 4 hours (December 2026).
   { id: 'pokechalet', name: 'Poké Chalet', url: 'https://pokechalet.com', coll: ['singles'], ship: 5 },
   { id: 'pokeman', name: 'Pokeman Canada', url: 'https://www.pokemancanada.com', coll: ['raw-pokemon-cards'] },
+  { id: 'kingdomtitans', name: 'Kingdom Titans', url: 'https://kingdomtitans.cards', coll: ['pokemon-singles'] },
 ];
 
 // My list: defaults with my changes applied, plus the shops I added. mine = settings.shops: [{ id, on, ship, free, pickOn, ... }]
