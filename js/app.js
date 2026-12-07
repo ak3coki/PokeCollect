@@ -13,6 +13,7 @@ import { renderValue, valueSummary, changeText } from './value-page.js';
 import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
+import { renderMarket } from './market-tab.js';
 import { renderListings, updateBadge, getListingsPass, setListingsPass, loadListings } from './listings-tab.js';
 import { backupPass, setBackupPass, lastCloudBackup, cloudReady, backupNow, listBackups, fetchBackup, startAutoBackup, backupGuard, biggerRemote } from './cloud-backup.js';
 import { alertUrl, alertCode, setAlertUrl, setAlertCode, alertsReady, alertStatus, alertTest, syncAlerts, lastSync, autoSync } from './alerts.js';
@@ -491,7 +492,7 @@ function renderListEditor(id) {
 // ---------- Tabs (bottom bar) ----------
 // Collection, Manquantes, Annonces, Listes, Réglages. Other pages (Pokémon, list editor, Dex import) stay under the tab
 // they were opened from. The last tab is reopened at launch.
-const TABS = ['collection', 'missing', 'listings', 'lists', 'settings'];
+const TABS = ['collection', 'missing', 'listings', 'market', 'lists', 'settings'];
 const TAB_KEY = 'pokecollect:tab';
 let currentTab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
 if (!TABS.includes(currentTab)) currentTab = 'lists';
@@ -518,6 +519,7 @@ function route() {
   else if (page === 'collection') renderCollection();
   else if (page === 'missing') renderMissing();
   else if (page === 'listings') renderListings(arg ? decodeURIComponent(arg) : null);
+  else if (page === 'market') renderMarket();
   else if (page === 'review') renderReview();
   else if (page === 'value') renderValue();
   else renderHome();

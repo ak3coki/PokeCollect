@@ -23,6 +23,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash tools/data-branch.sh pull
       - run: node tools/tcgcsv.mjs
+      # Marché tab: price history of the whole catalogue + biggest moves (fills up to 10 missing days from archives).
+      - run: which 7z || (sudo apt-get update && sudo apt-get install -y p7zip-full)
+      - run: node tools/market.mjs
       - name: Publish data (data branch, no history)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

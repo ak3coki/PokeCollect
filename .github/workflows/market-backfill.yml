@@ -1,0 +1,35 @@
+# One-time: Marché tab catch-up, one price point per day for the last 100 days, from tcgcsv.com's daily archives
+# (~2-4 MB each, immutable). Started by hand only; days already present are skipped, so a second run downloads nothing.
+name: Market history catch-up (once)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-update
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get current data (data branch)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/data-branch.sh pull
+      - run: which 7z || (sudo apt-get update && sudo apt-get install -y p7zip-full)
+      - run: node tools/market.mjs --backfill
+      - name: Publish data (data branch, no history)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/data-branch.sh push
+  deploy:
+    needs: backfill
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
