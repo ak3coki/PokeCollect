@@ -1,9 +1,33 @@
 // Alert levels, shared by the Worker (worker/src/index.js) and tools/alert-sim.mjs.
-import { assess } from './listing-match.js';
+import { assess, versionOf } from './listing-match.js';
 
 const cad = v => 'CA$' + (v < 100 ? v.toFixed(2) : Math.round(v));
 const judgeAt = (e, tcg, coefs, pct) => assess({ total: e.total, tcg, cond: e.k, coefs, dealPct: pct,
   auction: false, graded: false, versionKnown: true, maxCAD: null });
+
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+// eBay reference (also used by the app, js/reference.js): sales of the last 30 days, at least 3. Each sale brought
+// back to Near Mint with the condition coefficients, median, x the wanted condition; a condition with 3 sales or more
+// of its own: its own median. sales: [{ p: total CA$, k: condition, d: 'YYYY-MM-DD', m: 1 if typed by hand }].
+export function ebayRef(sales, cond, coefs, now = Date.now()) {
+  const coef = c => coefs[c ?? 'LP'] ?? 0.7;
+  const since = new Date(now - 30 * 864e5).toISOString().slice(0, 10);
+  const s = (sales ?? []).filter(x => x.d >= since && x.p > 0);
+  if (s.length < 3) return null;
+  const own = s.filter(x => (x.k ?? 'LP') === (cond ?? 'LP'));
+  const nm = median(s.map(x => x.p / coef(x.k)));
+  const cad = own.length >= 3 ? median(own.map(x => x.p)) : nm * coef(cond);
+  const manual = s.filter(x => x.m).length;
+  return { cad, nm, n: s.length, manual, src: 'eBay vendus · ' + s.length + ' ventes' + (manual ? ` (dont ${manual} saisie${manual > 1 ? 's' : ''})` : '') };
+}
+
+// Sales of one version for the Worker: typed on the card sheet (synced tuple index 6: [[total, condition, date]])
+// + auctions caught by the Worker for that card ([{ h: version hints, p, k, d }]), version picked like a listing.
+export function versionSales(typed, auctions, key, versions) {
+  return [...(typed ?? []).map(([p, k, d]) => ({ p, k, d, m: 1 })),
+    ...(auctions ?? []).filter(x => versionOf(x.h ?? [], versions).v?.key === key).map(x => ({ p: x.p, k: x.k, d: x.d }))];
+}
 
 // Two alert levels:
 //   "ok"    solid reference (TCGplayer price not fragile): 30-day median x condition, usual thresholds.
@@ -13,9 +37,18 @@ const judgeAt = (e, tcg, coefs, pct) => assess({ total: e.total, tcg, cond: e.k,
 // "check" also needs, by default, 10 CA$ under the reference and a listing of 15 CA$ or more (Réglages > Alertes).
 // "Too good" (80 % or more under the reference): never blocked, sent as "check" with "⚠️ trop beau" (listing >= 15 CA$).
 // No price at all for the version (no TCGplayer product): "check" with "pas de prix de référence" (listing >= 15 CA$).
+// With 3 eBay sales or more in 30 days (e.v.sales): the eBay reference decides, level "ok" (or "trop beau").
 export function levels(e, st, settings, coefs, pct, min) {
   const rate = settings.rate ?? 1.4, usd = e.v.usd;
   const gap = settings.checkGap ?? 10, floor = settings.checkMin ?? 15;
+  const eb = ebayRef(e.v.sales, e.k, coefs);
+  if (eb) {
+    const old = usd == null ? null : judgeAt(e, usd * rate, coefs, pct), oldOk = !!old && old.deal && old.ref >= min;
+    const a = judgeAt(e, eb.cad / (coefs[e.k ?? 'LP'] ?? 0.7), coefs, pct);
+    if (a.deal && a.ref >= min) return { lvl: 'ok', a, src: eb.src, oldOk, old, ebay: eb };
+    if (a.suspect && e.total >= floor) return { lvl: 'check', tooGood: true, a, src: eb.src, oldOk, old, ebay: eb };
+    return { lvl: null, a, oldOk, old, ebay: eb, why: a.suspect ? `trop beau, mais annonce sous ${cad(floor)}` : `ventes eBay plus basses : réf. ${cad(a.ref)}` };
+  }
   if (usd == null) {
     if (e.total >= floor) return { lvl: 'check', noRef: true, a: { diff: null, ref: null }, src: 'pas de prix de référence', oldOk: false };
     return null;

@@ -7,7 +7,7 @@
 import { setVersionAliases } from '../../js/bulba-parse.js';
 import { indexCards, matchCard, excluded, gradeOf, versionHints, versionOf, conditionFromTitle, conditionFromApi, assess } from '../../js/listing-match.js';
 import aliases from '../../data/version-aliases.json';
-import { levels } from '../../js/alert-levels.js';
+import { levels, versionSales } from '../../js/alert-levels.js';
 
 setVersionAliases(aliases);
 
@@ -88,6 +88,7 @@ async function cardIndex() {
 const groupsOf = list => { const g = []; for (let i = 0; i < list.length; i += 9) g.push(list.slice(i, i + 9)); return g; };
 
 // One eBay item summary -> what it is for me, or null. missing = synced data from the app.
+let auctionSales = null; // set by runAlerts (loadSales)
 function evaluate(it, pokemon, missing) {
   const title = it.title ?? '';
   if (excluded(title) || gradeOf(title)) return null;
@@ -100,9 +101,10 @@ function evaluate(it, pokemon, missing) {
   if (!m) return null;
   const card = missing.cards[m.id];
   if (!card) return null; // no missing version for this card
-  const versions = card.v.map(([key, label, custom, miss, usd, k]) => ({ key, label, custom: !!custom, miss: !!miss, usd, k: k ?? null }));
+  const versions = card.v.map(([key, label, custom, miss, usd, k, typed]) => ({ key, label, custom: !!custom, miss: !!miss, usd, k: k ?? null, typed }));
   const { v } = versionOf(versionHints(title), versions);
   if (!v || !v.miss) return null; // "à confirmer", or a version I have
+  v.sales = versionSales(v.typed, auctionSales?.get(m.id), v.key, versions); // eBay reference (3 sales or more)
   const rate = missing.settings.rate ?? 1.4;
   const toCad = (x, cur) => x == null ? null : cur === 'USD' ? x * rate : x;
   const opts = it.buyingOptions ?? [], auction = opts.includes('AUCTION') && !opts.includes('FIXED_PRICE');
@@ -193,9 +195,17 @@ function isQuiet(settings) {
 // [{ i: item number, e: end, c: card, h: version hints, k: condition from the title }]. Each run, those ending in the
 // next 5 minutes are read in one getItems call (up to 20): last bid + shipping = sale price (a bid placed in the very
 // last seconds is missed: the price is then a little low, which keeps the reference prudent). Kept only with 1 bid
-// or more. Buffered in the state, written once an hour to KV "sales:<time>" (7 days), merged by the Action into
-// data/sales.bin (encrypted). No title, no seller.
-let watchCache = null;
+// or more. Buffered in the state, added once an hour to KV "sales30" (last 30 days, one sale per item: used by the
+// alerts, and merged by the Action into data/sales.bin, encrypted). No title, no seller.
+let watchCache = null, salesCache = null;
+// Auction sales of the last 30 days by card (KV "sales30"), kept in memory for an hour.
+async function loadSales(env) {
+  if (salesCache && Date.now() - salesCache.at < 3600e3) return salesCache.m;
+  const m = new Map();
+  for (const x of (await env.STATE.get('sales30', 'json')) ?? []) (m.get(x.c) ?? m.set(x.c, []).get(x.c)).push(x);
+  salesCache = { at: Date.now(), m };
+  return m;
+}
 async function captureSales(env, s, rate, stats) {
   if ((s.salesCalls ?? 0) < SALES_DAY) {
     if (!watchCache || Date.now() - watchCache.at > 15 * 60e3) watchCache = { at: Date.now(), list: (await env.STATE.get('watch', 'json')) ?? [] };
@@ -220,8 +230,11 @@ async function captureSales(env, s, rate, stats) {
     }
   }
   if (s.salesBuf.length && (new Date().getUTCMinutes() < 5 || s.salesBuf.length >= 40)) {
-    await env.STATE.put(`sales:${Date.now()}`, JSON.stringify(s.salesBuf), { expirationTtl: 7 * 86400 });
-    s.salesBuf = [];
+    const since = new Date(Date.now() - 30 * DAY_MS).toISOString().slice(0, 10);
+    const all = new Map(((await env.STATE.get('sales30', 'json')) ?? []).map(x => [x.i, x]));
+    for (const x of s.salesBuf) all.set(x.i, x);
+    await env.STATE.put('sales30', JSON.stringify([...all.values()].filter(x => x.d >= since)));
+    s.salesBuf = []; salesCache = null;
   }
 }
 
@@ -246,6 +259,7 @@ async function runAlerts(env, when = Date.now()) {
     const pct = settings.pct ?? 25, min = settings.min ?? 20, quiet = isQuiet(settings);
     const pokemon = await cardIndex();
     const st = await loadRefStats();
+    auctionSales = await loadSales(env).catch(() => null);
     const tok = await token(env, s);
     const hits = [];
     for (const [gi, group] of groupsOf(pokemon).entries()) {
@@ -442,7 +456,8 @@ export default {
         if (text.length > 2e6) return json({ error: 'Données trop grosses.' }, 413, origin);
         const body = JSON.parse(text);
         const okCard = c => c && typeof c.name === 'string' && c.name.length < 200 && Array.isArray(c.v) && c.v.length < 100
-          && c.v.every(v => Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && (v[4] == null || typeof v[4] === 'number') && (v[5] == null || (typeof v[5] === 'string' && v[5].length < 40)));
+          && c.v.every(v => Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && (v[4] == null || typeof v[4] === 'number') && (v[5] == null || (typeof v[5] === 'string' && v[5].length < 40))
+          && (v[6] == null || (Array.isArray(v[6]) && v[6].length <= 60 && v[6].every(x => Array.isArray(x) && typeof x[0] === 'number' && x[0] > 0 && x[0] < 1e6 && (x[1] == null || ['NM', 'LP', 'MP', 'HP', 'DMG'].includes(x[1])) && typeof x[2] === 'string' && /^d{4}-dd-dd$/.test(x[2])))));
         if (!body || typeof body.cards !== 'object' || Array.isArray(body.cards) || Object.keys(body.cards).length > 5000
           || !Object.values(body.cards).every(okCard)) return json({ error: 'Données invalides.' }, 400, origin);
         const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi ? v : undefined;

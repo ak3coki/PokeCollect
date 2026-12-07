@@ -10,6 +10,7 @@
 // listing (any condition already: no condition coefficient on it).
 import { getState } from './store.js';
 import { priceInfo } from './collection.js';
+import { ebayRef } from './alert-levels.js';
 
 let stats = null, loading = null;
 export function loadRefStats() {
@@ -37,14 +38,8 @@ export function reference(card, v, cond = 'LP') {
   const coef = c => coefs[c ?? 'LP'] ?? 0.7;
   const since = new Date(Date.now() - 30 * DAY).toISOString().slice(0, 10);
   const sales = salesOf(card, v).filter(s => s.d >= since && s.p > 0);
-  if (sales.length >= 3) {
-    const own = sales.filter(s => (s.k ?? 'LP') === cond);
-    const nm = median(sales.map(s => s.p / coef(s.k)));
-    const cad = own.length >= 3 ? median(own.map(s => s.p)) : nm * coef(cond);
-    const manual = sales.filter(s => s.m).length;
-    return { cad, nm, n: sales.length, manual, thin: false,
-      src: 'eBay vendus · ' + sales.length + ' ventes' + (manual ? ` (dont ${manual} saisie${manual > 1 ? 's' : ''})` : '') };
-  }
+  const eb = ebayRef(sales, cond, coefs);
+  if (eb) return { cad: eb.cad, nm: eb.nm, n: eb.n, manual: eb.manual, thin: false, src: eb.src };
   const info = priceInfo(card, v), x = stats?.[tcgKey(card, v)];
   const today = info?.usd ?? null;
   if (x) {

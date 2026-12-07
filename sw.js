@@ -1,7 +1,7 @@
 // Service worker: app works offline and images load fast.
 // App files: network first (updates show up right away), cache as offline fallback.
 // Images (cards, artwork): cache first, kept up to MAX_IMAGES.
-const APP_CACHE = 'app-v40';
+const APP_CACHE = 'app-v41';
 const IMG_CACHE = 'img-v1';
 const MAX_IMAGES = 2000;
 const APP_FILES = [

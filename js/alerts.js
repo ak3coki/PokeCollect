@@ -1,8 +1,8 @@
 // Alerts and live seller search through my Cloudflare Worker.
 // The Worker address and code stay on this phone only (localStorage), never in the backup or the repository.
-// "Synchroniser" sends the cards that have a missing version: { cardId: { name, v: [[key, label, custom, missing, usd, tcgKey]] } }
+// "Synchroniser" sends the cards that have a missing version: { cardId: { name, v: [[key, label, custom, missing, usd, tcgKey, typed sales]] } }
 // plus the thresholds. Re-sent automatically at start when the collection or the settings changed (max once an hour).
-import { getState, isOwned } from './store.js';
+import { getState, isOwned, getCardState } from './store.js';
 import { visibleVersions, priceUSD } from './collection.js';
 import { loadAllCards } from './allcards.js';
 import { getSetNames } from './api.js';
@@ -43,6 +43,13 @@ const allCards = () => new Promise(resolve => {
 });
 
 // TCGplayer series of a version ("productId|finish"): the Worker reads its 30-day median and reliability in data/ref-stats.json.
+// Sales typed on the card sheet, last 30 days: [[total CA$, condition, date]] (the Worker adds its auction sales).
+const typedSales = (cardId, key) => {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const l = (getCardState(cardId)?.sales?.[key] ?? []).filter(x => x.d >= since && x.p > 0).slice(-60)
+    .map(x => [Math.round((x.p + (x.s ?? 0)) * 100) / 100, x.k ?? null, x.d]);
+  return l.length ? l : null;
+};
 const tcgKey = (card, v) => (v.custom ? (v.tcg?.p && v.tcg?.sub ? `${v.tcg.p}|${v.tcg.sub}` : null) : card.tcg?.ref?.[v.key]) ?? null;
 
 async function payload() {
@@ -54,7 +61,7 @@ async function payload() {
     if (!versions.some(v => !isOwned(card.id, v.key))) continue;
     const set = setNames[card.setId] ?? card.setName ?? card.setId;
     cards[card.id] = { name: `${card.name} ${card.localId} (${set})`,
-      v: versions.map(v => [v.key, v.label, v.custom ? 1 : 0, isOwned(card.id, v.key) ? 0 : 1, priceUSD(card, v) ?? null, tcgKey(card, v)]) };
+      v: versions.map(v => [v.key, v.label, v.custom ? 1 : 0, isOwned(card.id, v.key) ? 0 : 1, priceUSD(card, v) ?? null, tcgKey(card, v), typedSales(card.id, v.key)]) };
   }
   const settings = { rate: s.usdToCad, pct: s.alertPct, min: s.alertMin, quietFrom: s.quietFrom, quietTo: s.quietTo,
     dealPct: s.dealPct, coefs: s.conditionCoefficients, auctions: !!s.auctionAlerts, auctionMin: s.auctionMin,
