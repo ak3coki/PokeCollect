@@ -537,3 +537,13 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .al-blocked { padding: 8px 0; border-bottom: 1px solid var(--surface-2); }
 .al-blocked a { color: var(--text); text-decoration: none; }
 .ref-line { padding: 2px 0 4px 28px; }
+.sales-toggle { margin: 2px 0 6px 28px; }
+.sales-panel { margin: 0 0 8px 28px; padding: 8px; background: var(--surface-2); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; }
+.sales-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sale-row { display: grid; grid-template-columns: 0.9fr 0.7fr 0.75fr 1.6fr; gap: 4px; }
+.sale-row input, .sale-row select { min-width: 0; font-size: 14px; padding: 6px; }
+.sale-item { display: flex; align-items: center; justify-content: space-between; font-size: 13px; padding: 2px 0; }
+.sales-chart { width: 100%; height: 70px; }
+.sales-chart polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+.sales-chart circle { fill: var(--accent); }
+.sales-chart circle.manual { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }

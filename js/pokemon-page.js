@@ -6,11 +6,12 @@ import {
   priceInfo, priceUSD, versionValue, valueStats,
 } from './collection.js';
 import {
-  getState, getCardState, isOwned, isHidden, isVariantHidden, setVariant, setCondition, setGrade, ensureCustom,
+  addSales, removeSale, getState, getCardState, isOwned, isHidden, isVariantHidden, setVariant, setCondition, setGrade, ensureCustom,
   setHidden, setVariantHidden, addCustomVersion, removeCustomVersion, updateSettings, setManualPrice, setMaxPrice,
 } from './store.js';
 import { loadListings, listingCount } from './listings-tab.js';
 import { reference, loadRefStats, refStatsReady } from './reference.js';
+import { salesPanel, salesCount, readRows, extraRow } from './sales.js';
 import { loadBulba, refreshBulba } from './bulba.js';
 import { linkItem } from './resolve.js';
 import { searchText, ebayQuery, gradedQuery, ebayUrl, tcgplayerUrl, priceChartingUrl } from './links.js';
@@ -498,6 +499,7 @@ export async function openCardSheet(card, onClose) {
   pressInfo(body, '.variant-row label', el => [card, versionsOf(card).find(v => v.key === el.querySelector('input').dataset.variant)]);
 
   if (!refStatsReady()) loadRefStats().then(() => { if (sheet.isConnected) render(); });
+  const openSales = new Set(); // versions whose "Ventes eBay" panel is open
   const render = () => {
     const owned = getCardState(id)?.variants ?? {};
     body.innerHTML = `
@@ -521,6 +523,8 @@ export async function openCardSheet(card, onClose) {
               : `<button class="icon-mini" data-hide-v="${esc(v.key)}" aria-label="${hiddenV ? 'Réafficher' : 'Masquer'}">${hiddenV ? '↺' : '⊘'}</button>`}
           </div>
           ${refLine(card, v, o)}
+          <button class="btn-small sales-toggle" data-sales-toggle="${esc(v.key)}">${openSales.has(v.key) ? '▾' : '▸'} Ventes eBay${salesCount(card, v) ? ` (${salesCount(card, v)})` : ''} · ajouter</button>
+          ${openSales.has(v.key) ? salesPanel(card, v) : ''}
           ${v.bulba ? `<div class="bulba-note muted small">Bulbapedia : ${esc(v.bulba.note)}</div>` : ''}
           ${info?.source === 'TCGplayer' ? '' : `<label class="manual-price muted small">Prix manuel (${currency})
             <input type="number" inputmode="decimal" min="0" step="0.01" data-manual="${esc(v.key)}"
@@ -569,11 +573,26 @@ export async function openCardSheet(card, onClose) {
     }
     render();
   };
+  body.oninput = e => {
+    const r = e.target.closest('.sale-row');
+    if (r && e.target.dataset.f === 'p' && e.target.value && !r.nextElementSibling) extraRow(r.closest('[data-sales]'));
+  };
   body.onclick = e => {
     if (e.target.closest('#to-listings')) { close(); return; } // the link changes the page
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'hide') { setHidden(id, !isHidden(id)); close(); return; }
+    const panel = b.closest('[data-sales]');
+    if (b.dataset.salesToggle) { const k = b.dataset.salesToggle; openSales.has(k) ? openSales.delete(k) : openSales.add(k); }
+    else if (b.dataset.saleMore != null) { extraRow(panel); return; }
+    else if (b.dataset.saleAdd != null) {
+      const list = readRows(panel);
+      if (!list.length) { alert('Entre au moins un prix.'); return; }
+      addSales(id, panel.dataset.sales, list);
+    } else if (b.dataset.saleDel) {
+      if (!confirm('Supprimer cette vente ?')) return;
+      removeSale(id, panel.dataset.sales, Number(b.dataset.saleDel));
+    } else
     if (b.id === 'add-version') {
       const name = prompt('Nom de la version (ex. Prerelease, Staff, Cosmos holo) ?');
       if (name?.trim()) addCustomVersion(id, name);

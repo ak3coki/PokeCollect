@@ -138,7 +138,7 @@ function cardEntry(cardId) {
 function cleanup(cardId) {
   const c = state.cards[cardId];
   if (c && !c.hidden && !Object.keys(c.variants).length && !c.hiddenVariants?.length && !c.custom?.length && !c.known?.length
-    && !Object.keys(c.prices ?? {}).length && c.maxCAD == null) {
+    && !Object.keys(c.prices ?? {}).length && c.maxCAD == null && !Object.keys(c.sales ?? {}).length) {
     delete state.cards[cardId];
   }
 }
@@ -245,6 +245,24 @@ export function setManualPrice(cardId, key, usd) {
   const c = cardEntry(cardId);
   c.prices ??= {};
   if (usd == null) delete c.prices[key]; else c.prices[key] = usd;
+  cleanup(cardId); saveCards();
+}
+
+// eBay sales typed by hand on the card sheet (they count in the eBay reference, js/reference.js):
+//   cards[id].sales[versionKey] = [{ p: price CA$, s: shipping CA$, k: condition, d: 'YYYY-MM-DD', t: added (ms) }]
+export function addSales(cardId, key, list) {
+  if (!list.length) return;
+  const c = cardEntry(cardId);
+  c.sales ??= {};
+  (c.sales[key] ??= []).push(...list);
+  saveCards();
+}
+export function removeSale(cardId, key, t) {
+  const c = state.cards[cardId];
+  if (!c?.sales?.[key]) return;
+  c.sales[key] = c.sales[key].filter(x => x.t !== t);
+  if (!c.sales[key].length) delete c.sales[key];
+  if (!Object.keys(c.sales).length) delete c.sales;
   cleanup(cardId); saveCards();
 }
 
