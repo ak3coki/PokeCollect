@@ -15,9 +15,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const json = (f, d) => readFile(f, 'utf8').then(JSON.parse).catch(() => d);
 const PAGES = Number(arg('--pages') ?? 8), RATE = 1.4;
-async function get(url, asJson = true) {
+const CA = { Cookie: 'localization=CA; cart_currency=CAD' }; // Canadian market (GitHub runners are in the US)
+async function get(url, asJson = true, extra = {}) {
   for (let a = 0; a < 2; a++) {
-    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: asJson ? 'application/json' : 'text/html' }, signal: AbortSignal.timeout(30000) }).catch(() => null);
+    const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: asJson ? 'application/json' : 'text/html', ...extra }, signal: AbortSignal.timeout(30000) }).catch(() => null);
     if (r?.ok) return asJson ? r.json().catch(() => null) : r.text();
     if (r && (r.status === 429 || r.status === 503) && a === 0) { await sleep(20000); continue; }
     return null;
@@ -59,17 +60,22 @@ if (arg('--price')) {
     const s = shopOf(id);
     console.log(`\n=== ${s.name} ===`);
     const page = await get(`${s.url}/collections/${s.coll[0]}/products.json?limit=250&page=1`); await sleep(2500);
+    const pageCA = await get(`${s.url}/collections/${s.coll[0]}/products.json?limit=250&page=1`, true, CA); await sleep(2500);
+    const caPrice = new Map((pageCA?.products ?? []).flatMap(p => p.variants.map(v => [v.id, v.price])));
+    const diff = (page?.products ?? []).flatMap(p => p.variants).filter(v => caPrice.has(v.id) && caPrice.get(v.id) !== v.price).length;
+    console.log(`Collection page 1 : ${diff} variantes sur ${(page?.products ?? []).flatMap(p => p.variants).length} ont un prix différent avec le marché Canada`);
     const ps = (page?.products ?? []).filter(p => p.variants.some(v => v.available)).slice(0, 5);
     for (const p of ps) {
       const v = p.variants.find(x => x.available);
-      const html = await get(`${s.url}/products/${p.handle}?variant=${v.id}`, false) ?? ''; await sleep(2500);
-      const pjs = await get(`${s.url}/products/${p.handle}.js`); await sleep(2500);
+      const html = await get(`${s.url}/products/${p.handle}?variant=${v.id}`, false, CA) ?? ''; await sleep(2500);
+      const pjs = await get(`${s.url}/products/${p.handle}.js`, true, CA); await sleep(2500);
+      const jca = (await get(`${s.url}/products/${p.handle}.json`, true, CA))?.product?.variants?.find(x => x.id === v.id)?.price; await sleep(2500);
       const ld = [...html.matchAll(/"price"\s*:\s*"?([\d.]+)"?[^}]{0,200}?"priceCurrency"\s*:\s*"(\w+)"|"priceCurrency"\s*:\s*"(\w+)"[^}]{0,200}?"price"\s*:\s*"?([\d.]+)"?/g)].map(m => (m[1] ?? m[4]) + ' ' + (m[2] ?? m[3]));
       const og = html.match(/og:price:amount"\s+content="([\d.,]+)"/)?.[1], ogc = html.match(/og:price:currency"\s+content="(\w+)"/)?.[1];
       const cur = html.match(/Shopify\.currency\s*=\s*(\{[^}]*\})/)?.[1];
       const vjs = pjs?.variants?.find(x => x.id === v.id);
       const shown = [...html.matchAll(/class="[^"]*price[^"]*"[^>]*>\s*(?:<[^>]+>\s*)*\$\s?([\d,]+\.\d\d)/g)].map(m => m[1]).slice(0, 3);
-      console.log(`- ${p.title.slice(0, 60)}\n    variante « ${v.title} » (état lu : ${conditionFromTitle(v.title)?.k ?? '?'}) · JSON ${v.price}${v.compare_at_price ? ` (barré ${v.compare_at_price})` : ''}`
+      console.log(`- ${p.title.slice(0, 60)}\n    variante « ${v.title} » (état lu : ${conditionFromTitle(v.title)?.k ?? '?'}) · JSON (US) ${v.price} · JSON (Canada) ${jca ?? '?'}${v.compare_at_price ? ` (barré ${v.compare_at_price})` : ''}`
         + ` · page JSON-LD ${ld.slice(0, 3).join(' / ') || '?'} · og ${og ?? '?'} ${ogc ?? ''} · .js ${vjs ? (vjs.price / 100).toFixed(2) : '?'} · prix visibles ${shown.join(' / ') || '?'} · devise ${cur ?? '?'}`);
       if (p.variants.length > 1) console.log(`    autres variantes : ${p.variants.map(x => `${x.title}=${x.price}${x.available ? '' : '(0)'}`).join(', ')}`);
     }
