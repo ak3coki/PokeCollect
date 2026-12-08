@@ -132,7 +132,10 @@ if (arg('--align')) {
     // Shop currency in the Canadian context: a shop still in USD is not Canadian (or has no CA market): skipped.
     const home = await get(s.url + '/', false, CA) ?? ''; await sleep(2500);
     const cur = home.match(/Shopify\.currency\s*=\s*\{"active":"([A-Z]+)"/)?.[1], ctry = home.match(/Shopify\.country\s*=\s*"([A-Z]+)"/)?.[1];
-    if (cur && cur !== 'CAD') { console.log(`${s.name} · prix en ${cur} (pays ${ctry ?? '?'}) : écartée`); continue; }
+    // The JSON prices are in the shop's own currency: the page shows the visitor's currency (USD from the runner) with
+    // its rate; rate 1.0 = that currency is the shop's own. Only a shop whose own currency is not CAD is left out.
+    const rate = home.match(/Shopify\.currency\s*=\s*\{"active":"[A-Z]+","rate":"([\d.]+)"/)?.[1];
+    if (cur && cur !== 'CAD' && Number(rate) === 1) { console.log(`${s.name} · boutique en ${cur} (pays ${ctry ?? '?'}) : écartée`); continue; }
     if (forced[id]) colls = [forced[id]];
     if (!colls.length) {
       const c = await get(`${s.url}/collections.json?limit=250`); await sleep(2500);
