@@ -147,7 +147,8 @@ export function versionsOf(card) {
   const keys = new Set(card.baseVersions);
   for (const k of [...Object.keys(st?.variants ?? {}), ...(st?.known ?? [])]) if (VARIANTS[k]) keys.add(k);
   const out = ORDER.filter(k => keys.has(k)).map(key => ({ key, label: VARIANTS[key], custom: false }));
-  const bulba = new Map((card.bulba ?? []).map(v => [v.sig, v]));
+  // Read again here too: the device copy of the cards (allcards.js, up to 12 h) keeps the old reading.
+  const bulba = new Map((card.bulba ?? []).map(refreshVersion).map(v => [v.sig, v]));
   const tcg = new Map(), wcd = [];
   // A TCGplayer version with 1st Edition and Unlimited prices is two versions (Base Set Shadowless / 1st Edition Shadowless).
   for (const t of splitFirst(refreshTcg(card.tcg?.versions ?? []))) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
