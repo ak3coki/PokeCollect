@@ -10,7 +10,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { syncTcgcsv, readGroup, lastUpdated } from './tcgcsv-fetch.mjs';
 import { wantedKeys, addPoint, priceOfRow } from './history.mjs';
-import { normSet, signature, displayName, setVersionAliases, isPromoOrigin, isPromoSet, ownSetStamp } from '../js/bulba-parse.js';
+import { normSet, signature, holoSig, displayName, setVersionAliases, isPromoOrigin, isPromoSet, ownSetStamp } from '../js/bulba-parse.js';
 import { splitFirst } from '../js/version-rules.js';
 setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')));
 
@@ -205,7 +205,7 @@ for (const dexId of ids) {
           if (bv.length === 1) { sig = bv[0].sig; label = bv[0].note; }
         }
         if (!sig) { check(p, gid, rows, `Version pas claire (« ${label} ») pour ${cardId}`, { kind: 'version', cardId, label }); continue; }
-        const v = { sig, name: sig === 'wcd?' ? label : displayName(label), p: p.productId, mass: massOf(p, gid) };
+        const v = { sig, name: sig === 'wcd?' ? label : displayName(label), p: p.productId, mass: massOf(p, gid), full: holoSig(label) };
         if (ps.length) { v.price = ps[0][1]; v.sub = ps[0][0]; if (ps.length > 1) v.subs = Object.fromEntries(ps); }
         if (sig === 'wcd?') v.player = (extraOf(p).match(/\(([^)]*)\)/)?.[1] ?? extraOf(p).replace(/^\d{4}\s*/, '')).trim();
         e.versions.push(v);
@@ -213,6 +213,11 @@ for (const dexId of ids) {
     }
   }
   // 1st Edition and Unlimited prices of one TCGplayer product = two versions (Shadowless / 1st Edition Shadowless).
+  // Two products with one signature: the holo pattern tells them apart ("Play! Pokémon" / "Play! Pokémon (Cosmos Holo)").
+  for (const e of Object.values(out)) for (const v of e.versions ?? []) {
+    if (v.full && v.full !== v.sig && !v.sig.includes(':') && e.versions.some(o => o !== v && o.sig === v.sig)) v.sig = v.full;
+  }
+  for (const e of Object.values(out)) for (const v of e.versions ?? []) delete v.full;
   for (const e of Object.values(out)) if (e.versions) e.versions = splitFirst(e.versions);
   const file = { dexId, name, source: 'TCGplayer via tcgcsv.com', updated: new Date(updated.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')).toISOString(), cards: out, toCheck };
   await writeFile(`data/tcgcsv/${dexId}.json`, JSON.stringify(file));

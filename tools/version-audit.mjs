@@ -11,6 +11,7 @@ import { unseal } from '../js/seal.js';
 import { setVersionAliases } from '../js/bulba-parse.js';
 import { versionHints, versionOf, indexCards, matchCard, excluded } from '../js/listing-match.js';
 import { readVersion, pickVersion, nonEnglish } from '../js/version-rules.js';
+import { findDups } from '../js/version-dups.js';
 setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')));
 
 const json = (f, d) => readFile(f, 'utf8').then(JSON.parse).catch(() => d);
@@ -122,3 +123,13 @@ for (const [f, l] of Object.entries(examples)) { console.log(`- ${f}`); for (con
 // Cards whose "Shadowless" version is priced with the 1st Edition price in data/tcgcsv (before the fix).
 const wrong = Object.entries(tcg).filter(([id, c]) => (c.versions ?? []).some(v => /shadowless/i.test(v.sig) && firstPriced(id, 'b:' + v.sig)));
 console.log(`\nCartes dont la version Shadowless a le prix 1st Edition (données TCGplayer actuelles) : ${wrong.length}`);
+
+// Probable duplicates in the versions of my cards (as the app last synced them): counts + labels only.
+const mine = await json(process.argv[4], {});
+const dups = {};
+for (const c of Object.values(mine.cards ?? {})) for (const d of findDups((c.v ?? []).map(([key, label, custom]) => ({ key, label, custom: !!custom }))))
+  (dups[d.kind] ??= []).push(`« ${d.a} » / « ${d.b} »`);
+const nd = Object.values(dups).reduce((n, l) => n + l.length, 0);
+console.log(`
+Doublons probables dans mes versions (${Object.keys(mine.cards ?? {}).length} cartes) : ${nd}`);
+for (const [k, l] of Object.entries(dups)) { console.log(`   ${k} : ${l.length}`); for (const x of [...new Set(l)].slice(0, 8)) console.log(`      ${x}`); }

@@ -2,7 +2,7 @@
 import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, getCard, variantPrice, tcgplayerPrice, VARIANTS } from './api.js';
 import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
 import { loadBulba } from './bulba.js';
-import { signature, reverseTwin, battleAcademy, tierOf, setVersionAliases } from './bulba-parse.js';
+import { signature, reverseTwin, battleAcademy, tierOf, setVersionAliases, holoSig, refreshVersion } from './bulba-parse.js';
 import { crossConfirm, buildToCheck, setSetNames } from './resolve.js';
 import { splitFirst, versionSig } from './version-rules.js';
 
@@ -82,7 +82,7 @@ async function attachBulba(dexId, cards) {
       c.fromBulba = true; attachTcg(c, tcg); byId.set(c.id, c); cards.push(c);
     }
     if (!c) continue;
-    c.bulba = e.versions; c.star = e.star;
+    c.bulba = e.versions.map(refreshVersion); c.star = e.star;
     if (!c.image && e.image) c.bulbaImage = e.image;
   }
   const num = s => parseInt(s, 10) || 0;
@@ -133,7 +133,12 @@ export function versionsOf(card) {
   const tcg = new Map(), wcd = [];
   // A TCGplayer version with 1st Edition and Unlimited prices is two versions (Base Set Shadowless / 1st Edition Shadowless).
   for (const t of splitFirst(card.tcg?.versions ?? [])) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
-  const customs = (st?.custom ?? []).map(c => ({ c, sig: c.key.startsWith('b:') ? c.key.slice(2) : versionSig(c.name) }));
+  // "Play! Pokémon (Cosmos Holo)" takes the Cosmos one when TCGplayer/Bulbapedia sell both (see holoSig).
+  const customs = (st?.custom ?? []).map(c => {
+    if (c.key.startsWith('b:')) return { c, sig: c.key.slice(2) };
+    const sig = versionSig(c.name), full = holoSig(c.name);
+    return { c, sig: full && full !== sig && (tcg.has(full) || bulba.has(full)) ? full : sig };
+  });
   const sigs = new Set(customs.map(x => x.sig));
   // Exact signature first, else its "Reverse Holo" twin when no one else claims it (see reverseTwin).
   const take = (map, sig, twinOk) => {
@@ -181,16 +186,46 @@ export function versionsOf(card) {
       else out.push({ key: 'b:' + sig, label: `World Championships Deck (${t.player || '?'})`, custom: true, bulba: null, tcg: t, fromBulba: true });
     }
   }
-  // Base Set 1st Edition = 1st Edition Shadowless: one entry. The checked one stays (else the base « 1st Edition »,
-  // else my own version, else the catalogue one); it gets the TCGplayer 1st Edition price.
-  const firsts = out.filter(v => v.key === 'firstEdition' || (v.custom && (v.key.startsWith('b:') ? v.key.slice(2) : versionSig(v.label)) === 'first+shadowless'));
+  // Same card under several names: one entry. The checked one stays (else the preferred one, else my own
+  // version, else the catalogue one) and gets the TCGplayer price of the group.
+  const own = k => !!st?.variants?.[k];
+  const sigOfV = v => v.custom ? (v.key.startsWith('b:') ? v.key.slice(2) : versionSig(v.label)) : v.key;
+  const merge = (group, { prefer = () => false, label } = {}) => {
+    if (!group.length) return null;
+    const keep = group.find(v => own(v.key)) ?? group.find(prefer) ?? group.find(v => !v.fromBulba) ?? group[0];
+    const t = group.map(v => v.tcg).find(Boolean);
+    if (t && keep.custom && !keep.tcg) keep.tcg = t;
+    keep.bulba ??= group.map(v => v.bulba).find(Boolean) ?? null;
+    if (label) keep.label = label;
+    for (const v of group) if (v !== keep && !own(v.key)) out.splice(out.indexOf(v), 1);
+    return { keep, t };
+  };
+  const baseTcg = key => {
+    const price = card.tcg?.base?.[key], [p, sub] = (card.tcg?.ref?.[key] ?? '').split('|');
+    return price != null ? { price, p: Number(p) || null, sub: sub || null, name: VARIANTS[key] } : null;
+  };
+  // Base Set 1st Edition = 1st Edition Shadowless; the base « 1st Edition » gets the TCGplayer 1st Edition price.
+  const firsts = out.filter(v => v.key === 'firstEdition' || (v.custom && sigOfV(v) === 'first+shadowless'));
   if (firsts.length > 1) {
-    const own = k => !!st?.variants?.[k];
-    const keep = firsts.find(v => own(v.key)) ?? firsts.find(v => v.key === 'firstEdition') ?? firsts.find(v => !v.fromBulba) ?? firsts[0];
-    const t = firsts.map(v => v.tcg).find(Boolean);
-    if (t && keep.custom) keep.tcg = t;
+    const { keep, t } = merge(firsts, { prefer: v => v.key === 'firstEdition' });
     if (t && !keep.custom && card.tcg) { card.tcg.base = { ...card.tcg.base, firstEdition: t.price }; card.tcg.ref = { ...(card.tcg.ref ?? {}), firstEdition: `${t.p}|${t.sub}` }; }
-    for (const v of firsts) if (v !== keep && !own(v.key)) out.splice(out.indexOf(v), 1);
+  }
+  // EX Team Rocket Returns -> EX Power Keepers: every Reverse Holo has the set logo, so « Expansion Stamp » = « Reverse Holo ».
+  if (/^ex(?:[7-9]|1[0-6])-/.test(card.id)) {
+    const stamp = v => v.custom && ['expansionstamp', 'expansionstamp+reverse'].includes(sigOfV(v));
+    const group = out.filter(v => v.key === 'reverse' || stamp(v));
+    if (group.some(stamp)) {
+      const { keep } = merge(group, { prefer: v => v.key === 'reverse', label: 'Reverse Holo (logo du set)' });
+      if (keep.custom && !keep.tcg) keep.tcg = baseTcg('reverse');
+    }
+  }
+  // Sun & Moon: Cosmos Holo with the set stamp (Toys "R" Us exclusive) is not the booster Reverse Holo.
+  // « Expansion Stamp », Bulbapedia's stamped Cosmos and TCGplayer's « Toys "R" Us » are that one card.
+  if (/^sm\d/.test(card.id)) {
+    const isStamp = v => v.custom && sigOfV(v) === 'expansionstamp';
+    const isCosmos = v => v.bulba && /stamp/i.test(v.bulba.note ?? '') && sigOfV(v).split('+').includes('cosmos');
+    const group = out.filter(v => isStamp(v) || isCosmos(v) || (v.fromBulba && !v.bulba && sigOfV(v) === 'toysrus'));
+    if (group.some(v => isStamp(v) || isCosmos(v))) merge(group, { label: 'Cosmos Holo (tampon du set)' });
   }
   // Items linked by hand ("C'est la même que…"): a TCGplayer price follows the link.
   for (const l of Object.values(getState().links ?? {})) {

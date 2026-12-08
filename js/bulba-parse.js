@@ -174,7 +174,8 @@ const TOKENS = [
   ['pokeball', /pok[eé] ?ball/i], ['masterball', /master ?ball/i], ['friendball', /friend ?ball/i], ['loveball', /love ?ball/i],
   ['greatball', /great ?ball/i], ['ultraball', /ultra ?ball/i], ['quickball', /quick ?ball/i], ['duskball', /dusk ?ball/i],
   ['energypattern', /energy symbol/i], ['shadowless', /shadowless/i],
-  ['reverse', /reverse holo/i],
+  ['celebration30', /30th (?:celebration|anniversary)/i],
+  ['reverse', /\breverse\b/i], // "Reverse Holo", "Reverse Cosmos Holo"…
   ['asia', /\basia\b|asian|indonesia|malaysia|singapore|philippines|thailand|taiwan|korea/i],
   ['misprint', /misprint|error/i],
 ];
@@ -191,7 +192,7 @@ const LABEL = {
   crackedice: 'Cracked Ice Holo', confetti: 'Confetti Holo', mirror: 'Mirror Holo', waterweb: 'Water Web Holo', mirage: 'Mirage Holo',
   pokeball: 'Poké Ball Pattern', masterball: 'Master Ball Pattern', friendball: 'Friend Ball Pattern', loveball: 'Love Ball Pattern',
   greatball: 'Great Ball Pattern', ultraball: 'Ultra Ball Pattern', quickball: 'Quick Ball Pattern', duskball: 'Dusk Ball Pattern',
-  energypattern: 'Energy Symbol Pattern', shadowless: 'Shadowless', reverse: 'Reverse Holo',
+  energypattern: 'Energy Symbol Pattern', shadowless: 'Shadowless', reverse: 'Reverse Holo', celebration30: '30th Celebration',
   asia: 'Asia', misprint: 'Misprint',
 };
 
@@ -239,6 +240,20 @@ export function signature(text) {
   return sig.length ? sig.join('+') : null;
 }
 
+// Signature that keeps the holo pattern, used only to tell apart two versions with the same signature
+// (TCGplayer "Play! Pokémon" Normal and "Play! Pokémon (Cosmos Holo)" -> 'play' and 'cosmos+play').
+export function holoSig(text) {
+  const toks = tokensOf(text);
+  return toks.length ? [...new Set(toks)].sort().join('+') : null;
+}
+
+// Bulbapedia version read again from its note with today's words (data/bulba is rebuilt rarely).
+export function refreshVersion(v) {
+  if (!v?.note || /^(?:deck|wcd|ba):/.test(v.sig ?? '')) return v;
+  const sig = signature(v.note);
+  return sig ? { ...v, sig, name: displayName(v.note) || v.name } : v;
+}
+
 // Same stamp named with or without "Reverse Holo": Dex says "Play! Pokémon", Bulbapedia "Reverse Holo Pokémon Play stamp".
 // Only for stamps (not holo patterns: Cosmos Holo and Reverse Cosmos are different prints). 'play' -> 'play+reverse'
 export function reverseTwin(sig) {
@@ -267,7 +282,10 @@ export function displayName(text) {
   const toks = tokensOf(text);
   const events = toks.filter(t => !HOLO.has(t) && t !== 'staff');
   const holo = toks.filter(t => HOLO.has(t) || t === 'reverse');
-  const main = (events.length ? events : holo).map(t => LABEL[t]).join(' · ');
+  const pattern = holo.filter(t => t !== 'reverse');
+  // "Cosmos Reverse Holo" -> « Reverse Cosmos Holo » (not just « Reverse Holo »)
+  const main = events.length === 1 && events[0] === 'reverse' && pattern.length ? 'Reverse ' + pattern.map(t => LABEL[t]).join(' · ')
+    : (events.length ? events : holo).map(t => LABEL[t]).join(' · ');
   return toks.includes('staff') ? `${main || 'Promo'} (Staff)` : main;
 }
 
