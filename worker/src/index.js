@@ -1,6 +1,6 @@
 // PokeCollect Cloudflare Worker (free plan): eBay alerts every 5 minutes + live "chez ce vendeur" search.
 // Same matching rules as the Annonces tab (js/listing-match.js). Secrets (Cloudflare only, never in the repository):
-// EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, ALERT_CODE (shared with the app), NTFY_TOPIC (private ntfy subject).
+// EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, ALERT_CODE (shared with the app), NTFY_TOPIC (private ntfy subject), NTFY_TOKEN (ntfy.sh account).
 // KV "STATE": key "state" (one write per 5-minute run: seen/notified listings, calls of the day, eBay token, quiet
 // hours digest), key "missing" (written by the app's "Synchroniser les alertes"), key "seller" (calls of the day for
 // the seller search, one write per search). Logs: numbers only (no title, price or seller name).
@@ -170,7 +170,8 @@ async function notify(env, { title, message, click, tags = [], priority = 4, att
   for (let i = 0; i < 3; i++) {
     if (i) await new Promise(r => setTimeout(r, i === 1 ? 3000 : 8000)); // spaced tries: 0 s, 3 s, 11 s
     try {
-      const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      // NTFY_TOKEN (Cloudflare secret, optional): messages counted on my ntfy.sh account, not on Cloudflare's shared addresses.
+      const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(env.NTFY_TOKEN ? { Authorization: `Bearer ${env.NTFY_TOKEN}` } : {}) },
         body: JSON.stringify({ topic: env.NTFY_TOPIC, title, message, click, tags, priority,
           ...(attach ? { attach, filename: 'carte.jpg' } : {}),
           ...(click ? { actions: [{ action: 'view', label: 'Voir sur eBay', url: click, clear: true }, ...more] } : {}) }) });
@@ -358,6 +359,21 @@ async function runAlerts(env, when = Date.now()) {
         if (quiet) { s.quiet.push({ m, u: a.url, lv }); stats.queued++; continue; }
         const ok = await notify(env, { title: shopTitle(a), message: m, click: a.url, attach: a.img ?? undefined, priority: lv ? 2 : 4, tags: lv ? ['warning'] : ['convenience_store'] });
         if (ok) stats.sent++; else { s.quiet.push({ m, u: a.url, r: 1, lv }); stats.queued++; logFailed(s, { id: 'shop', cardName: a.name, v: { label: a.ver }, total: a.total }, a.url); }
+      }
+    }
+    // Listings found late by the collection Action (tools/late-alerts.mjs, same rules): sent once, never twice.
+    const late = await env.STATE.get('late-alerts', 'json');
+    if (Array.isArray(late) && late.length) {
+      await env.STATE.delete('late-alerts');
+      for (const a of late.slice(0, 20)) {
+        const id = String(a?.id ?? ''), e = a?.e, L = a?.L;
+        if (!/^\d{6,20}$/.test(id) || s.sent[id] || !e?.cardName || !e.v?.label || !(e.total > 0) || !['ok', 'check'].includes(L?.lvl)) continue;
+        e.id = id; L.a ??= { diff: null, ref: null };
+        s.sent[id] = Date.now();
+        const url = `https://www.ebay.ca/itm/${id}`, lv = L.lvl === 'check' ? 1 : 0, m = line(e, L) + '\n(annonce trouvée en retard)';
+        if (quiet) { s.quiet.push({ m, u: url, lv }); stats.queued++; continue; }
+        if (await notify(env, { ...alertMsg(e, L), message: m, click: url, attach: photo(e) })) stats.sent++;
+        else { s.quiet.push({ m, u: url, r: 1, lv }); stats.queued++; logFailed(s, e, url); }
       }
     }
     s.quiet = s.quiet.slice(-50);
