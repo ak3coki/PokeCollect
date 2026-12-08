@@ -1,0 +1,40 @@
+# By hand: alert funnel of the last 24 h, today's rules vs the rules of 6 Dec. Numbers only in the log.
+name: Alert diagnosis (24 h)
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Hours to look back"
+        required: false
+        default: "24"
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rules of 6 Dec (old modules)
+        run: mkdir -p /tmp/old && git archive 21807ff js data/version-aliases.json | tar -x -C /tmp/old
+      - name: Get current data (data branch)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/data-branch.sh pull
+      - name: Cards synced by the app (Worker storage, not printed)
+        working-directory: worker
+        run: |
+          ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          npx -y wrangler@4 kv key get missing --namespace-id "$ID" --remote > /tmp/missing.json 2>/dev/null
+          npx -y wrangler@4 kv key get sales30 --namespace-id "$ID" --remote > /tmp/sales30.json 2>/dev/null || true
+      - name: Diagnosis
+        env:
+          EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
+        run: node tools/alert-diag.mjs /tmp/missing.json /tmp/sales30.json "${{ inputs.hours }}"; rm -f /tmp/missing.json /tmp/sales30.json
