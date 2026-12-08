@@ -144,7 +144,7 @@ function shopsOf(list) {
   const num = (v, hi) => typeof v === 'number' && v >= 0 && v <= hi ? v : undefined; // absent = the default
   return list.slice(0, 60).map(x => ({ id: str(x?.id, 40, /^[\w-]+$/), name: str(x?.name, 60), url: str(x?.url, 200, /^https:\/\/[\w.-]+$/),
     coll: Array.isArray(x?.coll) ? x.coll.filter(c => str(c, 100, /^[\w-]+$/)).slice(0, 5) : undefined,
-    on: x?.on !== false, ship: num(x?.ship, 100), free: num(x?.free, 10000), pick: str(x?.pick, 30), pickOn: !!x?.pickOn, added: !!x?.added }))
+    on: typeof x?.on === 'boolean' ? x.on : undefined, ship: num(x?.ship, 100), free: num(x?.free, 10000), pick: str(x?.pick, 30), pickOn: !!x?.pickOn, added: !!x?.added }))
     .filter(x => x.id).map(x => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)));
 }
 function logFailed(s, e, url) {

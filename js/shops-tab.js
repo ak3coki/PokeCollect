@@ -158,6 +158,7 @@ function renderManage() {
       <div class="filter-row"><label><input type="checkbox" data-k="on"${s.on ? ' checked' : ''}> <b>${esc(s.name)}</b></label>
         <a class="small" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace('https://', ''))}</a>
         ${s.added ? '<button class="btn-small" data-del="1">Retirer</button>' : ''}</div>
+      ${s.off ? `<p class="muted small">Désactivée par défaut : ${esc(s.off)}</p>` : ''}
       <div class="filter-row small"><label>Port CA$ <input type="number" step="0.01" min="0" inputmode="decimal" data-k="ship" value="${s.ship ?? ''}" style="width:5em"></label>
         <label>Gratuit dès CA$ <input type="number" step="1" min="0" inputmode="decimal" data-k="free" value="${s.free ?? ''}" style="width:5em"></label></div>
       <div class="filter-row small"><label><input type="checkbox" data-k="pickOn"${s.pickOn ? ' checked' : ''}> Retrait en magasin</label>
@@ -182,7 +183,7 @@ function renderManage() {
       const val = k => el.querySelector(`[data-k="${k}"]`);
       const num = k => { const x = parseFloat(val(k).value); return x >= 0 ? x : null; };
       const o = { id, on: val('on').checked, ship: num('ship'), free: num('free'), pickOn: val('pickOn').checked, pick: val('pick').value.trim() || null };
-      const c = d ? Object.fromEntries(Object.entries(o).filter(([k, v]) => k === 'id' || v !== ({ on: true, pickOn: false, ship: null, free: null, pick: null, ...d })[k])) : { ...prev, ...o };
+      const c = d ? Object.fromEntries(Object.entries(o).filter(([k, v]) => k === 'id' || v !== ({ pickOn: false, ship: null, free: null, pick: null, ...d, on: !d.off })[k])) : { ...prev, ...o };
       for (const k of ['ship', 'free', 'pick']) if (c[k] === null) delete c[k]; // empty = the default
       if (Object.keys(c).length > 1 || !d) out.push(c);
     }

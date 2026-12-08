@@ -7,7 +7,8 @@
 export const DEFAULT_SHOPS = [
   { id: 'derpy', name: 'Derpy Cards', url: 'https://derpycards.ca', coll: ['pokemon-singles'], ship: 2 },
   { id: 'cardnest', name: 'CardNest', url: 'https://cardnest.ca', coll: ['pokemon-singles', 'premium-pokemon-singles', 'pokemon-singles-2'], ship: 5, free: 99 },
-  { id: 'exor', name: 'Exor Games', url: 'https://exorgames.com', coll: ['pokemon-singles'], ship: 3.95, free: 200 },
+  { id: 'exor', name: 'Exor Games', url: 'https://exorgames.com', coll: ['pokemon-singles'], ship: 3.95, free: 200,
+    off: 'suit TCGplayer : 96 % de 1 418 cartes au même rapport prix / TCGplayer (test du 8 déc.)' },
   { id: 'hairyt', name: 'Hairy Tarantula', url: 'https://hairyt.com', coll: ['pokemon-singles'], free: 30, pick: 'Toronto' },
   { id: 'levelup', name: 'Level Up Games', url: 'https://levelupgames.ca', coll: ['pokemon-singles-1'] },
   { id: 'pvp', name: 'PVP Shoppe', url: 'https://pvpshoppe.com', coll: ['pokemon-singles-instock'], ship: 4, free: 20 },
@@ -33,7 +34,8 @@ export const DEFAULT_SHOPS = [
 // pickOn: I pick up in store (shipping 0, badge "retrait <town>"), only for shops with a pick-up town.
 export function shopList(mine = []) {
   const byId = new Map(mine.map(s => [s.id, s]));
-  const list = DEFAULT_SHOPS.map(d => ({ ship: null, free: null, pick: null, ...d, on: true, pickOn: false, ...(byId.get(d.id) ?? {}) }));
+  // off: reason why a default shop is left out by default (prices that follow TCGplayer: no deal to find). Can be re-enabled.
+  const list = DEFAULT_SHOPS.map(d => ({ ship: null, free: null, pick: null, ...d, on: !d.off, pickOn: false, ...(byId.get(d.id) ?? {}) }));
   for (const s of mine) if (s.added && !DEFAULT_SHOPS.some(d => d.id === s.id)) list.push({ ship: null, free: null, pick: null, coll: [], on: true, pickOn: false, ...s });
   return list;
 }
