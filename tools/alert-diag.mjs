@@ -99,6 +99,7 @@ if (hitIds.length && process.env.EBAY_CLIENT_ID) {
     const ids = hitIds.slice(i, i + 20).map(id => `v1|${id}|0`).join(',');
     const g = await fetch(`https://api.ebay.com/buy/browse/v1/item/?item_ids=${encodeURIComponent(ids)}`, { headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA' } }).catch(() => null);
     const d = g?.ok ? await g.json().catch(() => ({})) : {};
+    console.log(`   (eBay getItems : HTTP ${g?.status ?? 'réseau'}, ${(d.items ?? []).length} annonces en ligne sur ${Math.min(20, hitIds.length - i)}${d.warnings?.[0]?.message ? ', ' + d.warnings[0].message.slice(0, 80) : ''})`);
     for (const it of d.items ?? []) {
       const id = it.legacyItemId ?? String(it.itemId).split('|')[1];
       const low = (it.title ?? '').toLowerCase();
