@@ -6,7 +6,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { unseal } from '../js/seal.js';
 import { setVersionAliases } from '../js/bulba-parse.js';
-import { versionHints, versionOf, excluded } from '../js/listing-match.js';
+import { versionHints, versionOf, excluded, indexCards, matchCard } from '../js/listing-match.js';
 import { levels, versionSales, alertVersion } from '../js/alert-levels.js';
 const aliases = JSON.parse(await readFile('data/version-aliases.json', 'utf8'));
 setVersionAliases(aliases);
@@ -19,7 +19,7 @@ const auc = new Map();
 for (const x of await readFile(process.argv[3] ?? '-', 'utf8').then(JSON.parse).catch(() => [])) (auc.get(x.c) ?? auc.set(x.c, []).get(x.c)).push(x);
 const hours = Number(process.argv[4] ?? 24);
 const wstate = await readFile(process.argv[5] ?? '-', 'utf8').then(JSON.parse).catch(() => null);
-const hitList = [];
+const hitList = [], hitIds = [];
 const tcg = {};
 for (const f of await readdir('data/tcgcsv')) if (/^\d+\.json$/.test(f)) Object.assign(tcg, JSON.parse(await readFile('data/tcgcsv/' + f, 'utf8')).cards);
 const keyOf = (cardId, v) => { const c = tcg[cardId]; if (!c) return null; if (!v.custom) return c.ref?.[v.key] ?? null;
@@ -69,6 +69,7 @@ for (const x of file.items ?? []) {
   if (!L) { inc('  pas de prix et annonce sous le minimum'); continue; }
   const d = L.a?.diff ?? null; diffs[bucket(d)] = (diffs[bucket(d)] ?? 0) + 1;
   if (d != null && d < 0) inc('5 sous la référence');
+  if (L.lvl || L.oldOk) hitIds.push(x.id);
   if (L.lvl || L.oldOk) hitList.push(`${L.lvl ?? 'bloquée (règle d’avant oui)'} · ${x.a ? 'enchère' : 'achat immédiat'} · état ${x.k ? (x.ks === 'a' ? 'eBay' : 'titre') : 'absent'} · ${Math.round(-(L.a?.diff ?? 0))} % sous la réf.${wstate ? ` · Worker : ${wstate.sent?.[x.id] || wstate.sent?.['a' + x.id] ? 'notifiée' : wstate.seen?.[x.id] ? 'vue, pas notifiée' : 'jamais vue'}` : ''} · vue la 1re fois il y a ${Math.round((Date.now() - Date.parse(x.f)) / 36e5)} h`);
   if (L.lvl === 'ok') inc('6 alerte « affaire fiable » 🔔');
   else if (L.lvl === 'check') inc('6 alerte « à vérifier » ⚠️');
@@ -85,5 +86,27 @@ for (const [w, c] of Object.entries(why).sort((a, b) => b[1] - a[1])) console.lo
 console.log('\nAlertes de la règle d\'avant bloquées aujourd\'hui par :');
 for (const [w, c] of Object.entries(oldWhy).sort((a, b) => b[1] - a[1])) console.log(`   ${c} × ${w}`);
 console.log('\nDétail des alertes possibles (sans nom, numéro ni prix) :');
-for (const h of hitList) console.log('   ' + h);
+// What the Worker would have seen: creation date at eBay (the Worker only reads listings created since its last
+// run) and whether its own matching (alert-cards.json, Pokémon name in the title) finds the card.
+const info = new Map();
+if (hitIds.length && process.env.EBAY_CLIENT_ID) {
+  const r = await fetch('https://api.ebay.com/identity/v1/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+    Authorization: 'Basic ' + Buffer.from(`${process.env.EBAY_CLIENT_ID}:${process.env.EBAY_CLIENT_SECRET}`).toString('base64') },
+    body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope') });
+  const tok = r.ok ? (await r.json()).access_token : null;
+  const index = JSON.parse(await readFile('data/alert-cards.json', 'utf8')).map(p => ({ n: p.n, idx: indexCards(p.cards) }));
+  for (let i = 0; tok && i < hitIds.length; i += 20) {
+    const ids = hitIds.slice(i, i + 20).map(id => `v1|${id}|0`).join(',');
+    const g = await fetch(`https://api.ebay.com/buy/browse/v1/item/?item_ids=${encodeURIComponent(ids)}`, { headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA' } }).catch(() => null);
+    const d = g?.ok ? await g.json().catch(() => ({})) : {};
+    for (const it of d.items ?? []) {
+      const id = it.legacyItemId ?? String(it.itemId).split('|')[1];
+      const low = (it.title ?? '').toLowerCase();
+      const p = index.find(x => low.includes(x.n.toLowerCase()));
+      const m = p ? matchCard(it.title, p.n, p.idx) : null;
+      info.set(id, ` · créée chez eBay il y a ${Math.round((Date.now() - Date.parse(it.itemCreationDate)) / 36e5)} h · matching du Worker : ${!p ? 'nom du Pokémon absent du titre' : m ? 'trouvé' : 'non trouvé'} · ${it.buyingOptions?.join('+')}`);
+    }
+  }
+}
+hitList.forEach((h, i) => console.log('   ' + h + (info.get(hitIds[i]) ?? (process.env.EBAY_CLIENT_ID ? ' · plus en ligne' : ''))));
 if (!old) console.log('\n(anciens modules absents : rejeu des règles du 6 déc. impossible)');

@@ -38,4 +38,6 @@ jobs:
       - name: Diagnosis
         env:
           EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
         run: node tools/alert-diag.mjs /tmp/missing.json /tmp/sales30.json "${{ inputs.hours }}" /tmp/state.json; rm -f /tmp/missing.json /tmp/sales30.json /tmp/state.json
