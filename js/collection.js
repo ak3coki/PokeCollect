@@ -2,7 +2,7 @@
 import { getPokemonCards, getTcgdexVariants, getPtcgVariants, ptcgKey, toCard, getCard, variantPrice, tcgplayerPrice, VARIANTS } from './api.js';
 import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCustom, toggleVariant } from './store.js';
 import { loadBulba } from './bulba.js';
-import { signature, reverseTwin, battleAcademy, tierOf, setVersionAliases, holoSig, refreshVersion } from './bulba-parse.js';
+import { signature, reverseTwin, battleAcademy, tierOf, setVersionAliases, holoSig, refreshVersion, displayName } from './bulba-parse.js';
 import { crossConfirm, buildToCheck, setSetNames } from './resolve.js';
 import { splitFirst, versionSig } from './version-rules.js';
 
@@ -12,6 +12,24 @@ setVersionAliases(aliasData);
 setSetNames(aliasData?.setNames);
 
 const ORDER = ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo'];
+
+// TCGplayer version read again from its product name with today's words, only when that adds words
+// ("(30th Celebration) (Reverse Holo)": 'reverse' -> 'celebration30+reverse'; data/tcgcsv is rebuilt once a day).
+// Two products left with one signature are told apart by the holo pattern ("Play! Pokémon" / "(Cosmos Holo)").
+function refreshTcg(list) {
+  const extra = v => v.mass?.match(/\(.*\)/)?.[0] ?? '';
+  const out = list.map(v => {
+    if (!extra(v) || /:|\?|shadowless|first/.test(v.sig)) return v;
+    const s = signature(extra(v)), old = v.sig.split('+');
+    return s && s !== v.sig && old.every(t => s.split('+').includes(t)) ? { ...v, sig: s, name: displayName(extra(v)) || v.name } : v;
+  });
+  for (const v of out) {
+    if (/:|\?/.test(v.sig) || !out.some(o => o !== v && o.sig === v.sig)) continue;
+    const full = holoSig(extra(v));
+    if (full) v.sig = [...new Set([...v.sig.split('+'), ...full.split('+')])].sort().join('+');
+  }
+  return out;
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // TCGplayer catalogue from tcgcsv.com, built daily by tools/tcgcsv.mjs (the app never calls tcgcsv).
@@ -132,7 +150,7 @@ export function versionsOf(card) {
   const bulba = new Map((card.bulba ?? []).map(v => [v.sig, v]));
   const tcg = new Map(), wcd = [];
   // A TCGplayer version with 1st Edition and Unlimited prices is two versions (Base Set Shadowless / 1st Edition Shadowless).
-  for (const t of splitFirst(card.tcg?.versions ?? [])) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
+  for (const t of splitFirst(refreshTcg(card.tcg?.versions ?? []))) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
   // "Play! Pokémon (Cosmos Holo)" takes the Cosmos one when TCGplayer/Bulbapedia sell both (see holoSig).
   const customs = (st?.custom ?? []).map(c => {
     if (c.key.startsWith('b:')) return { c, sig: c.key.slice(2) };
@@ -160,7 +178,11 @@ export function versionsOf(card) {
   for (const { c, sig } of customs.filter(x => !vagueBA(x))) {
     const twinOk = !/holo/i.test(c.name); // "Play! Pokémon (Cosmos Holo)" is not the reverse one
     const b = take(bulba, sig, twinOk), t = take(tcg, sig, twinOk);
-    out.push({ key: c.key, label: c.name, custom: true, bulba: b || null, tcg: t || null });
+    // A saved catalogue version shows today's catalogue name.
+    const label = c.key.startsWith('b:') ? b?.name ?? t?.name ?? c.name : c.name;
+    // Saved catalogue copy of the card's own Reverse/Normal/Holo, found nowhere any more: same as the base one.
+    if (c.key.startsWith('b:') && !b && !t && keys.has(sig) && !st?.variants?.[c.key]) continue;
+    out.push({ key: c.key, label, custom: true, bulba: b || null, tcg: t || null });
   }
   for (const [sig, b] of bulba) {
     let t = tcg.get(sig);
@@ -227,6 +249,16 @@ export function versionsOf(card) {
     const group = out.filter(v => isStamp(v) || isCosmos(v) || (v.fromBulba && !v.bulba && sigOfV(v) === 'toysrus'));
     if (group.some(v => isStamp(v) || isCosmos(v))) merge(group, { label: 'Cosmos Holo (tampon du set)' });
   }
+  // Checked by hand (data/version-aliases.json): same card, and versions whose existence is not confirmed.
+  const is = x => v => v.key === x || v.label === x;
+  for (const m of aliasData?.sameCard ?? []) if (m.card === card.id) {
+    const group = out.filter(v => m.versions.some(x => is(x)(v)));
+    if (group.length > 1) merge(group, { label: m.label });
+  }
+  for (const u of aliasData?.unconfirmed ?? []) if (u.card === card.id) {
+    const v = out.find(is(u.version));
+    if (v) { v.unconfirmed = true; v.label += ' (existence non confirmée)'; }
+  }
   // Items linked by hand ("C'est la même que…"): a TCGplayer price follows the link.
   for (const l of Object.values(getState().links ?? {})) {
     const v = l.cardId === card.id && l.price != null && out.find(x => x.key === l.key);
@@ -260,8 +292,10 @@ export const FAMILIES = [
 export const familyOf = name => FAMILIES.find(f => f.re.test(name))?.id ?? null;
 export const isFamilyHidden = v => v.custom && getState().settings.hiddenFamilies.includes(familyOf(v.label));
 
+// A version « existence non confirmée » is hidden until shown by hand (same switch, read the other way round).
+export const isVersionHidden = (cardId, v) => v.unconfirmed ? !isVariantHidden(cardId, v.key) && !isOwned(cardId, v.key) : isVariantHidden(cardId, v.key);
 export const visibleVersions = card =>
-  isHidden(card.id) ? [] : versionsOf(card).filter(v => !isVariantHidden(card.id, v.key) && !isFamilyHidden(v));
+  isHidden(card.id) ? [] : versionsOf(card).filter(v => !isVersionHidden(card.id, v) && !isFamilyHidden(v));
 
 // ---- Prices: TCGplayer (tcgcsv, else pokemontcg.io / TCGdex) > typed by hand > Dex export ----
 // { usd, source: 'TCGplayer' | 'manuel' | 'Dex', at? } or null.

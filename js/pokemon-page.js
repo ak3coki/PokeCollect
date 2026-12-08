@@ -2,7 +2,7 @@
 import { getPokemon, ERAS } from './data.js';
 import { getSetNames } from './api.js';
 import {
-  getEntries, versionsOf, visibleVersions, progress, isFamilyHidden, toggleVersion, tierOfVersion, masterStats, toCheck,
+  getEntries, versionsOf, visibleVersions, isVersionHidden, progress, isFamilyHidden, toggleVersion, tierOfVersion, masterStats, toCheck,
   priceInfo, priceUSD, versionValue, valueStats,
 } from './collection.js';
 import {
@@ -509,7 +509,7 @@ export async function openCardSheet(card, onClose) {
       ${card.synthetic ? `<p class="muted small"><span class="tag tcg">${card.sources.length} sources</span> Carte absente des API, confirmée par ${esc(card.sources.join(' + '))} (même set et même numéro).</p>` : ''}
       <h3>Versions</h3>
       ${versionsOf(card).map(v => {
-        const o = owned[v.key], hiddenV = isVariantHidden(id, v.key), famHidden = isFamilyHidden(v);
+        const o = owned[v.key], hiddenV = isVersionHidden(id, v), famHidden = isFamilyHidden(v);
         const fromBulba = v.fromBulba || v.key.startsWith('b:'), rare = tierOfVersion(card, v) === 'rare';
         const tagBulba = fromBulba && v.bulba, tagTcg = fromBulba && !v.bulba && v.tcg;
         const info = priceInfo(card, v), manual = getCardState(id)?.prices?.[v.key];

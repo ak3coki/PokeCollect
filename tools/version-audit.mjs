@@ -127,9 +127,9 @@ console.log(`\nCartes dont la version Shadowless a le prix 1st Edition (données
 // Probable duplicates in the versions of my cards (as the app last synced them): counts + labels only.
 const mine = await json(process.argv[4], {});
 const dups = {};
-for (const c of Object.values(mine.cards ?? {})) for (const d of findDups((c.v ?? []).map(([key, label, custom]) => ({ key, label, custom: !!custom }))))
+for (const c of Object.values(mine.cards ?? {})) for (const d of findDups((c.v ?? []).map(([key, label, custom, , usd, ref]) => ({ key, label, custom: !!custom, usd, ref }))))
   (dups[d.kind] ??= []).push(`« ${d.a} » / « ${d.b} »`);
-const nd = Object.values(dups).reduce((n, l) => n + l.length, 0);
+const nd = Object.entries(dups).filter(([k]) => !k.includes('à confirmer')).reduce((n, [, l]) => n + l.length, 0);
 console.log(`
-Doublons probables dans mes versions (${Object.keys(mine.cards ?? {}).length} cartes) : ${nd}`);
+Doublons sûrs dans mes versions (${Object.keys(mine.cards ?? {}).length} cartes) : ${nd}`);
 for (const [k, l] of Object.entries(dups)) { console.log(`   ${k} : ${l.length}`); for (const x of [...new Set(l)].slice(0, 8)) console.log(`      ${x}`); }

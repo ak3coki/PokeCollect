@@ -5,7 +5,9 @@
   "stamps: new stamped versions. id = short code, match = text to look for (regex), label = name shown, rare = true for 'Rare / long terme'.",
   "promoBase: on a Black Star Promo card (SM, SWSH, SV, XY, BW, HGSS, DP, Nintendo, Wizards, MEP), these words say where the promo came from, not a different version: the product is the promo itself.",
   "Also built in (no need to list): '<set name> Stamp(ed)' or '\"<set name>\" Stamp' on a card of that set = Expansion Stamp.",
-  "setNames: groups of names that mean the same set in different sources (used to confirm a card missing from the APIs)."
+  "setNames: groups of names that mean the same set in different sources (used to confirm a card missing from the APIs).",
+  "sameCard: versions of one card checked by hand as the same physical card (key or name) -> one version named label.",
+  "unconfirmed: versions whose existence is not confirmed: hidden by default, left out of alerts and references."
  ],
  "synonyms": [
   {
@@ -89,5 +91,50 @@
    "Yellow A Alternate cards",
    "Alternate Art Promos"
   ]
+ ],
+ "sameCard": [
+  {
+   "card": "pop8-12",
+   "versions": [
+    "b:crackedice+reverse",
+    "b:crackedice"
+   ],
+   "label": "Cracked Ice Holo (Trainer's Challenge)",
+   "why": "Bulbapedia: one Cracked Ice Reverse Holo (Trainer's Challenge Box 2009) = TCGplayer Cracked Ice Holo"
+  },
+  {
+   "card": "swsh1-11",
+   "versions": [
+    "Play! Pokémon",
+    "b:library"
+   ],
+   "label": "Play! Pokémon (Library)",
+   "why": "Dex Play! Pokémon priced as the TCGplayer Library Exclusive product"
+  },
+  {
+   "card": "swsh1-31",
+   "versions": [
+    "Play! Pokémon",
+    "b:library"
+   ],
+   "label": "Play! Pokémon (Library)",
+   "why": "same as swsh1-11"
+  },
+  {
+   "card": "swsh1-55",
+   "versions": [
+    "Play! Pokémon",
+    "b:library"
+   ],
+   "label": "Play! Pokémon (Library)",
+   "why": "same as swsh1-11"
+  }
+ ],
+ "unconfirmed": [
+  {
+   "card": "pop8-12",
+   "version": "reverse",
+   "why": "Reverse Holo of POP Series 8 not listed by Bulbapedia nor PriceCharting"
+  }
  ]
 }

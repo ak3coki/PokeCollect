@@ -25,6 +25,10 @@ export function findDups(versions) {
     const A = list[i], B = list[j];
     if (/^(?:deck|wcd|ba):/.test(A.s) || /^(?:deck|wcd|ba):/.test(B.s)) { if (A.s === B.s) out.push({ kind: 'même version', a: A.v.label, b: B.v.label }); continue; }
     if (!A.v.custom && !B.v.custom) continue; // Normale / Reverse holo / Holo of the card itself
+    // Hint only (not counted as sure): my version priced like another one's TCGplayer product (Dex points at that product).
+    const [P, Q] = A.v.ref ? [A, B] : [B, A];
+    if (P.v.ref && !Q.v.ref && Q.v.custom && P.v.usd >= 1 && Q.v.usd >= 1 && Math.abs(P.v.usd - Q.v.usd) <= P.v.usd * 0.005)
+      out.push({ kind: 'même prix, à confirmer', hint: true, a: A.v.label, b: B.v.label });
     if (A.s === B.s) { out.push({ kind: A.v.custom && B.v.custom ? 'même version' : 'répète une version de base', a: A.v.label, b: B.v.label }); continue; }
     const diff = [...A.t.filter(x => !B.t.includes(x)), ...B.t.filter(x => !A.t.includes(x))];
     const rest = A.t.filter(x => x !== 'reverse');

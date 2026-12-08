@@ -40,5 +40,8 @@ test('duplicate detector', () => {
   assert.deepEqual(kinds([V('reverse', 'Reverse holo'), V('b:reverse', 'Reverse Holo')]), ['répète une version de base']);
   assert.deepEqual(kinds([V('cx1', 'Play! Pokémon'), V('b:play+reverse', 'Reverse Holo · Play! Pokémon')]), ['ne diffèrent que par « Reverse »']);
   assert.deepEqual(kinds([V('reverse', 'Reverse holo'), V('cx1', 'Expansion Stamp')]), ['Expansion Stamp à côté de la Reverse']);
+  const P = (key, label, usd, ref) => ({ ...V(key, label), usd, ref });
+  assert.deepEqual(kinds([P('cx1', 'Play! Pokémon', 224.9), P('b:library', 'Library', 224.95, '695479|Reverse Holofoil')]), ['même prix, à confirmer']);
+  assert.deepEqual(kinds([P('cx1', 'Calendar', 0.3), P('b:library', 'Library', 0.3, '1|Normal')]), []);
   assert.deepEqual(kinds([V('firstEdition', '1st edition'), V('cx1', '1st Edition (Shadowless)'), V('b:first+shadowless', '1st Edition Shadowless')]).length, 1);
 });
