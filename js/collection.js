@@ -4,7 +4,7 @@ import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCusto
 import { loadBulba } from './bulba.js';
 import { signature, reverseTwin, battleAcademy, tierOf, setVersionAliases } from './bulba-parse.js';
 import { crossConfirm, buildToCheck, setSetNames } from './resolve.js';
-import { splitFirst } from './version-rules.js';
+import { splitFirst, versionSig } from './version-rules.js';
 
 // Version name dictionary (data/version-aliases.json), needed before any version is read.
 const aliasData = await fetch(new URL('../data/version-aliases.json', import.meta.url)).then(r => r.json()).catch(() => null);
@@ -133,7 +133,7 @@ export function versionsOf(card) {
   const tcg = new Map(), wcd = [];
   // A TCGplayer version with 1st Edition and Unlimited prices is two versions (Base Set Shadowless / 1st Edition Shadowless).
   for (const t of splitFirst(card.tcg?.versions ?? [])) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
-  const customs = (st?.custom ?? []).map(c => ({ c, sig: c.key.startsWith('b:') ? c.key.slice(2) : signature(c.name) }));
+  const customs = (st?.custom ?? []).map(c => ({ c, sig: c.key.startsWith('b:') ? c.key.slice(2) : versionSig(c.name) }));
   const sigs = new Set(customs.map(x => x.sig));
   // Exact signature first, else its "Reverse Holo" twin when no one else claims it (see reverseTwin).
   const take = (map, sig, twinOk) => {
@@ -180,6 +180,17 @@ export function versionsOf(card) {
       if (saved) saved.tcg = t;
       else out.push({ key: 'b:' + sig, label: `World Championships Deck (${t.player || '?'})`, custom: true, bulba: null, tcg: t, fromBulba: true });
     }
+  }
+  // Base Set 1st Edition = 1st Edition Shadowless: one entry. The checked one stays (else the base « 1st Edition »,
+  // else my own version, else the catalogue one); it gets the TCGplayer 1st Edition price.
+  const firsts = out.filter(v => v.key === 'firstEdition' || (v.custom && (v.key.startsWith('b:') ? v.key.slice(2) : versionSig(v.label)) === 'first+shadowless'));
+  if (firsts.length > 1) {
+    const own = k => !!st?.variants?.[k];
+    const keep = firsts.find(v => own(v.key)) ?? firsts.find(v => v.key === 'firstEdition') ?? firsts.find(v => !v.fromBulba) ?? firsts[0];
+    const t = firsts.map(v => v.tcg).find(Boolean);
+    if (t && keep.custom) keep.tcg = t;
+    if (t && !keep.custom && card.tcg) { card.tcg.base = { ...card.tcg.base, firstEdition: t.price }; card.tcg.ref = { ...(card.tcg.ref ?? {}), firstEdition: `${t.p}|${t.sub}` }; }
+    for (const v of firsts) if (v !== keep && !own(v.key)) out.splice(out.indexOf(v), 1);
   }
   // Items linked by hand ("C'est la même que…"): a TCGplayer price follows the link.
   for (const l of Object.values(getState().links ?? {})) {

@@ -15,6 +15,9 @@ const CARDS = {
   bs: [V('holo', 'Holo'), V('b:shadowless', 'Shadowless'), V('b:first+shadowless', '1st Edition Shadowless')],
   // Base Set non-holo (Charmander 46/102), with the 1999-2000 print.
   bsn: [V('normal', 'Normal'), V('b:shadowless', 'Shadowless'), V('b:first+shadowless', '1st Edition Shadowless'), V('b:print9900', '1999-2000 print')],
+  // Base Set as my collection has it: base « 1st edition » + my own versions imported from Dex.
+  bsDex: [V('normal', 'Normale'), V('firstEdition', '1st edition'), V('cmx1', 'Shadowless', true), V('cmx2', 'Unlimited (1999–2000)', true)],
+  bsPerso: [V('normal', 'Normale'), V('cmx1', 'Shadowless', true), V('cmx3', '1st Edition (Shadowless)', true)],
   // Jungle / Fossil / Team Rocket / Gym / Neo: Unlimited and 1st Edition.
   wotc: [V('holo', 'Holo'), V('firstEdition', '1st Edition')],
   // Base Set 2 / Legendary Collection: no 1st Edition, no Shadowless.
@@ -54,6 +57,12 @@ const CASES = [
   ['Charmander 46/102 Base Set Unlimited NM', 'bsn', 'normal'],
   ['Charmander 46/102 Base Set Shadowless not 1st edition', 'bsn', 'b:shadowless'],
   ['Charmander 46/102 Base Set not shadowless', 'bsn', 'normal'],
+  ['Charmander 46/102 Base Set 1st Edition Shadowless', 'bsDex', 'firstEdition'],
+  ['Charmander 46/102 Base Set 1st Edition', 'bsDex', 'firstEdition'],
+  ['Charmander 46/102 Base Set Shadowless', 'bsDex', 'cmx1'],
+  ['Charmander 46/102 Base Set', 'bsDex', 'normal'],
+  ['Charmander 46/102 1st ed shadowless', 'bsPerso', 'cmx3'],
+  ['Charmander 46/102 shadowless unlimited', 'bsPerso', 'cmx1'],
   ['Scyther 10/64 Jungle 1st Edition Holo', 'wotc', 'firstEdition'],
   ['Scyther 10/64 Jungle Holo 1st Ed', 'wotc', 'firstEdition'],
   ['Scyther 10/64 Jungle Holo Unlimited', 'wotc', 'holo'],

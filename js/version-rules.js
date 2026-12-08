@@ -76,10 +76,18 @@ export function readVersion(title) {
 const SPECIAL = new Set(['1st', 'shadowless', 'reverse', 'holo', 'normal', 'unlimited', 'wcd', 'print9900', 'noereader', 'ereader', 'nostamp', 'nonholo']);
 const STAMPISH = k => !SPECIAL.has(k) && !k.startsWith('?');
 
+// Signature of a version name, "1st Edition" included ("1st Edition (Shadowless)" -> first+shadowless, which the
+// usual keyword list would read as plain "Shadowless").
+export function versionSig(label) {
+  const s = signature(label);
+  if (!/\b1st\b|first ed/i.test(label ?? '')) return s;
+  return ['first', ...(s ? s.split('+') : [])].sort().join('+');
+}
+
 // Version among the card's versions [{ key, label, custom }]: never a premium one that is not written.
 export function pickVersion(h, versions) {
   const has = k => versions.find(v => v.key === k);
-  const sigOf = v => v.key.startsWith('b:') ? v.key.slice(2) : v.custom ? signature(v.label) : null;
+  const sigOf = v => v.key.startsWith('b:') ? v.key.slice(2) : v.custom ? versionSig(v.label) : null;
   const bySig = s => versions.find(v => sigOf(v) === s);
   const base = () => has('normal') ?? has('holo') ?? null;
   const cands = () => [...new Set([base()?.key, ...versions.filter(v => h.some(x => (sigOf(v) ?? v.key).split('+').includes(x === '1st' ? 'first' : x))).map(v => v.key)].filter(Boolean))];
@@ -90,8 +98,10 @@ export function pickVersion(h, versions) {
   if (h.includes('wcd')) { const w = versions.filter(v => /^b:wcd:/.test(v.key) || /world championships? deck/i.test(v.label)); return w.length === 1 && !stamps.length ? { v: w[0] } : no('deck World Championships'); }
   if (h.includes('1st')) {
     if (stamps.length) return no('1st Edition et tampon');
-    // Base Set: 1st Edition = 1st Edition Shadowless; other WOTC sets: 1st Edition.
-    const v = bySig('first+shadowless') ?? (h.includes('shadowless') ? null : has('firstEdition'));
+    // Base Set (it has a Shadowless version): 1st Edition = 1st Edition Shadowless; other WOTC sets: 1st Edition, and
+    // "Shadowless" written there is a doubt.
+    if (h.includes('shadowless') && !bySig('shadowless') && !bySig('first+shadowless')) return no('Shadowless inconnue pour cette carte');
+    const v = bySig('first+shadowless') ?? has('firstEdition');
     return v ? { v } : no('1st Edition inconnue pour cette carte');
   }
   if (h.includes('shadowless')) { const v = bySig('shadowless'); return v && !stamps.length ? { v } : no('Shadowless inconnue pour cette carte'); }
