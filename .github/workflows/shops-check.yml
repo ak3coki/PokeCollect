@@ -19,6 +19,10 @@ on:
         description: "domain:collection list, show how products are written"
         required: false
         default: ""
+      cur:
+        description: "Shop ids for the currency check (as seen from the runner)"
+        required: false
+        default: ""
       pages:
         description: "Pages of 250 products per shop"
         required: false
@@ -45,4 +49,5 @@ jobs:
           PAGES: ${{ inputs.pages }}
           DUMP: ${{ inputs.dump }}
           FIND: ${{ inputs.find }}
-        run: node tools/shops-check.mjs ${FIND:+--find "$FIND"} ${DUMP:+--dump "$DUMP"} ${PRICE:+--price "$PRICE"} ${ALIGN:+--align "$ALIGN"} --pages "${PAGES:-8}"
+          CUR: ${{ inputs.cur }}
+        run: node tools/shops-check.mjs ${CUR:+--cur "$CUR"} ${FIND:+--find "$FIND"} ${DUMP:+--dump "$DUMP"} ${PRICE:+--price "$PRICE"} ${ALIGN:+--align "$ALIGN"} --pages "${PAGES:-8}"

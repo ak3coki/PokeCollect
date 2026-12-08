@@ -79,6 +79,19 @@ if (arg('--find')) {
   }
 }
 
+// --cur id,…: currency seen from the runner (USA) with the Canadian cookie: home page, cart, and 3 product prices
+// (to compare with the prices seen from Canada).
+if (arg('--cur')) {
+  for (const id of arg('--cur').split(',')) {
+    const s = shopOf(id);
+    const home = await get(s.url + '/', false, CA) ?? ''; await sleep(2500);
+    const cart = await get(s.url + '/cart.js', true, CA); await sleep(2500);
+    const plain = await get(s.url + '/cart.js', true); await sleep(2500);
+    const d = await get(`${s.url}/collections/${s.coll?.[0] ?? 'all'}/products.json?limit=3`, true, CA); await sleep(2500);
+    console.log(`${s.name} · page d'accueil ${home.match(/Shopify\.currency\s*=\s*\{"active":"([A-Z]+)"/)?.[1] ?? '?'} (pays ${home.match(/Shopify\.country\s*=\s*"([A-Z]+)"/)?.[1] ?? '?'}) · panier avec cookie ${cart?.currency ?? '?'} · panier sans cookie ${plain?.currency ?? '?'}`);
+    for (const p of d?.products ?? []) console.log(`   ${p.handle} · ${p.variants[0]?.title} · ${p.variants[0]?.price}`);
+  }
+}
 if (arg('--price')) {
   for (const id of arg('--price').split(',')) {
     const s = shopOf(id);
