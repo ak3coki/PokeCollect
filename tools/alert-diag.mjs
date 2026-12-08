@@ -95,12 +95,13 @@ if (hitIds.length && process.env.EBAY_CLIENT_ID) {
     body: 'grant_type=client_credentials&scope=' + encodeURIComponent('https://api.ebay.com/oauth/api_scope') });
   const tok = r.ok ? (await r.json()).access_token : null;
   const index = JSON.parse(await readFile('data/alert-cards.json', 'utf8')).map(p => ({ n: p.n, idx: indexCards(p.cards) }));
-  for (let i = 0; tok && i < hitIds.length; i += 20) {
-    const ids = hitIds.slice(i, i + 20).map(id => `v1|${id}|0`).join(',');
-    const g = await fetch(`https://api.ebay.com/buy/browse/v1/item/?item_ids=${encodeURIComponent(ids)}`, { headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA' } }).catch(() => null);
-    const d = g?.ok ? await g.json().catch(() => ({})) : {};
-    console.log(`   (eBay getItems : HTTP ${g?.status ?? 'réseau'}, ${(d.items ?? []).length} annonces en ligne sur ${Math.min(20, hitIds.length - i)}${d.warnings?.[0]?.message ? ', ' + d.warnings[0].message.slice(0, 80) : ''})`);
-    for (const it of d.items ?? []) {
+  const codes = {};
+  for (let i = 0; tok && i < Math.min(hitIds.length, 30); i++) { // getItem, one call per listing (getItems is refused: 403)
+    const g = await fetch(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(`v1|${hitIds[i]}|0`)}`, { headers: { Authorization: `Bearer ${tok}`, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_CA' } }).catch(() => null);
+    codes[g?.status ?? 'réseau'] = (codes[g?.status ?? 'réseau'] ?? 0) + 1;
+    const it = g?.ok ? await g.json().catch(() => null) : null;
+    await new Promise(res => setTimeout(res, 300));
+    if (it) {
       const id = it.legacyItemId ?? String(it.itemId).split('|')[1];
       const low = (it.title ?? '').toLowerCase();
       const p = index.find(x => low.includes(x.n.toLowerCase()));
@@ -108,6 +109,7 @@ if (hitIds.length && process.env.EBAY_CLIENT_ID) {
       info.set(id, ` · créée chez eBay il y a ${Math.round((Date.now() - Date.parse(it.itemCreationDate)) / 36e5)} h · matching du Worker : ${!p ? 'nom du Pokémon absent du titre' : m ? 'trouvé' : 'non trouvé'} · ${it.buyingOptions?.join('+')}`);
     }
   }
+  console.log(`   (eBay getItem : ${Object.entries(codes).map(([k, c]) => 'HTTP ' + k + ' ×' + c).join(', ')})`);
 }
 hitList.forEach((h, i) => console.log('   ' + h + (info.get(hitIds[i]) ?? (process.env.EBAY_CLIENT_ID ? ' · plus en ligne' : ''))));
 if (!old) console.log('\n(anciens modules absents : rejeu des règles du 6 déc. impossible)');
