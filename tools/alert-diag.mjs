@@ -18,6 +18,8 @@ const missing = JSON.parse(await readFile(process.argv[2], 'utf8'));
 const auc = new Map();
 for (const x of await readFile(process.argv[3] ?? '-', 'utf8').then(JSON.parse).catch(() => [])) (auc.get(x.c) ?? auc.set(x.c, []).get(x.c)).push(x);
 const hours = Number(process.argv[4] ?? 24);
+const wstate = await readFile(process.argv[5] ?? '-', 'utf8').then(JSON.parse).catch(() => null);
+const hitList = [];
 const tcg = {};
 for (const f of await readdir('data/tcgcsv')) if (/^\d+\.json$/.test(f)) Object.assign(tcg, JSON.parse(await readFile('data/tcgcsv/' + f, 'utf8')).cards);
 const keyOf = (cardId, v) => { const c = tcg[cardId]; if (!c) return null; if (!v.custom) return c.ref?.[v.key] ?? null;
@@ -67,6 +69,7 @@ for (const x of file.items ?? []) {
   if (!L) { inc('  pas de prix et annonce sous le minimum'); continue; }
   const d = L.a?.diff ?? null; diffs[bucket(d)] = (diffs[bucket(d)] ?? 0) + 1;
   if (d != null && d < 0) inc('5 sous la référence');
+  if (L.lvl || L.oldOk) hitList.push(`${L.lvl ?? 'bloquée (règle d’avant oui)'} · ${x.a ? 'enchère' : 'achat immédiat'} · état ${x.k ? (x.ks === 'a' ? 'eBay' : 'titre') : 'absent'} · ${Math.round(-(L.a?.diff ?? 0))} % sous la réf.${wstate ? ` · Worker : ${wstate.sent?.[x.id] || wstate.sent?.['a' + x.id] ? 'notifiée' : wstate.seen?.[x.id] ? 'vue, pas notifiée' : 'jamais vue'}` : ''} · vue la 1re fois il y a ${Math.round((Date.now() - Date.parse(x.f)) / 36e5)} h`);
   if (L.lvl === 'ok') inc('6 alerte « affaire fiable » 🔔');
   else if (L.lvl === 'check') inc('6 alerte « à vérifier » ⚠️');
   else { const w = (L.why ?? '').replace(/CA\$[\d.]+/g, 'X').replace(/\(.*\)/, '').trim(); why[w] = (why[w] ?? 0) + 1; }
@@ -81,4 +84,6 @@ console.log('\nBloquées par :');
 for (const [w, c] of Object.entries(why).sort((a, b) => b[1] - a[1])) console.log(`   ${c} × ${w}`);
 console.log('\nAlertes de la règle d\'avant bloquées aujourd\'hui par :');
 for (const [w, c] of Object.entries(oldWhy).sort((a, b) => b[1] - a[1])) console.log(`   ${c} × ${w}`);
+console.log('\nDétail des alertes possibles (sans nom, numéro ni prix) :');
+for (const h of hitList) console.log('   ' + h);
 if (!old) console.log('\n(anciens modules absents : rejeu des règles du 6 déc. impossible)');

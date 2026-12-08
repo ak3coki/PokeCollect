@@ -34,7 +34,8 @@ jobs:
           ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
           npx -y wrangler@4 kv key get missing --namespace-id "$ID" --remote > /tmp/missing.json 2>/dev/null
           npx -y wrangler@4 kv key get sales30 --namespace-id "$ID" --remote > /tmp/sales30.json 2>/dev/null || true
+          npx -y wrangler@4 kv key get state --namespace-id "$ID" --remote > /tmp/state.json 2>/dev/null || echo '{}' > /tmp/state.json
       - name: Diagnosis
         env:
           EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
-        run: node tools/alert-diag.mjs /tmp/missing.json /tmp/sales30.json "${{ inputs.hours }}"; rm -f /tmp/missing.json /tmp/sales30.json
+        run: node tools/alert-diag.mjs /tmp/missing.json /tmp/sales30.json "${{ inputs.hours }}" /tmp/state.json; rm -f /tmp/missing.json /tmp/sales30.json /tmp/state.json
