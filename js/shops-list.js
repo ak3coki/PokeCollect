@@ -7,8 +7,8 @@
 export const DEFAULT_SHOPS = [
   { id: 'derpy', name: 'Derpy Cards', url: 'https://derpycards.ca', coll: ['pokemon-singles'], ship: 2 },
   { id: 'cardnest', name: 'CardNest', url: 'https://cardnest.ca', coll: ['pokemon-singles', 'premium-pokemon-singles', 'pokemon-singles-2'], ship: 5, free: 99 },
-  { id: 'exor', name: 'Exor Games', url: 'https://exorgames.com', coll: ['pokemon-singles'], ship: 3.95, free: 200,
-    off: 'suit TCGplayer : 96 % de 1 418 cartes au même rapport prix / TCGplayer (test du 8 déc.)' },
+  // 8 Dec, 40 pages: 69 % of 4,400 cards follow TCGplayer (the 96 % of the first 2,000 products was not representative).
+  { id: 'exor', name: 'Exor Games', url: 'https://exorgames.com', coll: ['pokemon-singles'], ship: 3.95, free: 200 },
   { id: 'hairyt', name: 'Hairy Tarantula', url: 'https://hairyt.com', coll: ['pokemon-singles'], free: 30, pick: 'Toronto' },
   { id: 'levelup', name: 'Level Up Games', url: 'https://levelupgames.ca', coll: ['pokemon-singles-1'] },
   { id: 'pvp', name: 'PVP Shoppe', url: 'https://pvpshoppe.com', coll: ['pokemon-singles-instock'], ship: 4, free: 20 },
@@ -28,6 +28,7 @@ export const DEFAULT_SHOPS = [
   { id: 'pokeman', name: 'Pokeman Canada', url: 'https://www.pokemancanada.com', coll: ['raw-pokemon-cards'] },
   { id: 'kingdomtitans', name: 'Kingdom Titans', url: 'https://kingdomtitans.cards', coll: ['pokemon-singles'] },
   { id: 'desertcity', name: 'Desert City Games', url: 'https://www.desertcitygamestcg.ca', coll: ['pokemon-singles'], free: 150, pick: 'Kamloops' },
+  { id: 'abyss', name: 'Abyss Game Store', url: 'https://abyssgamestore.ca', coll: ['pokemon-singles-in-stock'] }, // 1 935 cards, 60 % follow TCGplayer (8 Dec)
 ];
 
 // My list: defaults with my changes applied, plus the shops I added. mine = settings.shops: [{ id, on, ship, free, pickOn, ... }]
