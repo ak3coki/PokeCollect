@@ -17,7 +17,7 @@ const API = 'https://api.ebay.com/buy/browse/v1';
 const UA = 'PokeCollect-personal/1.0 (personal card collection tracker)';
 const CAP_ALERTS = 1150;  // eBay calls a day for alerts (new listings ~864, auctions ending ~200, getItem <= 50)
 const CAP_TOTAL = 1350;   // all Worker alert + seller calls a day (with the collection Action ~2000 and SALES_DAY: under 3,500)
-const SALES_DAY = 100;    // getItems calls a day to read the final bid of Canadian auctions (20 auctions per call)
+const SALES_DAY = 100;    // getItem calls a day to read the final bid of Canadian auctions (one auction per call: getItems is refused, 403)
 const AUCTION_EVERY = 15; // minutes between two "auctions ending soon" checks (3 calls each, not during quiet hours)
 const BACKUP_MAX = 5e6;   // bytes, encrypted collection backup (the Worker cannot read it)
 const GET_ITEM_DAY = 50;  // condition read at eBay before an alert, when the title says nothing
@@ -226,15 +226,20 @@ async function captureSales(env, s, rate, stats) {
   if ((s.salesCalls ?? 0) < SALES_DAY) {
     if (!watchCache || Date.now() - watchCache.at > 15 * 60e3) watchCache = { at: Date.now(), list: (await env.STATE.get('watch', 'json')) ?? [] };
     const now = Date.now();
-    const due = watchCache.list.filter(w => { const end = Date.parse(w.e); return end > now && end <= now + 330e3 && !s.capd[w.i]; }).slice(0, 20);
+    // At most 8 a run (free plan: 50 outgoing requests per run, the alert searches need the rest).
+    const due = watchCache.list.filter(w => { const end = Date.parse(w.e); return end > now && end <= now + 330e3 && !s.capd[w.i]; })
+      .slice(0, Math.min(8, SALES_DAY - (s.salesCalls ?? 0)));
     if (due.length) {
       const tok = await token(env, s);
-      const r = await ebay(tok, `/item/?item_ids=${encodeURIComponent(due.map(w => `v1|${w.i}|0`).join(','))}`);
-      s.salesCalls = (s.salesCalls ?? 0) + 1; stats.calls++;
-      for (const w of due) s.capd[w.i] = now;
-      if (!r.ok) console.log(`Ventes : getItems refusé (HTTP ${r.status}).`);
+      const items = [], codes = {};
+      for (const w of due) {
+        const r = await ebay(tok, `/item/${encodeURIComponent(`v1|${w.i}|0`)}`);
+        s.salesCalls = (s.salesCalls ?? 0) + 1; stats.calls++; s.capd[w.i] = now;
+        if (r.ok) items.push(r.d); else codes[r.status] = (codes[r.status] ?? 0) + 1;
+      }
+      if (Object.keys(codes).length) console.log(`Ventes : getItem refusé (${Object.entries(codes).map(([k, n]) => 'HTTP ' + k + ' x' + n).join(', ')}).`);
       const toCad = m => m && m.value != null ? Number(m.value) * (m.currency === 'USD' ? rate : 1) : null;
-      for (const it of r.ok ? r.d.items ?? [] : []) {
+      for (const it of items) {
         const id = String(legacyId(it)), w = due.find(x => String(x.i) === id);
         const bids = it.bidCount ?? 0, bid = toCad(it.currentBidPrice ?? it.price);
         if (!w || !bids || bid == null || it.reservePriceMet === false) continue; // reserve not met: no sale
@@ -380,13 +385,18 @@ async function runAlerts(env, when = Date.now()) {
 async function levelTests(env) {
   if (!(await env.STATE.get('test-levels'))) return;
   await env.STATE.delete('test-levels');
+  ntfyFails = 0; ntfyCodes = {};
   const e = { cardName: "Torchic 3 (McDonald's Collection 2015)", v: { label: 'Holo', custom: false }, k: 'LP', ks: 't', total: 30, shipKnown: true, offer: false };
   const ok = { lvl: 'ok', a: { diff: -40, ref: 50 }, src: 'TCGplayer médiane 30 j' };
   const chk = { lvl: 'check', a: { diff: -30, ref: 42.86 }, src: 'annonce TCGplayer la moins chère' };
   const url = SITE;
   await notify(env, { ...alertMsg(e, ok), title: '[TEST] ' + alertMsg(e, ok).title, message: line(e, ok), click: url });
   await notify(env, { ...alertMsg(e, chk), title: '[TEST] ' + alertMsg(e, chk).title, message: line(e, chk), click: url });
-  console.log('Notifications de test des deux niveaux envoyées.');
+  const a = { lv: 0, name: e.cardName, ver: 'Holo', k: 'NM', shop: 'Boutique test', total: 30, shipKnown: true, diff: 40, ref: 50, src: 'TCGplayer médiane 30 j' };
+  await notify(env, { title: '[TEST] ' + shopTitle(a), message: shopLine(a), click: url, priority: 4, tags: ['convenience_store'] });
+  const res = `Notifications de test des trois niveaux : ${ntfyFails ? ntfyFails + ' refusée(s), codes ' + Object.entries(ntfyCodes).map(([k, n]) => k + ' x' + n).join(', ') : '3 acceptées par ntfy'}.`;
+  await env.STATE.put('test-result', JSON.stringify({ at: new Date().toISOString(), res }), { expirationTtl: 7 * 86400 }); // rare: only after a test
+  console.log(res);
 }
 
 // ---------- collection trigger ----------
