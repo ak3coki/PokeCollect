@@ -38,7 +38,14 @@ export function versionSales(typed, auctions, key, versions) {
 // "Too good" (80 % or more under the reference): never blocked, sent as "check" with "⚠️ trop beau" (listing >= 15 CA$).
 // No price at all for the version (no TCGplayer product): "check" with "pas de prix de référence" (listing >= 15 CA$).
 // With 3 eBay sales or more in 30 days (e.v.sales): the eBay reference decides, level "ok" (or "trop beau").
+// Version à confirmer (e.v.doubt: hedged or contradictory title; e.v = the cheapest plausible version): at most
+// « à vérifier », on that cheapest version's reference.
 export function levels(e, st, settings, coefs, pct, min) {
+  const L = levels0(e, st, settings, coefs, pct, min);
+  if (!L || !e.v.doubt || !L.lvl) return L;
+  return { ...L, lvl: 'check', src: `${L.src} · version à confirmer (réf. de la version la moins chère)` };
+}
+function levels0(e, st, settings, coefs, pct, min) {
   const rate = settings.rate ?? 1.4, usd = e.v.usd;
   const gap = settings.checkGap ?? 10, floor = settings.checkMin ?? 15;
   const eb = ebayRef(e.v.sales, e.k, coefs);
@@ -76,4 +83,16 @@ export function levels(e, st, settings, coefs, pct, min) {
     : e.total < floor ? `marché mince : annonce sous ${cad(floor)} (minimum « à vérifier »)`
     : `marché mince : moins de ${cad(gap)} sous la réf. prudente ${cad(a.ref)}`;
   return { lvl: null, a, oldOk, old, why };
+}
+
+// Version used by an alert: the one written ({ v }), or for a « version à confirmer » ({ v: null, doubt, cands }) the
+// cheapest plausible version with a price, marked doubt (levels() then stops at « à vérifier »), only when I miss one
+// of the plausible versions. null = no alert.
+export function alertVersion(r, versions) {
+  if (r.v) return r.v.miss ? r.v : null;
+  if (!r.doubt) return null;
+  const c = versions.filter(x => (r.cands ?? []).includes(x.key));
+  const priced = c.filter(x => x.usd != null).sort((a, b) => a.usd - b.usd);
+  if (!c.some(x => x.miss) || !priced.length) return null;
+  return { ...priced[0], miss: true, label: `${priced[0].label} ? (version à confirmer : ${r.doubt})`, doubt: r.doubt };
 }

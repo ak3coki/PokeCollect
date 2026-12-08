@@ -51,12 +51,12 @@ function rows() {
     const shop = byId.get(l.s);
     if (!shop || !shop.on) continue;
     const dl = delivered(l.p, shop, s.shopShip ?? SHIP_DEFAULT), cond = l.k ?? 'LP';
-    let card = null, v = null, versions = null, rf = null, missing = false, mine = false;
+    let card = null, v = null, versions = null, rf = null, missing = false, mine = false, doubt = null;
     if (l.c) {
       card = cardById.get(l.c);
       if (!card || getCardState(card.id)?.hidden) continue;
       versions = visibleVersions(card);
-      v = versionOf(l.h ?? [], versions).v;
+      const vr = versionOf(l.h ?? [], versions); v = vr.v; doubt = vr.doubt ?? null;
       mine = true;
       missing = v ? !isOwned(card.id, v.key) : versions.some(x => !isOwned(card.id, x.key));
       rf = v ? reference(card, v, cond) : null;
@@ -66,7 +66,7 @@ function rows() {
     // « Bonne affaire »: same levels as the alerts: delivered price (prudent shipping when unknown) at least alertPct %
     // under the reference and at least alertMin CA$ under it.
     const deal = !a.suspect && a.diff != null && a.diff <= -(s.alertPct ?? 25) && a.ref - dl.total >= (s.alertMin ?? 20);
-    out.push({ l, shop, dl, card, v, rf, missing, mine, ...a, deal });
+    out.push({ l, shop, dl, card, v, rf, missing, mine, ...a, deal, doubt });
   }
   memo = { key, out };
   return out;
@@ -120,7 +120,7 @@ function draw() {
 function row(r) {
   const { l, shop, dl, card, v, rf } = r;
   const name = card ? `${esc(card.name)} <span class="muted">· ${esc(setNames[card.setId] ?? card.setId)} #${esc(card.localId)}</span>` : `${esc(l.n)} <span class="muted">· ${esc(l.sn)} #${esc(l.no)}</span>`;
-  const ver = card ? (v ? esc(v.label) : '<i>version à confirmer</i>') : esc(l.sub);
+  const ver = card ? (v ? esc(v.label) : `<i>version à confirmer${r.doubt ? ' (' + esc(r.doubt) + ')' : ''}</i>`) : esc(l.sub);
   const img = l.i ?? l.im ?? null;
   const since = days(l.d);
   const badges = [

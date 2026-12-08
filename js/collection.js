@@ -4,6 +4,7 @@ import { getState, getCardState, isOwned, isHidden, isVariantHidden, ensureCusto
 import { loadBulba } from './bulba.js';
 import { signature, reverseTwin, battleAcademy, tierOf, setVersionAliases } from './bulba-parse.js';
 import { crossConfirm, buildToCheck, setSetNames } from './resolve.js';
+import { splitFirst } from './version-rules.js';
 
 // Version name dictionary (data/version-aliases.json), needed before any version is read.
 const aliasData = await fetch(new URL('../data/version-aliases.json', import.meta.url)).then(r => r.json()).catch(() => null);
@@ -130,7 +131,8 @@ export function versionsOf(card) {
   const out = ORDER.filter(k => keys.has(k)).map(key => ({ key, label: VARIANTS[key], custom: false }));
   const bulba = new Map((card.bulba ?? []).map(v => [v.sig, v]));
   const tcg = new Map(), wcd = [];
-  for (const t of card.tcg?.versions ?? []) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
+  // A TCGplayer version with 1st Edition and Unlimited prices is two versions (Base Set Shadowless / 1st Edition Shadowless).
+  for (const t of splitFirst(card.tcg?.versions ?? [])) t.sig === 'wcd?' ? wcd.push(t) : tcg.set(t.sig, t);
   const customs = (st?.custom ?? []).map(c => ({ c, sig: c.key.startsWith('b:') ? c.key.slice(2) : signature(c.name) }));
   const sigs = new Set(customs.map(x => x.sig));
   // Exact signature first, else its "Reverse Holo" twin when no one else claims it (see reverseTwin).

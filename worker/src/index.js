@@ -7,7 +7,7 @@
 import { setVersionAliases } from '../../js/bulba-parse.js';
 import { indexCards, matchCard, excluded, gradeOf, versionHints, versionOf, conditionFromTitle, conditionFromApi, assess } from '../../js/listing-match.js';
 import aliases from '../../data/version-aliases.json';
-import { levels, versionSales } from '../../js/alert-levels.js';
+import { levels, versionSales, alertVersion } from '../../js/alert-levels.js';
 
 setVersionAliases(aliases);
 
@@ -102,8 +102,8 @@ function evaluate(it, pokemon, missing) {
   const card = missing.cards[m.id];
   if (!card) return null; // no missing version for this card
   const versions = card.v.map(([key, label, custom, miss, usd, k, typed]) => ({ key, label, custom: !!custom, miss: !!miss, usd, k: k ?? null, typed }));
-  const { v } = versionOf(versionHints(title), versions);
-  if (!v || !v.miss) return null; // "à confirmer", or a version I have
+  const v = alertVersion(versionOf(versionHints(title), versions), versions); // written version, or cheapest plausible (à confirmer)
+  if (!v) return null;
   v.sales = versionSales(v.typed, auctionSales?.get(m.id), v.key, versions); // eBay reference (3 sales or more)
   const rate = missing.settings.rate ?? 1.4;
   const toCad = (x, cur) => x == null ? null : cur === 'USD' ? x * rate : x;

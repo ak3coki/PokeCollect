@@ -113,3 +113,17 @@ export function pickVersion(h, versions) {
 
 // Japanese (and other non-English) listings the old list missed: Japanese set codes and promo numbers.
 export const nonEnglish = title => /\b(?:sv|s|sm)\d{1,2}[a-z]\b|\/\s*(?:s|sv|sm|xy|bw)-?p\b|\bcp\d\b|\bvmax climax\b|\bvstar universe\b|\bshiny treasure\b|\bterastal festival\b|\bpokemon card game\b/i.test(fold(title));
+
+// TCGplayer version with a "1st Edition" price and another one ("Unlimited"): two versions. Base Set "Shadowless" =
+// the Unlimited price of the TCGplayer "Shadowless" product (not Base Set's), "1st Edition Shadowless" = its 1st Edition
+// price. Used where data/tcgcsv versions are read (tools/tcgcsv.mjs writes them split too).
+export function splitFirst(list) {
+  const out = [];
+  for (const t of list ?? []) {
+    const subs = Object.keys(t.subs ?? {}), fi = subs.find(s => /1st/i.test(s)), un = subs.find(s => !/1st/i.test(s));
+    if (!fi || !un || t.sig?.startsWith('first+') || t.sig === 'wcd?') { out.push(t); continue; }
+    const { subs: _, ...rest } = t;
+    out.push({ ...rest, price: t.subs[un], sub: un }, { ...rest, sig: 'first+' + t.sig, name: '1st Edition ' + t.name, price: t.subs[fi], sub: fi });
+  }
+  return out;
+}

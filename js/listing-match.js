@@ -6,7 +6,7 @@
 //          "probable" : Pokémon name + number without set size, or + exact set name, when that is one card only.
 //  Version : nothing special in the title = base version; stamps only when named; reverse only when said.
 //  Price   : TCGplayer price of that version x condition % (not said = LP); see assess().
-import { tokensOf, signature, reverseTwin } from './bulba-parse.js';
+import { readVersion, pickVersion, nonEnglish } from './version-rules.js';
 
 // Titles to drop: lots, fakes, non-English cards, sealed products, accessories, multi-card "pick" listings.
 const EXCLUDE = [
@@ -17,7 +17,8 @@ const EXCLUDE = [
   /\bsleeves?\b|\bbinder\b|\bplaymat\b|\bsticker\b|\bcoin\b|\bpin\b|\bfigure\b|\bplush\b|\bcode card\b|\bonline code\b|\btcg live\b|\bdigital\b/i,
   /\byou pick\b|\bu pick\b|\bpick (?:your|a|one)\b|\bchoose\b|\bselect (?:your|a)\b|\bcomplete (?:your|set)\b/i,
 ];
-export const excluded = title => EXCLUDE.some(re => re.test(title));
+// + Japanese set codes and promo numbers (sv2a, /SV-P…), js/version-rules.js.
+export const excluded = title => EXCLUDE.some(re => re.test(title)) || nonEnglish(title);
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const word = s => new RegExp(`(^|[^\\p{L}\\d])${esc(s)}($|[^\\p{L}\\d])`, 'iu');
@@ -53,18 +54,9 @@ export function gradeOf(title) {
   return /\b(?:PSA|CGC|BGS|Beckett)\b.*\bgraded\b|\bgraded\b.*\b(?:PSA|CGC|BGS)\b/i.test(title) ? 'Gradée' : null;
 }
 
-// Version words: ['reverse'], ['1st'], ['holo'], stamps like ['prerelease'], [] when nothing is said.
-export function versionHints(title) {
-  const t = fold(title);
-  const toks = tokensOf(t).filter(x => !['misprint', 'asia', 'reverse'].includes(x));
-  const out = [...toks];
-  if (/reverse|rev\.? ?holo|\brh\b/i.test(t)) out.push('reverse');
-  if (/1st ed|first ed|\b1st\b/i.test(t)) out.push('1st');
-  else if (/(?<!reverse |rev\.? ?)\bholo\b/i.test(t) && !/non[- ]?holo/i.test(t) && !out.includes('reverse')) out.push('holo');
-  // "Regular", "Non-holo": the normal version, said explicitly.
-  if (/\bregular\b|non[- ]?holo/i.test(t) && !out.includes('reverse') && !out.includes('holo')) out.push('normal');
-  return [...new Set(out)];
-}
+// Version words (js/version-rules.js, strict): ['reverse'], ['1st'], ['holo'], stamps like ['prerelease'], [] when
+// nothing is said, '?<raison>' when hedged or contradictory ("like 1st edition", "shadowless 1st edition unlimited").
+export const versionHints = readVersion;
 
 // Card condition. From eBay's condition descriptor (card game singles: 400010 Near mint or better, 400015 Lightly
 // played (Excellent), 400016 Moderately played (Very good), 400017 Heavily played (Poor)) when the search gives it,
@@ -134,26 +126,10 @@ export function matchCard(title, pokemonName, index) {
   return null;
 }
 
-// Version of a listing among the card's versions, never guessed: { v } when clear, { v: null } = à confirmer.
-// Nothing special in the title = the base version (normal, or holo when the card only exists in holo).
-// "Regular" / "Non-holo" = normal. Reverse only when "reverse" is said. A stamped or special version only when
-// its name is in the title (data/version-aliases.json).
-export function versionOf(h, versions) {
-  const has = k => versions.find(v => v.key === k);
-  const sigOf = v => v.key.startsWith('b:') ? v.key.slice(2) : v.custom ? signature(v.label) : null;
-  const stamps = h.filter(x => !['reverse', '1st', 'holo', 'normal'].includes(x));
-  if (stamps.length) {
-    const sig = [...stamps, ...(h.includes('reverse') ? ['reverse'] : [])].sort().join('+');
-    const v = versions.find(x => sigOf(x) === sig) ?? versions.find(x => sigOf(x) && reverseTwin(sigOf(x)) === sig)
-      ?? versions.find(x => sigOf(x) === stamps.sort().join('+'));
-    return { v: v ?? null };
-  }
-  if (h.includes('1st')) return { v: has('firstEdition') ?? null };
-  if (h.includes('reverse')) return { v: has('reverse') ?? null };
-  if (h.includes('holo')) return { v: has('holo') ?? null };
-  if (h.includes('normal')) return { v: has('normal') ?? null };
-  return { v: has('normal') ?? has('holo') ?? null, base: true };
-}
+// Version of a listing among the card's versions, never guessed (js/version-rules.js): { v } when clear,
+// { v: null, doubt, cands } = à confirmer. Nothing special written = the base version (normal, or holo when the card
+// only exists in holo). A premium version (1st Edition, Shadowless, stamp, pattern, reverse) only when written.
+export const versionOf = pickVersion;
 
 // Comparison of one listing with its reference price.
 //  total: CA$ with shipping; tcg: CA$ TCGplayer price of the version (null = none); cond: 'NM'.. or null;

@@ -13,7 +13,7 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { seal, unseal } from '../js/seal.js';
 import { setVersionAliases } from '../js/bulba-parse.js';
 import { indexCards, matchCard, excluded, gradeOf, versionHints, versionOf, conditionFromTitle } from '../js/listing-match.js';
-import { levels, versionSales } from '../js/alert-levels.js';
+import { levels, versionSales, alertVersion } from '../js/alert-levels.js';
 import { shopList, delivered } from '../js/shops-list.js';
 setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')));
 
@@ -226,8 +226,8 @@ for (const shop of shops) {
           const card = id.c ? missing.cards?.[id.c] : null;
           if (card && (!h0 || !h0[5] || cents < h0[0]) && hv[4] !== cents) {
             const versions = card.v.map(([key, label, custom, miss, usd, k, typed]) => ({ key, label, custom: !!custom, miss: !!miss, usd, k: k ?? null, typed }));
-            const vv = versionOf(id.h, versions).v;
-            if (vv?.miss) {
+            const vv = alertVersion(versionOf(id.h, versions), versions); // written version, or cheapest plausible (à confirmer)
+            if (vv) {
               vv.sales = versionSales(vv.typed, auc.get(id.c), vv.key, versions);
               const dl = delivered(price, shop, SHIP);
               const e = { v: vv, total: dl.total, k: id.k };

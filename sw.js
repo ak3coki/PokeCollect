@@ -1,13 +1,13 @@
 // Service worker: app works offline and images load fast.
 // App files: network first (updates show up right away), cache as offline fallback.
 // Images (cards, artwork): cache first, kept up to MAX_IMAGES.
-const APP_CACHE = 'app-v48';
+const APP_CACHE = 'app-v49';
 const IMG_CACHE = 'img-v1';
 const MAX_IMAGES = 2000;
 const APP_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/store.js', 'js/data.js', 'js/api.js', 'js/ui.js', 'js/collection.js',
-  'js/pokemon-page.js', 'js/backup.js', 'js/dex-parse.js', 'js/dex-page.js', 'js/bulba.js', 'js/bulba-parse.js', 'js/bulba-build.js', 'js/resolve.js', 'js/links.js', 'js/allcards.js', 'js/collection-tab.js', 'js/missing-tab.js', 'js/review-page.js', 'js/value-page.js', 'js/listings-tab.js', 'js/seal.js', 'js/listing-match.js', 'js/alerts.js', 'js/cloud-backup.js', 'js/market-tab.js', 'js/reference.js', 'js/sales.js', 'js/alert-levels.js', 'js/auction-sales.js', 'js/shops-tab.js', 'js/shops-list.js',
+  'js/pokemon-page.js', 'js/backup.js', 'js/dex-parse.js', 'js/dex-page.js', 'js/bulba.js', 'js/bulba-parse.js', 'js/bulba-build.js', 'js/resolve.js', 'js/links.js', 'js/allcards.js', 'js/collection-tab.js', 'js/missing-tab.js', 'js/review-page.js', 'js/value-page.js', 'js/listings-tab.js', 'js/seal.js', 'js/listing-match.js', 'js/alerts.js', 'js/cloud-backup.js', 'js/market-tab.js', 'js/reference.js', 'js/sales.js', 'js/alert-levels.js', 'js/auction-sales.js', 'js/shops-tab.js', 'js/shops-list.js', 'js/version-rules.js',
   'data/pokemon.json', 'data/sets.json', 'data/ptcg-sets.json', 'data/dex-sets.json', 'data/bulba-sets.json', 'data/version-aliases.json', 'data/manual-links.json', 'icons/icon-192.png',
 ];
 const IMG_HOSTS = ['assets.tcgdex.net', 'images.pokemontcg.io', 'raw.githubusercontent.com']; // Limitless images (no CORS) go straight to the browser cache

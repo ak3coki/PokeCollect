@@ -6,7 +6,7 @@ import { getState, getCardState, isOwned, updateSettings, stateRev } from './sto
 import { visibleVersions, tierOfVersion, priceUSD } from './collection.js';
 import { reference, refStatsReady, loadRefStats } from './reference.js';
 loadRefStats();
-import { versionOf, assess } from './listing-match.js';
+import { versionOf, versionHints, assess } from './listing-match.js';
 import { loadAllCards } from './allcards.js';
 import { getPokemon } from './data.js';
 import { getSetNames } from './api.js';
@@ -60,7 +60,8 @@ function rows(byDex, items = file?.items ?? []) {
     const card = byDex[l.d]?.find(c => c.id === l.c);
     if (!card || getCardState(card.id)?.hidden) continue;
     const versions = visibleVersions(card);
-    const { v, base } = versionOf(l.h ?? [], versions);
+    // Version read again from the title (strict rules, js/version-rules.js); stored words for older files.
+    const { v, base, doubt } = versionOf(l.t ? versionHints(l.t) : l.h ?? [], versions);
     if (!shown(card, v, versions)) continue;
     const toCad = x => x == null ? null : l.cur === 'USD' ? x * rate : x;
     const total = toCad(l.p) + (toCad(l.s) ?? 0);
@@ -68,7 +69,7 @@ function rows(byDex, items = file?.items ?? []) {
     const rf = v && !l.g ? reference(card, v, l.k ?? 'LP') : null;
     const tcg = rf ? rf.cad / (coefs[l.k ?? 'LP'] ?? 0.7) : null;
     const a = assess({ total, tcg, cond: l.k, coefs, dealPct: s.dealPct, auction: !!l.a, graded: !!l.g, versionKnown: !!v, maxCAD: getCardState(card.id)?.maxCAD });
-    out.push({ l, card, v, base, total, tcg, rf, ...a,
+    out.push({ l, card, v, base, doubt, total, tcg, rf, ...a,
       tier: tierOfVersion(card, v ?? versions.find(x => !isOwned(card.id, x.key))) });
   }
   return out;
@@ -296,7 +297,7 @@ function row(r, i) {
       ${l.i ? `<img class="li-img" src="${esc(l.i.includes('/') ? l.i : `https://i.ebayimg.com/images/g/${l.i}/s-l225.jpg`)}" alt="" loading="lazy">` : '<div class="li-img"></div>'}
       <div class="li-info">
         <div class="li-card">${esc(card.name)} <span class="muted">· ${esc(setNames[card.setId] ?? card.setId)} #${esc(card.localId)}</span></div>
-        <div class="li-v">${r.v ? esc(r.v.label) + (r.base ? ' <small class="muted">(rien de spécial dans le titre)</small>' : '') : '<i>version à confirmer</i>'}</div>
+        <div class="li-v">${r.v ? esc(r.v.label) + (r.base ? ' <small class="muted">(rien de spécial dans le titre)</small>' : '') : `<i>version à confirmer${r.doubt ? ' (' + esc(r.doubt) + ')' : ''}</i>`}</div>
         <div class="li-title muted small">${esc(l.t)}</div>
         <div class="li-badges">${badges}</div>
         <div class="li-prices">${price}${l.s == null ? ' <small class="muted">+ livraison ?</small>' : l.s ? ` <small class="muted">(dont ${cad(l.s)} livraison)</small>` : ' <small class="muted">livraison gratuite</small>'}</div>

@@ -11,6 +11,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { syncTcgcsv, readGroup, lastUpdated } from './tcgcsv-fetch.mjs';
 import { wantedKeys, addPoint, priceOfRow } from './history.mjs';
 import { normSet, signature, displayName, setVersionAliases, isPromoOrigin, isPromoSet, ownSetStamp } from '../js/bulba-parse.js';
+import { splitFirst } from '../js/version-rules.js';
 setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')));
 
 const force = process.argv.includes('--force');
@@ -211,6 +212,8 @@ for (const dexId of ids) {
       }
     }
   }
+  // 1st Edition and Unlimited prices of one TCGplayer product = two versions (Shadowless / 1st Edition Shadowless).
+  for (const e of Object.values(out)) if (e.versions) e.versions = splitFirst(e.versions);
   const file = { dexId, name, source: 'TCGplayer via tcgcsv.com', updated: new Date(updated.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')).toISOString(), cards: out, toCheck };
   await writeFile(`data/tcgcsv/${dexId}.json`, JSON.stringify(file));
   const nv = Object.values(out).reduce((n, e) => n + e.versions.length, 0);

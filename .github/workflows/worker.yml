@@ -5,7 +5,7 @@ name: Deploy Worker
 on:
   push:
     branches: [main]
-    paths: ['worker/**', 'js/listing-match.js', 'js/alert-levels.js', 'js/bulba-parse.js', 'data/version-aliases.json', '.github/workflows/worker.yml']
+    paths: ['worker/**', 'js/listing-match.js', 'js/alert-levels.js', 'js/bulba-parse.js', 'js/version-rules.js', 'tests/**', 'data/version-aliases.json', '.github/workflows/worker.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Version reading tests (js/version-rules.js): no deployment if one fails.
+      - name: Version tests
+        run: node --test tests/*.test.mjs
       - name: Check Cloudflare secrets
         id: check
         run: |
