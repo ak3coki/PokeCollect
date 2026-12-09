@@ -22,7 +22,7 @@ const json = (f, d) => readFile(f, 'utf8').then(JSON.parse).catch(() => d);
 let missing = null;
 if (KV) {
   try {
-    missing = JSON.parse(execFileSync('npx', ['-y', 'wrangler@4', 'kv', 'key', 'get', 'missing', '--namespace-id', KV, '--remote'],
+    missing = JSON.parse(execFileSync('npx', ['-y', 'wrangler@4.172.1', 'kv', 'key', 'get', 'missing', '--namespace-id', KV, '--remote'],
       { cwd: 'worker', encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 50e6 }) || 'null');
   } catch { missing = null; }
 }

@@ -567,3 +567,36 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .se-shop.on { border-color: var(--accent); }
 .se-sellerbtn { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 0 0 4px; }
 .se-seller { margin-top: 8px; }
+
+/* Acheter: sub tabs in the top bar */
+.topbar { flex-wrap: wrap; }
+.subnav { flex: 0 0 100%; display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; margin-top: 8px; }
+.subnav::-webkit-scrollbar { display: none; }
+.subnav[hidden] { display: none; }
+.subnav a { position: relative; flex: 0 0 auto; padding: 6px 11px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; font-size: 13.5px; }
+.subnav a.on { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+.sub-badge { top: -6px; left: auto; right: -4px; }
+.legend { margin-left: auto; flex: 0 0 auto; }
+.legend summary { list-style: none; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-weight: 700; cursor: pointer; }
+.legend summary::-webkit-details-marker { display: none; }
+.legend-box { position: absolute; right: 12px; left: 12px; margin-top: 8px; background: var(--surface); border: 1px solid var(--surface-2); border-radius: 14px; padding: 4px 14px; font-size: 13px; z-index: 50; }
+/* One main action, the rest under ⋯ */
+.buy-link.primary, .btn-small.primary { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+.more { display: inline-block; position: relative; }
+.more > summary { list-style: none; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); cursor: pointer; font-size: 13px; }
+.more > summary::-webkit-details-marker { display: none; }
+.more[open] > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+/* Filters folded, one-line summary */
+.fold { background: var(--surface); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.fold > summary { cursor: pointer; font-size: 14px; }
+.fold > summary .muted { font-size: 12.5px; }
+.fold[open] > summary { margin-bottom: 8px; }
+/* Réglages groups */
+.set-group { margin-bottom: 12px; }
+.set-group > summary { font-size: 17px; font-weight: 700; padding: 12px 4px; cursor: pointer; }
+/* Accueil */
+.home-block { background: var(--surface); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.home-block h2 { font-size: 16px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.home-block h2 a { font-size: 13px; font-weight: 500; color: var(--accent); text-decoration: none; }
+.home-line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--surface-2); color: var(--text); text-decoration: none; font-size: 14px; }
+.home-line:first-of-type { border-top: 0; }

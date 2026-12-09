@@ -31,8 +31,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Get current data (data branch)
@@ -42,8 +42,8 @@ jobs:
       - name: Cards and shop list synced by the app (Worker storage, not printed)
         working-directory: worker
         run: |
-          ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
-          npx -y wrangler@4 kv key get missing --namespace-id "$ID" --remote > /tmp/missing.json 2>/dev/null || echo '{}' > /tmp/missing.json
+          ID=$(npx -y wrangler@4.172.1 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          npx -y wrangler@4.172.1 kv key get missing --namespace-id "$ID" --remote > /tmp/missing.json 2>/dev/null || echo '{}' > /tmp/missing.json
       - name: Read the shops
         env:
           EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
@@ -69,8 +69,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Get current data (data branch)
@@ -92,11 +92,11 @@ jobs:
         run: |
           F=../_shops/tools/.cache/shop-alerts.json
           [ -s "$F" ] && [ "$(cat "$F")" != "[]" ] || { echo "Pas d'alerte boutique."; exit 0; }
-          ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          ID=$(npx -y wrangler@4.172.1 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
           # Alerts not yet sent by the Worker are kept (merged).
-          npx -y wrangler@4 kv key get shop-alerts --namespace-id "$ID" --remote > /tmp/old.json 2>/dev/null || echo '[]' > /tmp/old.json
+          npx -y wrangler@4.172.1 kv key get shop-alerts --namespace-id "$ID" --remote > /tmp/old.json 2>/dev/null || echo '[]' > /tmp/old.json
           node -e "const fs=require('fs');let o=[];try{o=JSON.parse(fs.readFileSync('/tmp/old.json','utf8'))}catch{};if(!Array.isArray(o))o=[];fs.writeFileSync(process.argv[1],JSON.stringify([...o,...JSON.parse(fs.readFileSync(process.argv[1],'utf8'))].slice(-40)))" "$F"; rm -f /tmp/old.json
-          npx -y wrangler@4 kv key put shop-alerts --path "$F" --namespace-id "$ID" --remote > /dev/null && echo "Alertes boutique déposées pour le Worker."
+          npx -y wrangler@4.172.1 kv key put shop-alerts --path "$F" --namespace-id "$ID" --remote > /dev/null && echo "Alertes boutique déposées pour le Worker."
   deploy:
     needs: publish
     uses: ./.github/workflows/pages.yml

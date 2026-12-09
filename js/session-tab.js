@@ -7,7 +7,7 @@ import { visibleVersions } from './collection.js';
 import { loadAllCards, listMembers } from './allcards.js';
 import { getPokemon, ERAS } from './data.js';
 import { getSetNames } from './api.js';
-import { app, setHeader, esc, cardImg } from './ui.js';
+import { app, setHeader, esc, cardImg, fold } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
 import { searchNumber, ebayQuery, tcgMassUrls, ebaySellerUrl } from './links.js';
 import { reference, loadRefStats } from './reference.js';
@@ -42,6 +42,8 @@ const extra = new Map(); // card|key -> { listings, offers, open }
 let byVersion = null, shopFilter = '', byListing = null, sellerFilter = ''; // shop offers by "cardId|versionKey" (sure version only), shop shown alone
 
 const keep = () => updateSettings({ sessionLast: f });
+// From Accueil: these filters (the link then opens #/missing/session).
+export function openSession(filters) { f = { ...blank(), ...filters }; keep(); }
 
 // Series key in data/history/ (as js/value-page.js).
 const seriesKey = (card, v) => !v.custom ? card.tcg?.ref?.[v.key] ?? null : v.tcg?.p && v.tcg?.sub ? `${v.tcg.p}|${v.tcg.sub}` : null;
@@ -97,7 +99,7 @@ function collect() {
 
 export function renderSession() {
   const t = ++token;
-  setHeader('Session shopping', true);
+  setHeader('Session shopping', false);
   app.innerHTML = '<div id="se-top"></div><div id="se-body"><p class="empty">Chargement des cartes…</p></div>';
   getSetNames().then(n => { setNames = n; }).catch(() => {});
   loadRefStats().then(() => { if (t === token && data) drawBody(); });
@@ -120,11 +122,11 @@ function drawTop() {
   const eras = ERAS.filter(e => data.ids.some(id => (data.byDex[id] ?? []).some(c => c.era === e)));
   const lists = getState().lists, saved = getState().settings.shopSessions ?? [], o = opts();
   top.innerHTML = `
-    <div class="filter-row"><a class="btn-small" href="#/missing">← Manquantes</a></div>
     <p class="muted small">Sessions</p>
     <div class="chips">${PRESETS.map((p, i) => chip('preset', i, p.name, false)).join('')}
       ${saved.map((p, i) => `${chip('saved', i, '★ ' + p.name, false)}<button class="chip" data-unsave="${i}" aria-label="Supprimer">✕</button>`).join('')}
       <button class="chip" id="se-save">＋ Enregistrer</button><button class="chip" id="se-reset">Tout effacer</button></div>
+    ${fold('se-fold', `Filtres <span class="muted">· ${esc(summary())} ✎</span>`, `
     <p class="muted small">Ère</p>
     <div class="chips">${eras.map(e => chip('era', e, eraLabel(e), f.eras.includes(e))).join('')}</div>
     <p class="muted small">Version</p>
@@ -147,7 +149,16 @@ function drawTop() {
     <div class="seg wide-seg">${[['sleepers', 'Sleepers'], ['price', 'Prix ↑'], ['pokemon', 'Pokémon']].map(([v, l]) => `<button data-sort="${v}" class="${f.sort === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     <p class="muted small">Recherche eBay</p>
     <div class="chips">${chip('favonly', 1, '⭐ Seulement chez mes vendeurs favoris', f.favOnly)}</div>
-    <div class="chips">${chip('opt', 'canada', 'Canada seulement', o.canada)}${chip('opt', 'bin', 'Achat immédiat', o.bin)}${chip('opt', 'sold', 'Vendus', o.sold)}</div>`;
+    <div class="chips">${chip('opt', 'canada', 'Canada seulement', o.canada)}${chip('opt', 'bin', 'Achat immédiat', o.bin)}${chip('opt', 'sold', 'Vendus', o.sold)}</div>`)}`;
+}
+
+// One line: "SM · Reverse · ≤ 40 $ · Sleepers" (also on Accueil).
+export function summary() {
+  const lists = getState().lists;
+  const who = f.who.startsWith('l:') ? lists.find(l => l.id === f.who.slice(2))?.name : f.who.startsWith('p:') ? pokeName(Number(f.who.slice(2))) : '';
+  return [f.eras.map(eraLabel).join('/'), f.types.map(t => TYPES.find(x => x[0] === t)?.[1]).join('/'), who, f.word,
+    f.min != null ? `≥ ${f.min} $` : '', f.max != null ? `≤ ${f.max} $` : '', f.trend !== 'all' ? TRENDS.find(x => x[0] === f.trend)[1].toLowerCase() : '',
+    f.favOnly ? '⭐ favoris' : '', { sleepers: 'Sleepers', price: 'prix ↑', pokemon: 'par Pokémon' }[f.sort]].filter(Boolean).join(' · ') || 'tout';
 }
 
 const maxLen = () => getState().settings.ebayMaxLen ?? 100;
@@ -255,10 +266,11 @@ function row(x, isSeen) {
       ${shopFilter ? (r => r ? `<a class="small" href="${esc(r.shop.url)}/products/${esc(r.l.u)}" target="_blank" rel="noopener">🏪 ${esc(r.shop.name)} : <b>${cad(r.l.p)}</b> ${esc(r.l.k ?? '')}</a><br>` : '')(offerAt(x, shopFilter)) : ''}
       <span class="small ${x.trend == null ? 'muted' : x.trend >= 0 ? 'up' : 'down'}">${trendText(x.trend)}</span>
       <div class="buy-links">
-        <a class="buy-link" href="${esc(sessionUrl(q, { ...o, sold: false }))}" target="_blank" rel="noopener">eBay en vente</a>
-        <a class="buy-link" href="${esc(sessionUrl(q, { ...o, sold: true }))}" target="_blank" rel="noopener">eBay vendus</a>
+        <a class="buy-link primary" href="${esc(sessionUrl(q, { ...o, sold: false }))}" target="_blank" rel="noopener">eBay en vente</a>
         <button class="buy-link" data-shops="${esc(x.key)}">🏪 Boutiques</button>
         <label class="small"><input type="checkbox" data-seen="${esc(x.key)}" ${isSeen ? 'checked' : ''}> vue</label>
+        <details class="more"><summary>⋯</summary><div><a class="buy-link" href="${esc(sessionUrl(q, { ...o, sold: true }))}" target="_blank" rel="noopener">eBay vendus</a>
+          <button class="buy-link" data-open="${esc(x.key)}">Fiche de la carte</button></div></details>
       </div>
       <div class="se-extra" id="se-x-${esc(x.key)}">${extraHtml(e)}</div>
     </div></div>`;
@@ -348,7 +360,7 @@ function bind() {
     if (id === 'se-min' || id === 'se-max') { const v = parseFloat(e.target.value); f[id === 'se-min' ? 'min' : 'max'] = Number.isFinite(v) ? v : null; }
     else if (id === 'se-word') f.word = e.target.value;
     else return;
-    clearTimeout(timer); timer = setTimeout(() => { keep(); shown = 60; drawBody(); }, 300);
+    clearTimeout(timer); timer = setTimeout(() => { keep(); shown = 60; drawBody(); const s = document.querySelector('#se-fold > summary .muted'); if (s) s.textContent = `· ${summary()} ✎`; }, 300);
   };
-  app.onchange = e => { if (e.target.id === 'se-who') { f.who = e.target.value; keep(); shown = 60; drawBody(); } };
+  app.onchange = e => { if (e.target.id === 'se-who') { f.who = e.target.value; keep(); shown = 60; drawTop(); drawBody(); } };
 }

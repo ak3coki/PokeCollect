@@ -21,8 +21,8 @@ jobs:
         run: |
           IFS=',' read -ra S <<< "$SELLERS"
           for s in "${S[@]}"; do s=$(echo "$s" | tr -d ' @'); [ -n "$s" ] && echo "::add-mask::$s" && echo "::add-mask::${s,,}"; done
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Get current data (data branch)
@@ -32,9 +32,9 @@ jobs:
       - name: Cards synced by the app, seller searches of the day (Worker storage, not printed)
         working-directory: worker
         run: |
-          ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
-          npx -y wrangler@4 kv key get missing --namespace-id "$ID" --remote > /tmp/missing.json 2>/dev/null
-          npx -y wrangler@4 kv key get seller --namespace-id "$ID" --remote 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const x=JSON.parse(s),d=new Date().toISOString().slice(0,10);console.log('Recherches vendeur aujourd’hui : '+(x.n?.[d]??0)+' / 40, appels '+(x[d]??0))}catch{console.log('Compteur vendeur : vide')}})"
+          ID=$(npx -y wrangler@4.172.1 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          npx -y wrangler@4.172.1 kv key get missing --namespace-id "$ID" --remote > /tmp/missing.json 2>/dev/null
+          npx -y wrangler@4.172.1 kv key get seller --namespace-id "$ID" --remote 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const x=JSON.parse(s),d=new Date().toISOString().slice(0,10);console.log('Recherches vendeur aujourd’hui : '+(x.n?.[d]??0)+' / 40, appels '+(x[d]??0))}catch{console.log('Compteur vendeur : vide')}})"
       - name: Diagnostic
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}

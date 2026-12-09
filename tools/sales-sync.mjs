@@ -9,7 +9,7 @@ import { seal, unseal } from '../js/seal.js';
 
 const OUT = 'data/sales.bin', PASS = process.env.EBAY_DATA_KEY, KV = process.env.KV_ID;
 if (!PASS || !KV) { console.log('Secret EBAY_DATA_KEY ou stockage du Worker absent : rien à faire.'); process.exit(0); }
-const wrangler = (...a) => execFileSync('npx', ['-y', 'wrangler@4', 'kv', ...a, '--namespace-id', KV, '--remote'],
+const wrangler = (...a) => execFileSync('npx', ['-y', 'wrangler@4.172.1', 'kv', ...a, '--namespace-id', KV, '--remote'],
   { cwd: 'worker', encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 50e6 });
 
 try {

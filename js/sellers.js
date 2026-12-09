@@ -9,7 +9,7 @@ import { reference, loadRefStats } from './reference.js';
 import { versionOf, versionHints } from './listing-match.js';
 import { loadAllCards } from './allcards.js';
 import { app, setHeader, esc } from './ui.js';
-import { unseal } from './seal.js';
+import { seal, unseal } from './seal.js';
 import { sellerSearch, syncAlerts, alertsReady } from './alerts.js';
 import { getListingsPass } from './listings-tab.js';
 import { summarize, rank, newAgg, addListing } from './seller-stats.js';
@@ -25,7 +25,19 @@ function ebayLinks(id) {
 }
 loadRefStats();
 
-const MANUAL_KEY = 'pokecollect:seller-manual';
+const MANUAL_KEY = 'pokecollect:seller-manual2'; // encrypted with the listings password (base64)
+let manual = {};
+const b64 = u8 => { let t = ''; for (const c of u8) t += String.fromCharCode(c); return btoa(t); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function loadManual(pass) {
+  try { localStorage.removeItem('pokecollect:seller-manual'); } catch { /* older clear copy */ }
+  const t = (() => { try { return localStorage.getItem(MANUAL_KEY); } catch { return null; } })();
+  manual = t && pass ? await unseal(unb64(t), pass).catch(() => ({})) : {};
+}
+async function saveManual() {
+  const pass = getListingsPass();
+  if (pass) try { localStorage.setItem(MANUAL_KEY, b64(await seal(manual, pass))); } catch { /* private mode */ }
+}
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
 const pct = v => v == null ? '–' : Math.round(v) + ' %';
@@ -38,9 +50,10 @@ export const isFavSeller = id => favSellers().includes(id);
 export function loadSellers() {
   if (file) return Promise.resolve(file);
   loading ??= (async () => {
+    const pass = getListingsPass();
+    await loadManual(pass);
     const sealed = await fetch('data/sellers.bin', { cache: 'no-cache' }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     if (!sealed) return { days: {}, status: 'none' };
-    const pass = getListingsPass();
     if (!pass) return { days: {}, status: 'nopass' };
     try { return { ...(await unseal(sealed, pass)), status: 'ok' }; } catch { return { days: {}, status: 'bad' }; }
   })().then(d => { file = d; loading = null; return d; });
@@ -56,7 +69,6 @@ function setFav(id, on) {
 // All sellers of the file + manual ones, with their indicators.
 function allStats() {
   const ids = new Set(Object.values(file?.days ?? {}).flatMap(m => Object.keys(m)));
-  const manual = read(MANUAL_KEY, {});
   const out = new Map();
   for (const id of ids) { const s = summarize(file.days, id); if (s) out.set(id, s); }
   for (const [id, x] of Object.entries(manual)) if (!out.has(id)) {
@@ -81,15 +93,15 @@ function card(s) {
     <div><b>${esc(s.id)}</b> ${s.good ? '<span class="tag li-deal">✅ Bon vendeur</span>' : ''} ${s.manual ? '<span class="tag li-cond">ajouté à la main · tes cartes seulement</span>' : ''}</div>
     ${lines.map(l => `<div class="small">${l}</div>`).join('')}
     <div class="buy-links" style="margin-top:6px">
+      <a class="buy-link primary" href="#/listings/@${encodeURIComponent(s.id)}">Mes manquantes chez lui</a>
       <button class="buy-link" data-fav="${esc(s.id)}">${fav ? '★ Favori' : '☆ Favori'}</button>
-      <a class="buy-link" href="#/listings/@${encodeURIComponent(s.id)}">Mes manquantes chez lui</a>
-      ${ebayLinks(s.id)}
+      <details class="more"><summary>⋯</summary><div>${ebayLinks(s.id)}</div></details>
     </div></div>`;
 }
 
 export function renderSellers() {
   const t = ++token;
-  setHeader('Vendeurs', true);
+  setHeader('Vendeurs eBay', false);
   app.innerHTML = '<div id="sl-body"><p class="empty">Chargement…</p></div>';
   loadSellers().then(() => { if (t === token) draw(); });
   bind();
@@ -99,8 +111,7 @@ function draw() {
   const body = document.getElementById('sl-body');
   if (!body) return;
   const st = getState().settings;
-  const head = `<div class="filter-row"><a class="btn-small" href="#/listings">← Annonces eBay</a><a class="btn-small" href="#/shops">🏪 Boutiques</a></div>
-    <label class="small"><input type="checkbox" id="sl-alert" ${st.favAlert ? 'checked' : ''}> Alerte « ⭐ Vendeur favori » : nouvelle annonce d’un favori sur une de mes manquantes, au prix de référence ou moins (sans son)</label>
+  const head = `    <label class="small"><input type="checkbox" id="sl-alert" ${st.favAlert ? 'checked' : ''}> Alerte « ⭐ Vendeur favori » : nouvelle annonce d’un favori sur une de mes manquantes, au prix de référence ou moins (sans son)</label>
     <form id="sl-add" class="filter-row"><input id="sl-id" type="text" placeholder="Identifiant ou lien ebay.ca/usr/…" autocapitalize="off" autocorrect="off">
       <button class="btn-small" ${busy ? 'disabled' : ''}>${busy ? 'Recherche…' : 'Ajouter'}</button></form>${msg ? `<p class="small">${esc(msg)}</p>` : ''}`;
   if (file.status === 'nopass') { body.innerHTML = head + '<p class="empty">Entre le mot de passe des annonces dans Réglages.</p>'; return; }
@@ -138,7 +149,7 @@ async function addManual(id) {
         era: c.era ?? null, type: v ? ({ normal: 'normale', holo: 'holo', reverse: 'reverse', firstEdition: '1st Edition' }[v.key] ?? 'autre') : null });
     }
     a.n = d.read ?? d.items.length;
-    write(MANUAL_KEY, { ...read(MANUAL_KEY, {}), [id]: { at: new Date().toISOString(), agg: a } });
+    manual[id] = { at: new Date().toISOString(), agg: a }; await saveManual();
     if (!isFavSeller(id)) setFav(id, true);
     msg = `${id} : ${d.read ?? 0} annonces lues, ${a.s} de tes cartes.${d.warn ? ' ' + d.warn : ''}`;
   } catch (err) { msg = err.message; }

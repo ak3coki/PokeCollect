@@ -5,7 +5,7 @@ import { visibleVersions, tierOfVersion, priceUSD } from './collection.js';
 import { loadAllCards, genOf } from './allcards.js';
 import { getPokemon } from './data.js';
 import { getSetNames, imageUrls } from './api.js';
-import { app, setHeader, esc, money, toDisplay, cardImg, artwork } from './ui.js';
+import { app, setHeader, esc, money, toDisplay, cardImg, artwork, fold } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
 import { searchNumber, groupedQueries, ebayUrl, isDistinctive, lengthTestQuery, sellerNameQueries, ebaySellerUrl, tcgMassUrls } from './links.js';
 import { alertsReady } from './alerts.js';
@@ -36,8 +36,9 @@ function drawTop() {
   const { currency } = getState().settings;
   const seg = (name, value, options) => `<div class="seg wide-seg">${options.map(([v, l]) =>
     `<button data-${name}="${v}" class="${String(value) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  document.getElementById('mi-top').innerHTML = `
-    <div class="filter-row"><a class="btn-small" href="#/missing/session">🛒 Session shopping</a></div>
+  const sum = [{ icons: 'Icônes', list: 'Liste' }[opt('missingView', 'icons')], { pokemon: 'par Pokémon', price: 'prix ↑', set: 'par set' }[opt('missingSort', 'pokemon')],
+    { all: '', core: 'Cœur', rare: 'Rare' }[filters.tier], filters.maxPrice != null ? `≤ ${filters.maxPrice} ${currency}` : '', filters.gen ? `Gen ${filters.gen}` : ''].filter(Boolean).join(' · ');
+  document.getElementById('mi-top').innerHTML = fold('mi-fold', `Affichage et filtres <span class="muted">· ${esc(sum)} ✎</span>`, `
     <div class="filter-row">${seg('view', opt('missingView', 'icons'), [['icons', 'Icônes'], ['list', 'Liste']])}</div>
     <div class="filter-row">${seg('sort', opt('missingSort', 'pokemon'), [['pokemon', 'Pokémon'], ['price', 'Prix ↑'], ['set', 'Set']])}</div>
     <div class="filter-row">${seg('tier', filters.tier, [['all', 'Tout'], ['core', 'Cœur'], ['rare', 'Rare']])}</div>
@@ -49,7 +50,7 @@ function drawTop() {
         <option value="0">Toutes les générations</option>
         ${gens.map(g => `<option value="${g}" ${filters.gen === g ? 'selected' : ''}>Gen ${g}</option>`).join('')}
       </select>
-    </div>`;
+    </div>`);
 }
 
 // Missing versions (each card once, under the first Pokémon of my lists that has it).
@@ -256,7 +257,8 @@ function bind() {
     drawBody();
   };
   app.onchange = e => {
-    if (e.target.id === 'mi-gen') { filters.gen = Number(e.target.value); drawBody(); }
+    if (e.target.id === 'mi-gen') { filters.gen = Number(e.target.value); drawTop(); drawBody(); }
+    if (e.target.id === 'mi-max') drawTop();
   };
   app.onsubmit = e => {
     if (e.target.id !== 'mi-seller-form') return;

@@ -14,7 +14,7 @@ setVersionAliases(JSON.parse(await readFile('data/version-aliases.json', 'utf8')
 
 const PASS = process.env.EBAY_DATA_KEY, KV = process.env.KV_ID, MAX = 10;
 if (!PASS || !KV) { console.log('Secret EBAY_DATA_KEY ou stockage du Worker absent : rien à faire.'); process.exit(0); }
-const wrangler = (...a) => execFileSync('npx', ['-y', 'wrangler@4', 'kv', ...a, '--namespace-id', KV, '--remote'],
+const wrangler = (...a) => execFileSync('npx', ['-y', 'wrangler@4.172.1', 'kv', ...a, '--namespace-id', KV, '--remote'],
   { cwd: 'worker', encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 50e6 });
 const kv = (k, d) => { try { return JSON.parse(wrangler('key', 'get', k) || 'null') ?? d; } catch { return d; } };
 

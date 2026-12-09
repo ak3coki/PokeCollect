@@ -18,8 +18,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       # Version reading tests (js/version-rules.js): no deployment if one fails.
@@ -33,9 +33,9 @@ jobs:
         if: steps.check.outputs.go == 'yes'
         working-directory: worker
         run: |
-          ID=$(npx -y wrangler@4 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
+          ID=$(npx -y wrangler@4.172.1 kv namespace list | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')})")
           if [ -z "$ID" ]; then
-            npx -y wrangler@4 kv namespace create pokecollect-state > /tmp/kv.txt
+            npx -y wrangler@4.172.1 kv namespace create pokecollect-state > /tmp/kv.txt
             ID=$(grep -oE '[0-9a-f]{32}' /tmp/kv.txt | head -1)
           fi
           [ -n "$ID" ] || { echo "KV id not found"; exit 1; }
@@ -44,7 +44,7 @@ jobs:
         if: steps.check.outputs.go == 'yes'
         working-directory: worker
         # The workers.dev address contains the account's subdomain: kept out of the public log.
-        run: set -o pipefail; npx -y wrangler@4 deploy 2>&1 | sed -E 's#https://[^ ]*workers\.dev#(adresse masquée)#g; s#[a-z0-9-]+\.workers\.dev#(adresse masquée)#g'
+        run: set -o pipefail; npx -y wrangler@4.172.1 deploy 2>&1 | sed -E 's#https://[^ ]*workers\.dev#(adresse masquée)#g; s#[a-z0-9-]+\.workers\.dev#(adresse masquée)#g'
       - name: Secrets
         if: steps.check.outputs.go == 'yes'
         working-directory: worker
@@ -56,5 +56,5 @@ jobs:
           GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
         run: |
           node -e "const k=['EBAY_CLIENT_ID','EBAY_CLIENT_SECRET','ALERT_CODE','NTFY_TOPIC','GH_DISPATCH_TOKEN'];const o={};for(const n of k)if(process.env[n])o[n]=process.env[n];require('fs').writeFileSync('/tmp/s.json',JSON.stringify(o));console.log('Secrets copied: '+Object.keys(o).join(', '))"
-          npx -y wrangler@4 secret bulk /tmp/s.json > /dev/null
+          npx -y wrangler@4.172.1 secret bulk /tmp/s.json > /dev/null
           rm -f /tmp/s.json

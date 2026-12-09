@@ -92,10 +92,17 @@ export async function shopOffersByVersion(allCards) {
   return out;
 }
 
+// Accueil: shop offers of my missing versions marked « Bonne affaire », biggest gap first.
+export async function shopDeals(allCards) {
+  await loadShops();
+  if (!data) data = allCards;
+  return rows().filter(r => r.deal && r.missing).sort((a, b) => a.diff - b.diff);
+}
+
 export function renderShops(arg) {
   const t = ++token;
   if (arg === 'manage') { renderManage(); return; }
-  setHeader('Boutiques', true);
+  setHeader('Boutiques', false);
   app.innerHTML = '<div id="sh-top"></div><div id="sh-body"><p class="empty">Chargement des boutiques…</p></div>';
   getSetNames().then(n => { setNames = n; if (t === token && data) draw(); }).catch(() => {});
   loadShops().then(() => {
@@ -117,7 +124,7 @@ function draw() {
   if (!top || !body) return;
   const seg = (f, opts) => `<div class="seg">${opts.map(([v, label]) => `<button class="${String(filters[f]) === String(v) ? 'on' : ''}" data-f="${f}" data-v="${v}">${label}</button>`).join('')}</div>`;
   const list0 = shops().filter(s => s.on);
-  top.innerHTML = `<div class="filter-row"><a class="btn-small" href="#/listings">← Annonces eBay</a><a class="btn-small" href="#/shops/manage">Gérer les boutiques</a></div>
+  top.innerHTML = `<div class="filter-row"><a class="btn-small" href="#/shops/manage">⚙︎ Gérer les boutiques</a></div>
     <p class="muted small">${file?.updated ? `Lu le ${new Date(file.updated).toLocaleDateString('fr-CA')} · ` : ''}${list0.length} boutiques en ligne au Canada · prix livré (port compris, 0 $ en retrait). Aucun achat automatique.</p>
     <div class="filter-row">${seg('scope', [['missing', 'Mes manquantes'], ['lists', 'Mes listes'], ['all', 'Toutes ≥ 5 $']])}</div>
     <div class="filter-row"><span class="small">Écart min.</span>${seg('gap', [[0, 'Tout'], [20, '−20 %'], [30, '−30 %'], [50, '−50 %']])}
@@ -164,7 +171,7 @@ function row(r) {
       <div class="li-prices"><b>${cad(dl.total)}</b>${ship}</div>
       <div class="li-ref small">${ref}</div>
       <div class="li-meta small">🏪 ${esc(shop.name)} · ${l.nw ? 'nouveau' : since > 0 ? 'prix inchangé depuis ' + since + ' j' : 'prix changé aujourd’hui'}${l.at ? ' · ' + ago(l.at) : ''}</div></div></a>
-    ${card ? `<div class="li-actions"><button class="btn-small" data-card="${esc(card.id)}">Fiche</button></div>` : ''}</div>`;
+    <div class="li-actions"><a class="btn-small primary" href="${esc(shop.url)}/products/${esc(l.u)}" target="_blank" rel="noopener">Voir en boutique</a>${card ? `<button class="btn-small" data-card="${esc(card.id)}">Fiche</button>` : ''}</div></div>`;
 }
 
 // ---- my shop list ----

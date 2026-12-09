@@ -515,6 +515,10 @@ export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') ?? '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(origin) });
+    if (env.LIMIT) {
+      const { success } = await env.LIMIT.limit({ key: req.headers.get('CF-Connecting-IP') ?? 'inconnu' }).catch(() => ({ success: true }));
+      if (!success) return json({ error: 'Trop de requêtes : réessaie dans une minute.' }, 429, origin);
+    }
     if (!sameCode(req.headers.get('X-Alert-Code') ?? '', env.ALERT_CODE)) return json({ error: 'Code incorrect.' }, 401, origin);
     const path = new URL(req.url).pathname;
     try {

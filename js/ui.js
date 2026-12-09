@@ -72,3 +72,12 @@ document.addEventListener('load', e => {
   if (img.matches?.('img.card-img') && img.src.includes('images.pokemontcg.io')
     && img.naturalWidth === 640 && img.naturalHeight === 892) nextImage(img);
 }, true);
+
+// Folded block (filters…): one-line summary, open state kept while the app is open.
+const openFolds = new Set();
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (d.classList?.contains('fold') && d.id) d.open ? openFolds.add(d.id) : openFolds.delete(d.id);
+}, true);
+export const fold = (id, summary, inner) =>
+  `<details class="fold" id="${id}" ${openFolds.has(id) ? 'open' : ''}><summary>${summary}</summary>${inner}</details>`;

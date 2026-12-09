@@ -19,13 +19,13 @@ jobs:
     environment:
       name: github-pages
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       # Version reading tests (js/version-rules.js): no deployment if one fails.
       - name: Version tests
         run: node --test tests/*.test.mjs
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: data
           path: _data

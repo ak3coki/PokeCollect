@@ -28,8 +28,8 @@ jobs:
     outputs:
       skip: ${{ steps.search.outputs.skip }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Get current data (data branch)
@@ -52,7 +52,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           EBAY_DATA_KEY: ${{ secrets.EBAY_DATA_KEY }}
         run: |
-          export KV_ID=$(cd worker && npx -y wrangler@4 kv namespace list 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')}catch{console.log('')}})")
+          export KV_ID=$(cd worker && npx -y wrangler@4.172.1 kv namespace list 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')}catch{console.log('')}})")
           node tools/sales-sync.mjs || echo "::warning::Ventes d'enchères non mises à jour."
           node tools/late-alerts.mjs || echo "::warning::Annonces trouvées en retard non vérifiées."
           node tools/sellers.mjs || echo "::warning::Vendeurs non mis à jour."

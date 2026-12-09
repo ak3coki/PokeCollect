@@ -15,6 +15,7 @@ import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
 import { renderSession } from './session-tab.js';
 import { renderSellers } from './sellers.js';
+import { renderToday } from './home-tab.js';
 import { renderMarket } from './market-tab.js';
 import './auction-sales.js';
 import { renderShops } from './shops-tab.js';
@@ -142,6 +143,28 @@ function updateHomeProgress() {
 
 // ---------- Settings ----------
 const unmatchedCount = () => new Set(getState().dex.unmatched.map(r => r.id)).size;
+
+// Réglages in 4 folded groups (sections moved as they are: their handlers stay attached).
+const SETTING_GROUPS = [
+  ['🔔 Alertes et annonces', ['Annonces eBay', 'Alertes et vendeur']],
+  ['💲 Prix et états', ['Prix', 'Valeur selon l’état']],
+  ['🗂 Affichage', ['Progression', 'Classeur', 'Périmètre du master set']],
+  ['💾 Données', ['Dex', 'Sauvegarde']],
+];
+const settingsOpen = new Set();
+function groupSettings() {
+  const sections = [...app.querySelectorAll(':scope > section')];
+  const byTitle = new Map(sections.map(sec => [sec.querySelector('h2')?.textContent.trim(), sec]));
+  for (const [title, names] of SETTING_GROUPS) {
+    const d = document.createElement('details');
+    d.className = 'set-group'; d.open = settingsOpen.has(title);
+    d.addEventListener('toggle', () => d.open ? settingsOpen.add(title) : settingsOpen.delete(title));
+    d.innerHTML = `<summary>${title}</summary>`;
+    for (const n of names) { const sec = byTitle.get(n); if (sec) { d.appendChild(sec); byTitle.delete(n); } }
+    app.appendChild(d);
+  }
+  for (const sec of byTitle.values()) app.appendChild(sec); // anything not grouped stays at the end
+}
 
 function renderSettings() {
   setHeader('Réglages', false);
@@ -275,6 +298,7 @@ function renderSettings() {
       </div>
       <div id="bk-list"></div>
     </section>`;
+  groupSettings();
   isPersisted().then(ok => {
     const el = document.getElementById('persist');
     if (el) el.textContent = ok ? 'Stockage protégé : le navigateur ne l’effacera pas automatiquement.'
@@ -526,16 +550,31 @@ function renderListEditor(id) {
 // ---------- Tabs (bottom bar) ----------
 // Collection, Manquantes, Annonces, Listes, Réglages. Other pages (Pokémon, list editor, Dex import) stay under the tab
 // they were opened from. The last tab is reopened at launch.
-const TABS = ['collection', 'missing', 'listings', 'market', 'lists', 'settings'];
+const TABS = ['home', 'lists', 'collection', 'buy', 'market', 'settings'];
+// Acheter: Manquantes, Session, eBay, Boutiques, Vendeurs (sub tabs in the top bar); the tab reopens the last one.
+const BUY = { missing: 'missing', listings: 'listings', shops: 'shops', sellers: 'sellers' };
+const BUY_KEY = 'pokecollect:buy';
 const TAB_KEY = 'pokecollect:tab';
 let currentTab = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
-if (!TABS.includes(currentTab)) currentTab = 'lists';
+if (['missing', 'listings'].includes(currentTab)) currentTab = 'buy';
+if (!TABS.includes(currentTab)) currentTab = 'home';
 
 function setTab(tab) {
   currentTab = tab;
   try { localStorage.setItem(TAB_KEY, tab); } catch { /* private mode */ }
   for (const a of document.querySelectorAll('#tabbar a')) a.classList.toggle('on', a.dataset.tab === tab);
 }
+function setSub(page, arg) {
+  const nav = document.getElementById('subnav'), sub = page === 'missing' && arg === 'session' ? 'session' : BUY[page];
+  nav.hidden = !sub;
+  if (!sub) return;
+  for (const a of nav.querySelectorAll('a[data-sub]')) a.classList.toggle('on', a.dataset.sub === sub);
+  nav.querySelector('.legend')?.removeAttribute('open');
+  const hash = location.hash.split('?')[0];
+  try { localStorage.setItem(BUY_KEY, hash); } catch { /* private mode */ }
+  document.getElementById('tab-buy').setAttribute('href', hash);
+}
+{ let h = null; try { h = localStorage.getItem(BUY_KEY); } catch { /* private mode */ } if (h && /^#\/(missing|listings|shops|sellers)/.test(h)) document.getElementById('tab-buy').setAttribute('href', h); }
 
 
 // ---------- Router ----------
@@ -544,9 +583,11 @@ function route() {
   if (!page) { location.replace('#/' + currentTab); return; }
   for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange', 'onkeydown', 'onsubmit']) app[ev] = null;
   window.scrollTo(0, 0);
-  if (TABS.includes(page)) setTab(page);
-  else if (page === 'shops' || page === 'sellers') setTab('listings');
+  if (page === 'buy') { location.replace(document.getElementById('tab-buy').getAttribute('href') || '#/missing'); return; }
+  if (BUY[page]) setTab('buy');
+  else if (TABS.includes(page)) setTab(page);
   else setTab(currentTab); // keeps the tab it was opened from highlighted
+  setSub(page, arg);
   if (page === 'pokemon') renderPokemon(Number(arg));
   else if (page === 'list') renderListEditor(arg);
   else if (page === 'settings') renderSettings();
@@ -559,6 +600,7 @@ function route() {
   else if (page === 'sellers') renderSellers();
   else if (page === 'review') renderReview();
   else if (page === 'value') renderValue();
+  else if (page === 'home') renderToday();
   else renderHome();
 }
 
@@ -566,6 +608,7 @@ function route() {
 document.getElementById('tabbar').addEventListener('click', e => {
   const a = e.target.closest('a[data-tab]');
   if (a && location.hash === a.getAttribute('href')) { e.preventDefault(); route(); }
+  else if (a?.dataset.tab === 'buy' && BUY[location.hash.split('/')[1]]) { e.preventDefault(); location.hash = '#/missing'; } // Acheter again: Manquantes
 });
 backBtn.addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/' + currentTab));
 window.addEventListener('hashchange', route);

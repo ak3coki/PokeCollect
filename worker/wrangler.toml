@@ -14,3 +14,9 @@ id = "KV_ID"
 
 [observability]
 enabled = true
+
+# At most 30 requests a minute per address (code tries included): Cloudflare's rate limiter, no storage write.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }

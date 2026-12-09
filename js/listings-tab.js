@@ -102,6 +102,12 @@ export async function listingsByVersion(byDex) {
   return out;
 }
 
+// Accueil: good deals (same rules as the tab), biggest gap first; status of the file.
+export async function listingDeals(byDex) {
+  await loadListings();
+  return { status: file.status, seen: read(SEEN_KEY, null), deals: rows(byDex).filter(r => r.deal).sort((a, b) => a.diff - b.diff) };
+}
+
 // Tab badge: listings first seen since my last visit.
 export async function updateBadge() {
   const badge = document.getElementById('listings-badge');
@@ -112,6 +118,7 @@ export async function updateBadge() {
   loadAllCards(d => {
     const n = rows(d.byDex).filter(r => r.l.f > seen).length;
     badge.textContent = n > 99 ? '99+' : n; badge.hidden = !n;
+    const sub = document.getElementById('sub-badge'); if (sub) { sub.textContent = badge.textContent; sub.hidden = !n; }
   });
 }
 
@@ -147,7 +154,7 @@ export function renderListings(cardId) {
   sellerMode = cardId?.startsWith('@') ? cardId.slice(1) : null;
   if (sellerMode) cardId = null;
   if (sellerMode && alertsReady() && live?.name !== sellerMode) runSeller(sellerMode, t);
-  setHeader('Annonces', !!cardId);
+  setHeader('Annonces eBay', !!cardId);
   app.innerHTML = '<div id="li-top"></div><div id="li-body"><p class="empty">Chargement des annonces…</p></div>';
   clearInterval(timer);
   timer = setInterval(() => { if (t !== token || !document.getElementById('li-body')) clearInterval(timer); else tick(); }, 30000);
@@ -157,7 +164,7 @@ export function renderListings(cardId) {
     seenAtOpen = read(SEEN_KEY, '');
     const newest = (file.items ?? []).reduce((m, x) => x.f > m ? x.f : m, '');
     write(SEEN_KEY, newest || new Date(0).toISOString());
-    const badge = document.getElementById('listings-badge'); if (badge) badge.hidden = true;
+    for (const id of ['listings-badge', 'sub-badge']) { const b = document.getElementById(id); if (b) b.hidden = true; }
     loadAllCards(d => { if (t !== token) return; data = d; dataVer++; draw(cardId); });
   });
   bind(cardId);
@@ -216,7 +223,7 @@ function draw(cardId) {
       <button class="btn-small" type="submit">Chercher</button></form>
     <p class="muted small mi-seller-help">Identifiant de l’adresse ebay.ca/usr/… , pas le nom de la boutique.</p>
     ${recent.length && !seller ? `<div class="chips mi-sellers">${recent.map(n => `<span class="chip"><button data-goseller="${esc(n)}">${esc(n)}</button></span>`).join('')}</div>` : ''}`;
-  const head = !seller ? `<div class="filter-row"><p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p><a class="btn-small" href="#/shops">🏪 Boutiques</a><a class="btn-small" href="#/sellers">⭐ Vendeurs</a></div>`
+  const head = !seller ? `<div class="filter-row"><p class="muted small">${esc(upd)} · eBay, objets situés au Canada.</p></div>`
     : `<div class="filter-row"><span>Chez <b>${esc(seller)}</b>, en direct${sl?.items ? ` · ${sl.read} annonces lues chez lui` : ''}</span>
       <a class="btn-small" href="#/listings">Toutes les annonces</a></div>
       ${sl?.warn ? `<p class="small li-warn">⚠️ ${esc(sl.warn)}</p>` : ''}
@@ -325,7 +332,8 @@ function row(r, i) {
         <div class="li-meta small">${l.a ? `<span data-end="${esc(l.e)}">⏱ ${left(l.e)}</span> · Enchère${bids ? ' · ' + bids : ''}` : 'Achat immédiat' + (l.o ? ' · <b>Offre possible</b>' : '')}</div>
       </div>
     </a>
-    <div class="li-actions"><button class="btn-small" data-card="${i}">Fiche</button><button class="btn-small" data-hide="${esc(l.id)}">Masquer cette annonce</button></div>
+    <div class="li-actions"><a class="btn-small primary" href="https://www.ebay.ca/itm/${esc(l.id)}" target="_blank" rel="noopener">Voir sur eBay</a>
+      <details class="more"><summary>⋯</summary><div><button class="btn-small" data-card="${i}">Fiche de la carte</button><button class="btn-small" data-hide="${esc(l.id)}">Masquer cette annonce</button></div></details></div>
   </div>`;
 }
 
