@@ -14,6 +14,7 @@ import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
 import { renderSession } from './session-tab.js';
+import { renderSellers } from './sellers.js';
 import { renderMarket } from './market-tab.js';
 import './auction-sales.js';
 import { renderShops } from './shops-tab.js';
@@ -544,7 +545,7 @@ function route() {
   for (const ev of ['onclick', 'oninput', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'oncontextmenu', 'onchange', 'onkeydown', 'onsubmit']) app[ev] = null;
   window.scrollTo(0, 0);
   if (TABS.includes(page)) setTab(page);
-  else if (page === 'shops') setTab('listings');
+  else if (page === 'shops' || page === 'sellers') setTab('listings');
   else setTab(currentTab); // keeps the tab it was opened from highlighted
   if (page === 'pokemon') renderPokemon(Number(arg));
   else if (page === 'list') renderListEditor(arg);
@@ -555,6 +556,7 @@ function route() {
   else if (page === 'listings') renderListings(arg ? decodeURIComponent(arg) : null);
   else if (page === 'market') renderMarket();
   else if (page === 'shops') renderShops(arg);
+  else if (page === 'sellers') renderSellers();
   else if (page === 'review') renderReview();
   else if (page === 'value') renderValue();
   else renderHome();

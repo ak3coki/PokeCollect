@@ -65,7 +65,8 @@ async function payload() {
   }
   const settings = { rate: s.usdToCad, pct: s.alertPct, min: s.alertMin, quietFrom: s.quietFrom, quietTo: s.quietTo,
     dealPct: s.dealPct, coefs: s.conditionCoefficients, auctions: !!s.auctionAlerts, auctionMin: s.auctionMin,
-    checkGap: s.checkGap ?? 10, checkMin: s.checkMin ?? 15, shopShip: s.shopShip ?? 10, shops: s.shops ?? [] };
+    checkGap: s.checkGap ?? 10, checkMin: s.checkMin ?? 15, shopShip: s.shopShip ?? 10, shops: s.shops ?? [],
+    favSellers: s.favSellers ?? [], favAlert: !!s.favAlert };
   return { cards, settings, complete: !!data?.complete };
 }
 // Short fingerprint of what would be sent (to know whether a new sync is needed).

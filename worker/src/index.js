@@ -147,6 +147,11 @@ function shopsOf(list) {
     on: typeof x?.on === 'boolean' ? x.on : undefined, ship: num(x?.ship, 100), free: num(x?.free, 10000), pick: str(x?.pick, 30), pickOn: !!x?.pickOn, added: !!x?.added }))
     .filter(x => x.id).map(x => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)));
 }
+// Favourite eBay sellers (IDs, lower case), kept in this private storage only, never logged.
+function favsOf(list) {
+  return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string').map(x => x.trim().toLowerCase()).filter(x => /^[\w.\-*]{1,64}$/.test(x)))].slice(0, 50) : [];
+}
+
 function logFailed(s, e, url) {
   s.failed.push({ t: Date.now(), id: e.id, c: e.cardName, v: e.v.label, p: Math.round(e.total * 100) / 100, u: url,
     why: `ntfy refusé (${Object.keys(ntfyCodes).join(', ') || 'HTTP ' + lastNtfy})` });
@@ -283,7 +288,7 @@ async function runAlerts(env, when = Date.now()) {
     const st = await loadRefStats();
     auctionSales = await loadSales(env).catch(() => null);
     const tok = await token(env, s);
-    const hits = [];
+    const hits = [], favHits = [], favs = new Set(settings.favSellers ?? []);
     for (const [gi, group] of groupsOf(pokemon).entries()) {
       const q = new URLSearchParams({ q: `(${group.map(p => p.n).join(',')})`, category_ids: '183454', limit: '200', sort: 'newlyListed',
         filter: 'buyingOptions:{FIXED_PRICE},itemLocationCountry:CA,deliveryCountry:CA' });
@@ -314,7 +319,9 @@ async function runAlerts(env, when = Date.now()) {
           }
         }
         const L = levels(e, st, settings, coefs, pct, min);
-        if (L?.lvl) hits.push({ e, L }); else logBlocked(s, e, L);
+        if (L?.lvl) hits.push({ e, L });
+        else if (settings.favAlert && favs.has((it.seller?.username ?? '').toLowerCase()) && L?.a?.ref && e.total <= L.a.ref && !e.v.doubt) favHits.push({ e, L });
+        else logBlocked(s, e, L);
       }
     }
     for (const { e, L } of hits) {
@@ -323,6 +330,14 @@ async function runAlerts(env, when = Date.now()) {
       if (quiet) { s.quiet.push({ m: line(e, L), u: url, lv }); stats.queued++; continue; }
       if (await notify(env, { ...alertMsg(e, L), message: line(e, L), click: url, attach: photo(e) })) stats.sent++;
       else { s.quiet.push({ m: line(e, L), u: url, r: 1, lv }); stats.queued++; logFailed(s, e, url); } // not lost: sent with the next summary
+    }
+    // ⭐ Favourite seller: one of my missing versions at or under the reference (not a deal): no sound, no seller name.
+    for (const { e, L } of favHits) {
+      s.sent[e.id] = Date.now(); stats.fav = (stats.fav ?? 0) + 1;
+      const url = `https://www.ebay.ca/itm/${e.id}`, m = line(e, { ...L, lvl: 'ok' }).replace(/\d+ % sous /, `${Math.max(0, Math.round(-L.a.diff))} % sous `);
+      if (quiet) { s.quiet.push({ m: '⭐ ' + m, u: url, lv: 1 }); stats.queued++; continue; }
+      if (await notify(env, { title: `⭐ Vendeur favori : ${e.cardName}`, message: m, click: url, attach: photo(e), priority: 2, tags: ['star'] })) stats.sent++;
+      else { s.quiet.push({ m: '⭐ ' + m, u: url, r: 1, lv: 1 }); stats.queued++; }
     }
     // Auctions ending soon (sniping a forgotten auction): every 15 minutes, not during quiet hours (they would be over).
     const minute = Math.floor(when / 60000) % 60;
@@ -393,7 +408,7 @@ async function runAlerts(env, when = Date.now()) {
     if (ntfyFails) console.log(`ntfy : codes ${Object.entries(ntfyCodes).map(([k, n]) => k + ' x' + n).join(', ')}`);
     s.last = { at: new Date().toISOString(), calls: stats.calls, matched: stats.matched, sent: stats.sent + stats.auctions, err };
     await env.STATE.put('state', JSON.stringify(s)); // the run's only write
-    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées, ${stats.auctions} enchères, ${stats.queued} en attente, ${stats.sales ?? 0} ventes d’enchères lues.`);
+    console.log(`Passage : ${stats.calls} appels (${s.calls} aujourd’hui), ${stats.new} nouvelles annonces, ${stats.matched} à moi, ${stats.sent} notifiées (${stats.fav ?? 0} ⭐ favoris), ${stats.auctions} enchères, ${stats.queued} en attente, ${stats.sales ?? 0} ventes d’enchères lues.`);
   }
 }
 
@@ -533,7 +548,8 @@ export default {
         const settings = { rate: num(st.rate, 0.5, 3), pct: num(st.pct, 1, 99), min: num(st.min, 0, 100000), quietFrom: num(st.quietFrom, 0, 23),
           quietTo: num(st.quietTo, 0, 23), dealPct: num(st.dealPct, 0, 99), coefs,
           auctions: typeof st.auctions === 'boolean' ? st.auctions : undefined, auctionMin: num(st.auctionMin, 15, 720),
-          checkGap: num(st.checkGap, 0, 1000), checkMin: num(st.checkMin, 0, 10000), shopShip: num(st.shopShip, 0, 100), shops: shopsOf(st.shops) };
+          checkGap: num(st.checkGap, 0, 1000), checkMin: num(st.checkMin, 0, 10000), shopShip: num(st.shopShip, 0, 100), shops: shopsOf(st.shops),
+          favSellers: favsOf(st.favSellers), favAlert: st.favAlert === true };
         await env.STATE.put('missing', JSON.stringify({ at: new Date().toISOString(), cards: body.cards, settings }));
         console.log(`Synchronisation : ${Object.keys(body.cards).length} cartes.`);
         return json({ ok: true, cards: Object.keys(body.cards).length }, 200, origin);

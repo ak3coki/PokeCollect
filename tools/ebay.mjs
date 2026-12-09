@@ -1,7 +1,9 @@
 // eBay listings in Canada for the tracked Pokémon -> data/listings.bin (read by the "Annonces" tab).
 // The file is encrypted (AES-GCM, js/seal.js) with the password in the GitHub secret EBAY_DATA_KEY: the repository
 // is public, eBay content is not redistributed. Without that secret nothing is written.
-// Only what the tab shows is kept (no seller data, no URL: rebuilt from the item number), ended listings removed.
+// Only what the tab shows is kept (no URL: rebuilt from the item number), ended listings removed. Seller ID (sl) and,
+// per seller, the number of Pokémon listings read and the eBay feedback (file key "sellers"): only inside the encrypted
+// file (Vendeurs, js/sellers.js, tools/sellers.mjs), never printed.
 // eBay Browse API, item_summary/search, marketplace EBAY_CA, application token (OAuth client credentials).
 // Keys come only from the environment (GitHub secrets EBAY_CLIENT_ID / EBAY_CLIENT_SECRET): never written,
 // never printed. Calls per run: 1 token + 1 to 5 searches per Pokémon (eBay default quota: 5,000 calls a day).
@@ -110,7 +112,7 @@ function toListing(it, dexId, name, index, prev, now) {
   return {
     id, d: dexId, c: m.id, q: m.q, t: title.slice(0, 120), i: img(it.image?.imageUrl ?? it.thumbnailImages?.[0]?.imageUrl),
     p: price.v, s: sh ? sh.v : null, cur: price.c, a: auction ? 1 : 0, e: it.itemEndDate ?? null,
-    g: gradeOf(title), h: versionHints(title), f: before?.f ?? now, r: now,
+    g: gradeOf(title), h: versionHints(title), f: before?.f ?? now, r: now, sl: (it.seller?.username ?? '').toLowerCase() || null,
     k: cond?.k ?? null, ks: cond?.src ?? null, ...((it.buyingOptions ?? []).includes('BEST_OFFER') ? { o: 1 } : {}), ...(before?.ck ? { ck: 1 } : {}),
     // Auctions: number of bids (when eBay gives it) and since when this bid amount is seen (precision: one update).
     ...(auction ? { b: it.bidCount ?? null, bt: before && before.p === price.v && before.bt ? before.bt : now } : {}),
@@ -157,6 +159,8 @@ catch (e) { console.log(`::warning::eBay : ${e.message}. Annonces existantes gar
 if (!tok) { console.log('Clés eBay absentes (EBAY_CLIENT_ID / EBAY_CLIENT_SECRET) : rien à faire.'); process.exit(0); }
 
 const fresh = new Map(), done = new Set(), errors = [];
+const sellerMeta = {}; // seller -> { n: Pokémon listings read (all, recognised or not), fb: feedback %, fs: feedback score }
+const seenRaw = new Set();
 for (const dexId of tracked) {
   const name = names.get(dexId);
   const cat = await readFile(`data/bulba/${dexId}.json`, 'utf8').then(JSON.parse).catch(() => null);
@@ -167,6 +171,14 @@ for (const dexId of tracked) {
     const found = await search(tok, name);
     let kept = 0, sure = 0;
     for (const it of found) {
+      const sid = (it.seller?.username ?? '').toLowerCase(), rid = it.itemId;
+      if (sid && !seenRaw.has(rid)) {
+        seenRaw.add(rid);
+        const m = sellerMeta[sid] ??= { n: 0 };
+        m.n++;
+        if (it.seller.feedbackPercentage != null) m.fb = Number(it.seller.feedbackPercentage);
+        if (it.seller.feedbackScore != null) m.fs = Number(it.seller.feedbackScore);
+      }
       const l = toListing(it, dexId, name, index, prev, now);
       if (!l || fresh.has(l.id)) continue;
       fresh.set(l.id, l); kept++; if (l.q === 'S') sure++;
@@ -225,6 +237,6 @@ await mkdir('tools/.cache', { recursive: true });
 await writeFile('tools/.cache/watch.json', JSON.stringify(watch));
 console.log(`Enchères canadiennes à surveiller (fin dans moins de 8 h) : ${watch.length}.`);
 if (!PASS) { console.log(`::warning::Secret EBAY_DATA_KEY absent : rien n'est enregistré (${calls} appels eBay utilisés).`); process.exit(0); }
-const bytes = await seal({ updated: now, calls, items }, PASS);
+const bytes = await seal({ updated: now, calls, items, sellers: done.size === tracked.length ? sellerMeta : null }, PASS);
 await writeFile(OUT, bytes);
 console.log(`${items.length} annonces enregistrées (chiffrées, ${Math.round(bytes.length / 1024)} Ko), ${calls} appels eBay utilisés.`);

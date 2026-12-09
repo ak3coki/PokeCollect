@@ -1,0 +1,150 @@
+// Vendeurs (#/sellers, under Annonces): eBay sellers who price at the market or under, from data/sellers.bin (numbers
+// per seller and per day, built after each collection by tools/sellers.mjs, encrypted with the listings password).
+// Favourites (settings.favSellers: in the backup, sent to my Worker for the "⭐ Vendeur favori" alert, off by default).
+// A seller added by hand: its figures come from the "chez ce vendeur" search (my Worker, in the day's budget),
+// on my cards only; kept on this phone only (numbers, no listing).
+import { getState, updateSettings, isOwned } from './store.js';
+import { visibleVersions } from './collection.js';
+import { reference, loadRefStats } from './reference.js';
+import { versionOf, versionHints } from './listing-match.js';
+import { loadAllCards } from './allcards.js';
+import { app, setHeader, esc } from './ui.js';
+import { unseal } from './seal.js';
+import { sellerSearch, syncAlerts, alertsReady } from './alerts.js';
+import { getListingsPass } from './listings-tab.js';
+import { summarize, rank, newAgg, addListing } from './seller-stats.js';
+loadRefStats();
+
+const MANUAL_KEY = 'pokecollect:seller-manual';
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+const pct = v => v == null ? '–' : Math.round(v) + ' %';
+const cleanSeller = s => s.trim().replace(/^.*ebay\.[a-z.]+\/(?:usr|str)\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
+
+let file = null, loading = null, token = 0, busy = '', msg = '';
+export const favSellers = () => getState().settings.favSellers ?? [];
+export const isFavSeller = id => favSellers().includes(id);
+
+export function loadSellers() {
+  if (file) return Promise.resolve(file);
+  loading ??= (async () => {
+    const sealed = await fetch('data/sellers.bin', { cache: 'no-cache' }).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+    if (!sealed) return { days: {}, status: 'none' };
+    const pass = getListingsPass();
+    if (!pass) return { days: {}, status: 'nopass' };
+    try { return { ...(await unseal(sealed, pass)), status: 'ok' }; } catch { return { days: {}, status: 'bad' }; }
+  })().then(d => { file = d; loading = null; return d; });
+  return loading;
+}
+
+function setFav(id, on) {
+  const list = favSellers().filter(x => x !== id);
+  updateSettings({ favSellers: on ? [id, ...list].slice(0, 50) : list });
+  (alertsReady() ? syncAlerts() : Promise.resolve()).catch(() => {});
+}
+
+// All sellers of the file + manual ones, with their indicators.
+function allStats() {
+  const ids = new Set(Object.values(file?.days ?? {}).flatMap(m => Object.keys(m)));
+  const manual = read(MANUAL_KEY, {});
+  const out = new Map();
+  for (const id of ids) { const s = summarize(file.days, id); if (s) out.set(id, s); }
+  for (const [id, x] of Object.entries(manual)) if (!out.has(id)) {
+    const s = summarize({ [x.at.slice(0, 10)]: { [id]: x.agg } }, id);
+    if (s) out.set(id, { ...s, manual: x.at });
+  }
+  return out;
+}
+
+const TYPE_TXT = { reverse: 'reverses', holo: 'holos', normale: 'normales', '1st Edition': '1st Edition', autre: 'versions spéciales' };
+function card(s) {
+  const fav = isFavSeller(s.id);
+  const lines = [
+    `${s.n} annonce${s.n > 1 ? 's' : ''} Pokémon · ${s.s} reconnue${s.s > 1 ? 's' : ''} · <b>${s.m} de tes manquantes</b> (${s.mo} ≤ réf.)`,
+    s.enough ? `Ratio médian <b>${s.median.toFixed(2)}</b> · ${pct(s.under)} sous la réf. · ${pct(s.under25)} à −25 % ou plus`
+      : `<span class="muted">Pas assez de données (${s.r} réf. fiable${s.r > 1 ? 's' : ''}, 10 requises)</span>`,
+    [s.top ? `Surtout ${esc(s.top.era)} ${esc(TYPE_TXT[s.top.type] ?? s.top.type)} (${pct(s.top.pct)})` : '',
+      `achat immédiat ${pct(s.fixedPct)}`, s.offerPct ? `offres ${pct(s.offerPct)}` : ''].filter(Boolean).join(' · '),
+    [`port médian ${s.ship != null ? s.ship + ' $' : '–'}`, s.fb != null ? `feedback ${s.fb} %${s.fs != null ? ` (${s.fs})` : ''}` : ''].filter(Boolean).join(' · '),
+  ];
+  return `<div class="li-row se-seller">
+    <div><b>${esc(s.id)}</b> ${s.good ? '<span class="tag li-deal">✅ Bon vendeur</span>' : ''} ${s.manual ? '<span class="tag li-cond">ajouté à la main · tes cartes seulement</span>' : ''}</div>
+    ${lines.map(l => `<div class="small">${l}</div>`).join('')}
+    <div class="buy-links" style="margin-top:6px">
+      <button class="buy-link" data-fav="${esc(s.id)}">${fav ? '★ Favori' : '☆ Favori'}</button>
+      <a class="buy-link" href="#/listings/@${encodeURIComponent(s.id)}">Chez ce vendeur</a>
+      <a class="buy-link" href="https://www.ebay.ca/usr/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Boutique eBay</a>
+    </div></div>`;
+}
+
+export function renderSellers() {
+  const t = ++token;
+  setHeader('Vendeurs', true);
+  app.innerHTML = '<div id="sl-body"><p class="empty">Chargement…</p></div>';
+  loadSellers().then(() => { if (t === token) draw(); });
+  bind();
+}
+
+function draw() {
+  const body = document.getElementById('sl-body');
+  if (!body) return;
+  const st = getState().settings;
+  const head = `<div class="filter-row"><a class="btn-small" href="#/listings">← Annonces eBay</a><a class="btn-small" href="#/shops">🏪 Boutiques</a></div>
+    <label class="small"><input type="checkbox" id="sl-alert" ${st.favAlert ? 'checked' : ''}> Alerte « ⭐ Vendeur favori » : nouvelle annonce d’un favori sur une de mes manquantes, au prix de référence ou moins (sans son)</label>
+    <form id="sl-add" class="filter-row"><input id="sl-id" type="text" placeholder="Identifiant ou lien ebay.ca/usr/…" autocapitalize="off" autocorrect="off">
+      <button class="btn-small" ${busy ? 'disabled' : ''}>${busy ? 'Recherche…' : 'Ajouter'}</button></form>${msg ? `<p class="small">${esc(msg)}</p>` : ''}`;
+  if (file.status === 'nopass') { body.innerHTML = head + '<p class="empty">Entre le mot de passe des annonces dans Réglages.</p>'; return; }
+  if (file.status === 'bad') { body.innerHTML = head + '<p class="empty">Mot de passe des annonces incorrect.</p>'; return; }
+  const stats = allStats(), favs = favSellers();
+  const favHtml = favs.map(id => stats.get(id) ? card(stats.get(id)) : `<div class="li-row se-seller"><b>${esc(id)}</b> <span class="muted small">pas encore de chiffres (prochaine collecte, ou « Ajouter » pour les calculer)</span>
+    <div class="buy-links"><button class="buy-link" data-fav="${esc(id)}">★ Favori</button><a class="buy-link" href="#/listings/@${encodeURIComponent(id)}">Chez ce vendeur</a>
+    <a class="buy-link" href="https://www.ebay.ca/usr/${encodeURIComponent(id)}" target="_blank" rel="noopener">Boutique eBay</a></div></div>`).join('');
+  const ranked = rank([...stats.values()].filter(s => !favs.includes(s.id)));
+  const upd = file.updated ? `Repérés dans les annonces collectées (Canada, 30 jours) · mis à jour ${new Date(file.updated).toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' })}` : 'Aucun vendeur repéré pour l’instant (après la prochaine collecte).';
+  body.innerHTML = head
+    + (favs.length ? `<h2 class="col-group-head">⭐ Vendeurs favoris</h2>${favHtml}` : '')
+    + `<h2 class="col-group-head">Classement</h2><p class="muted small">${esc(upd)}. Classés par nombre de tes manquantes au prix de référence ou moins.
+       ✅ Bon vendeur : ratio médian ≤ 1,0, plus de 30 % sous la référence, au moins 5 de tes manquantes (10 réf. fiables au moins).</p>`
+    + (ranked.length ? ranked.map(card).join('') : '<p class="empty">Aucun vendeur pour l’instant.</p>');
+}
+
+// Figures of a seller added by hand, from the "chez ce vendeur" search (my cards only).
+async function addManual(id) {
+  busy = id; msg = ''; draw();
+  try {
+    const d = await sellerSearch(id);
+    const data = await new Promise(res => loadAllCards(x => { if (x.complete) res(x); }));
+    const s = getState().settings, coefs = s.conditionCoefficients, rate = s.usdToCad, a = newAgg();
+    for (const l of d.items) {
+      const c = data.byDex[l.d]?.find(x => x.id === l.c);
+      if (!c || l.q !== 'S' || l.g) continue;
+      const versions = visibleVersions(c), { v, doubt } = versionOf(versionHints(l.t ?? ''), versions);
+      const toCad = x => x == null ? null : l.cur === 'USD' ? x * rate : x;
+      const total = toCad(l.p) + (toCad(l.s) ?? 0);
+      const rf = v && !doubt ? reference(c, v, l.k ?? 'LP') : null;
+      const ratio = rf && !rf.thin && rf.cad ? total / rf.cad : null;
+      const mine = !!v && !doubt && !isOwned(c.id, v.key);
+      addListing(a, { auction: !!l.a, offer: !!l.o, ship: toCad(l.s), ratio, mine, mineOk: mine && !l.a && rf?.cad != null && total <= rf.cad,
+        era: c.era ?? null, type: v ? ({ normal: 'normale', holo: 'holo', reverse: 'reverse', firstEdition: '1st Edition' }[v.key] ?? 'autre') : null });
+    }
+    a.n = d.read ?? d.items.length;
+    write(MANUAL_KEY, { ...read(MANUAL_KEY, {}), [id]: { at: new Date().toISOString(), agg: a } });
+    if (!isFavSeller(id)) setFav(id, true);
+    msg = `${id} : ${d.read ?? 0} annonces lues, ${a.s} de tes cartes.${d.warn ? ' ' + d.warn : ''}`;
+  } catch (err) { msg = err.message; }
+  busy = ''; draw();
+}
+
+function bind() {
+  app.onclick = e => {
+    const b = e.target.closest('[data-fav]');
+    if (b) { setFav(b.dataset.fav, !isFavSeller(b.dataset.fav)); draw(); }
+  };
+  app.onchange = e => { if (e.target.id === 'sl-alert') { updateSettings({ favAlert: e.target.checked }); (alertsReady() ? syncAlerts() : Promise.resolve()).catch(() => {}); } };
+  app.onsubmit = e => {
+    if (e.target.id !== 'sl-add') return;
+    e.preventDefault();
+    const id = cleanSeller(document.getElementById('sl-id').value);
+    if (id && !busy) addManual(id);
+  };
+}

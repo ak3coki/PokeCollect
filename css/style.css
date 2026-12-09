@@ -565,3 +565,5 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .se-shops { margin: 8px 0; }
 .se-shop { display: block; width: 100%; text-align: left; margin-top: 6px; color: var(--text); border: 1px solid transparent; font: inherit; }
 .se-shop.on { border-color: var(--accent); }
+.se-sellerbtn { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 0 0 4px; }
+.se-seller { margin-top: 8px; }

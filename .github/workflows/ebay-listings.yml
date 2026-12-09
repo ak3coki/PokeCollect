@@ -55,6 +55,7 @@ jobs:
           export KV_ID=$(cd worker && npx -y wrangler@4 kv namespace list 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const l=JSON.parse(s.slice(s.indexOf('[')));console.log((l.find(n=>n.title==='pokecollect-state')||{}).id||'')}catch{console.log('')}})")
           node tools/sales-sync.mjs || echo "::warning::Ventes d'enchères non mises à jour."
           node tools/late-alerts.mjs || echo "::warning::Annonces trouvées en retard non vérifiées."
+          node tools/sellers.mjs || echo "::warning::Vendeurs non mis à jour."
       - name: Card index for the Cloudflare Worker
         if: steps.search.outputs.skip != 'true'
         run: node tools/alert-index.mjs
