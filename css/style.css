@@ -552,3 +552,13 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .sh-shop { margin: 8px 0; padding: 10px; }
 .sh-shop input[type=number], .sh-shop input[type=text] { padding: 4px 6px; }
 #sh-add input { display: block; width: 100%; margin: 6px 0; }
+
+/* Session shopping */
+.se-row { display: flex; gap: 10px; align-items: flex-start; }
+.se-img { flex: 0 0 72px; padding: 0; border: 0; background: none; }
+.se-img img, .se-img .card-ph { width: 72px; border-radius: 4px; }
+.se-info { flex: 1; min-width: 0; line-height: 1.45; }
+.se-info .buy-links { margin-top: 6px; align-items: center; }
+.se-seen { opacity: .45; }
+.se-offer { display: block; padding: 2px 0; }
+.se-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }

@@ -37,6 +37,7 @@ function drawTop() {
   const seg = (name, value, options) => `<div class="seg wide-seg">${options.map(([v, l]) =>
     `<button data-${name}="${v}" class="${String(value) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   document.getElementById('mi-top').innerHTML = `
+    <div class="filter-row"><a class="btn-small" href="#/missing/session">🛒 Session shopping</a></div>
     <div class="filter-row">${seg('view', opt('missingView', 'icons'), [['icons', 'Icônes'], ['list', 'Liste']])}</div>
     <div class="filter-row">${seg('sort', opt('missingSort', 'pokemon'), [['pokemon', 'Pokémon'], ['price', 'Prix ↑'], ['set', 'Set']])}</div>
     <div class="filter-row">${seg('tier', filters.tier, [['all', 'Tout'], ['core', 'Cœur'], ['rare', 'Rare']])}</div>

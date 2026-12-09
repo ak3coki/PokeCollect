@@ -82,6 +82,14 @@ export function listingCount(card) {
   return rows(byDex).length;
 }
 
+// Session shopping: listings already collected for one version of a card, cheapest vs the reference first.
+export async function cardListings(card, v) {
+  await loadListings();
+  const byDex = Object.fromEntries(file.items.filter(l => l.c === card.id).map(l => [l.d, [card]]));
+  return rows(byDex).filter(r => !r.v || r.v.key === v.key)
+    .sort((a, b) => (a.diff ?? Infinity) - (b.diff ?? Infinity));
+}
+
 // Tab badge: listings first seen since my last visit.
 export async function updateBadge() {
   const badge = document.getElementById('listings-badge');

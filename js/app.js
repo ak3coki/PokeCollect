@@ -13,6 +13,7 @@ import { renderValue, valueSummary, changeText } from './value-page.js';
 import { listMembers } from './allcards.js';
 import { renderCollection } from './collection-tab.js';
 import { renderMissing } from './missing-tab.js';
+import { renderSession } from './session-tab.js';
 import { renderMarket } from './market-tab.js';
 import './auction-sales.js';
 import { renderShops } from './shops-tab.js';
@@ -550,7 +551,7 @@ function route() {
   else if (page === 'settings') renderSettings();
   else if (page === 'dex') renderDex();
   else if (page === 'collection') renderCollection();
-  else if (page === 'missing') renderMissing();
+  else if (page === 'missing') arg === 'session' ? renderSession() : renderMissing();
   else if (page === 'listings') renderListings(arg ? decodeURIComponent(arg) : null);
   else if (page === 'market') renderMarket();
   else if (page === 'shops') renderShops(arg);

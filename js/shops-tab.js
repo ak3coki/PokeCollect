@@ -72,6 +72,14 @@ function rows() {
   return out;
 }
 
+// Session shopping: in-stock shop offers of one card version (or version unclear), cheapest delivered first.
+export async function cardShopOffers(card, v, allCards) {
+  await loadShops();
+  if (!data) data = allCards;
+  return rows().filter(r => r.card?.id === card.id && (!r.v || r.v.key === v.key))
+    .sort((a, b) => a.dl.total - b.dl.total);
+}
+
 export function renderShops(arg) {
   const t = ++token;
   if (arg === 'manage') { renderManage(); return; }
