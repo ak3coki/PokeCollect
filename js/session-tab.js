@@ -13,7 +13,8 @@ import { searchNumber, ebayQuery, tcgMassUrls } from './links.js';
 import { reference, loadRefStats } from './reference.js';
 import { loadHistory } from './value-page.js';
 import { cardListings } from './listings-tab.js';
-import { cardShopOffers } from './shops-tab.js';
+import { cardShopOffers, shopOffersByVersion } from './shops-tab.js';
+import { delivered, SHIP_DEFAULT } from './shops-list.js';
 import { sessionQueries, sessionUrl, versionTypes, TYPE_WORD } from './session-query.js';
 
 const SEEN_KEY = 'pokecollect:session-seen';
@@ -37,6 +38,7 @@ const opts = () => ({ canada: true, bin: false, sold: false, ...getState().setti
 let f = { ...blank(), ...getState().settings.sessionLast };
 let data = null, setNames = {}, items = [], token = 0, hist = new Map(), shown = 60, copied = '';
 const extra = new Map(); // card|key -> { listings, offers, open }
+let byVersion = null, shopFilter = ''; // shop offers by "cardId|versionKey" (sure version only), shop shown alone
 
 const keep = () => updateSettings({ sessionLast: f });
 
@@ -102,6 +104,7 @@ export function renderSession() {
     if (t !== token) return;
     data = d;
     drawTop(); drawBody(d.complete ? '' : `Chargement… ${d.done}/${d.total} Pokémon`);
+    if (d.complete && !byVersion) shopOffersByVersion(d).then(m => { byVersion = m; if (t === token) drawBody(); }).catch(() => {});
     if (d.complete) Promise.all(d.ids.filter(id => !hist.has(id)).map(id => loadHistory(id).then(h => hist.set(id, h))))
       .then(() => { if (t === token) drawBody(); });
   });
@@ -151,19 +154,48 @@ function searches() {
   return sessionQueries(byDex.map(x => ({ name: pokeName(x.dex), number: searchNumber(x.card) })), maxLen(), kw);
 }
 
+// Shops with the most cards of this session in stock: cheapest offer per card, one shipping per order
+// (free shipping threshold applied on the order), vs the sum of the references.
+function shopRanking(all) {
+  const shipDef = getState().settings.shopShip ?? SHIP_DEFAULT, per = new Map();
+  for (const x of all) {
+    const best = new Map();
+    for (const r of byVersion?.get(x.key) ?? []) if (!best.has(r.shop.id) || r.l.p < best.get(r.shop.id).l.p) best.set(r.shop.id, r);
+    for (const [id, r] of best) {
+      const s = per.get(id) ?? per.set(id, { shop: r.shop, n: 0, sum: 0, ref: 0 }).get(id);
+      s.n++; s.sum += r.l.p; s.ref += x.ref ?? 0;
+    }
+  }
+  return [...per.values()].map(s => ({ ...s, dl: delivered(s.sum, s.shop, shipDef) })).sort((a, b) => b.n - a.n || a.dl.total - b.dl.total);
+}
+const offerAt = (x, shopId) => (byVersion?.get(x.key) ?? []).filter(r => r.shop.id === shopId).sort((a, b) => a.l.p - b.l.p)[0];
+
+function shopPanel(all) {
+  if (!byVersion) return '<p class="small muted">Boutiques : chargement (ou mot de passe des annonces absent dans Réglages)…</p>';
+  const list = shopRanking(all);
+  if (!list.length) return '<p class="small muted">Aucune carte de cette session en stock dans tes boutiques.</p>';
+  return `<details class="se-shops" ${shopFilter ? 'open' : ''}><summary><b>🏪 Boutiques</b> <span class="muted small">${list[0].shop.name} en a le plus (${list[0].n})</span></summary>
+    ${list.map(s => `<button class="li-row se-shop${shopFilter === s.shop.id ? ' on' : ''}" data-shopf="${esc(s.shop.id)}">
+      <b>${esc(s.shop.name)}</b> · ${s.n} carte${s.n > 1 ? 's' : ''}<br>
+      <span class="small">${cad(s.sum)} + port ${s.dl.ship ? cad(s.dl.ship) + (s.dl.known ? '' : ' (estimé)') : 'offert'} = <b>${cad(s.dl.total)}</b>
+      <span class="muted">· réf. ${cad(s.ref)}</span></span></button>`).join('')}
+    <p class="small muted">Prix le plus bas de chaque carte (tous états), un seul port par commande. Tape une boutique pour ne voir que ses cartes.</p></details>`;
+}
+
 function drawBody(status = '') {
   const body = document.getElementById('se-body');
   if (!body || !data) return;
-  items = collect();
+  const all = collect();
+  items = shopFilter ? all.filter(x => offerAt(x, shopFilter)) : all;
   const total = items.reduce((s, x) => s + (x.ref ?? 0), 0), unpriced = items.filter(x => x.ref == null).length;
   const head = (status ? `<p class="muted small">${esc(status)}</p>` : '')
     + `<p><b>${items.length} carte${items.length > 1 ? 's' : ''}</b> · coût estimé ≈ <b>${cad(total)}</b>${unpriced ? ` + ${unpriced} sans référence` : ''}
        <span class="muted small">(somme des références NM)</span></p>`;
-  if (!items.length) { body.innerHTML = head + '<p class="empty">Aucune carte avec ces filtres.</p>'; return; }
+  if (!items.length) { body.innerHTML = head + shopPanel(all) + '<p class="empty">Aucune carte avec ces filtres.</p>'; return; }
   const qs = searches(), o = opts();
   const link = (q, i) => `<a class="buy-link" href="${esc(sessionUrl(q, o))}" target="_blank" rel="noopener">${qs.length > 1 ? `Recherche ${i + 1}/${qs.length}` : 'Chercher sur eBay'}${o.sold ? ' (vendus)' : ''}</a>`;
   const seen = new Set(read(SEEN_KEY, []));
-  body.innerHTML = head + `
+  body.innerHTML = head + shopPanel(all) + `
     <div class="buy-links">${qs.map(link).join('')}</div>
     <details class="small muted"><summary>Voir les recherches</summary>${qs.map((q, i) => `<p>${i + 1}. ${esc(q)}</p>`).join('')}</details>
     <div class="filter-row"><button class="btn-small" id="se-copy">${copied || 'Copier pour TCGplayer Mass Entry'}</button></div>
@@ -182,6 +214,7 @@ function row(x, isSeen) {
       <b>${esc(x.card.name)}</b> <span class="muted small">${esc(set)} · #${esc(x.card.localId)} · ${esc(eraLabel(x.card.era))}</span><br>
       <span>${esc(x.v.label)}</span><br>
       <span><b>${cad(x.ref)}</b> <span class="muted small">${esc(x.src)}</span></span><br>
+      ${shopFilter ? (r => r ? `<a class="small" href="${esc(r.shop.url)}/products/${esc(r.l.u)}" target="_blank" rel="noopener">🏪 ${esc(r.shop.name)} : <b>${cad(r.l.p)}</b> ${esc(r.l.k ?? '')}</a><br>` : '')(offerAt(x, shopFilter)) : ''}
       <span class="small ${x.trend == null ? 'muted' : x.trend >= 0 ? 'up' : 'down'}">${trendText(x.trend)}</span>
       <div class="buy-links">
         <a class="buy-link" href="${esc(sessionUrl(q, { ...o, sold: false }))}" target="_blank" rel="noopener">eBay en vente</a>
@@ -202,7 +235,7 @@ function extraHtml(e) {
   if (e.open) h += e.offers == null ? '<p class="small muted">Boutiques…</p>'
     : !e.offers.length ? '<p class="small muted">Aucune offre en stock dans tes boutiques.</p>'
     : `<p class="small muted">Boutiques (${e.offers.length})</p>` + e.offers.slice(0, 5).map(r =>
-      `<a class="small se-offer" href="${esc(r.shop.url)}/products/${esc(r.l.u)}" target="_blank" rel="noopener">${esc(r.shop.name)} · ${cad(r.dl.total)} ${esc(r.l.k ?? '')}${gap(r.diff)}</a>`).join('');
+      `<a class="small se-offer" href="${esc(r.shop.url)}/products/${esc(r.l.u)}" target="_blank" rel="noopener">${esc(r.shop.name)} · <b>${cad(r.l.p)}</b> ${esc(r.l.k ?? '')} <span class="muted">+ port ${r.dl.ship ? cad(r.dl.ship) + (r.dl.known ? '' : ' estimé') : 'offert'}</span>${r.v ? '' : ' <span class="muted">(version à vérifier)</span>'}</a>`).join('');
   return h;
 }
 const redrawExtra = key => { const el = document.getElementById('se-x-' + key); if (el) el.innerHTML = extraHtml(extra.get(key)); };
@@ -249,6 +282,7 @@ function bind() {
       if (ex.open && ex.offers == null && x) cardShopOffers(x.card, x.v, data).then(r => { ex.offers = r; redrawExtra(d.shops); }).catch(() => { ex.offers = []; redrawExtra(d.shops); });
       return;
     }
+    if (d.shopf) { shopFilter = shopFilter === d.shopf ? '' : d.shopf; shown = 60; drawBody(); return; }
     if (b.id === 'se-copy') { copyMass(b); return; }
     if (b.id === 'se-more') { shown += 60; drawBody(); return; }
     if (b.id === 'se-reset') { f = blank(); refresh(); return; }

@@ -562,3 +562,6 @@ button.buy-link { border: 0; font: inherit; font-size: 13px; cursor: pointer; }
 .se-seen { opacity: .45; }
 .se-offer { display: block; padding: 2px 0; }
 .se-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.se-shops { margin: 8px 0; }
+.se-shop { display: block; width: 100%; text-align: left; margin-top: 6px; color: var(--text); border: 1px solid transparent; font: inherit; }
+.se-shop.on { border-color: var(--accent); }

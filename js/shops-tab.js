@@ -79,6 +79,18 @@ export async function cardShopOffers(card, v, allCards) {
   return rows().filter(r => r.card?.id === card.id && (!r.v || r.v.key === v.key))
     .sort((a, b) => a.dl.total - b.dl.total);
 }
+// Session shopping: every offer of my tracked cards with a sure version, by "cardId|versionKey".
+export async function shopOffersByVersion(allCards) {
+  await loadShops();
+  if (!data) data = allCards;
+  const out = new Map();
+  for (const r of rows()) {
+    if (!r.card || !r.v) continue;
+    const k = r.card.id + '|' + r.v.key;
+    (out.get(k) ?? out.set(k, []).get(k)).push(r);
+  }
+  return out;
+}
 
 export function renderShops(arg) {
   const t = ++token;
