@@ -9,7 +9,7 @@ import { getPokemon, ERAS } from './data.js';
 import { getSetNames } from './api.js';
 import { app, setHeader, esc, cardImg } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
-import { searchNumber, ebayQuery, tcgMassUrls } from './links.js';
+import { searchNumber, ebayQuery, tcgMassUrls, ebaySellerUrl } from './links.js';
 import { reference, loadRefStats } from './reference.js';
 import { loadHistory } from './value-page.js';
 import { cardListings, listingsByVersion } from './listings-tab.js';
@@ -198,7 +198,8 @@ function sellerPanel(all) {
       <button class="se-sellerbtn" data-sellerf="${esc(s.id)}"><b>${favs.has(s.id) ? '⭐ ' : ''}${esc(s.id)}</b> · ${s.n} carte${s.n > 1 ? 's' : ''}<br>
       <span class="small">${cad(s.sum)} annonce par annonce · <b>≈ ${cad(s.cards + s.maxShip)}</b> port estimé si groupé${s.shipUnknown ? ' (+ port inconnu sur ' + s.shipUnknown + ')' : ''}
       <span class="muted">· réf. ${cad(s.ref)}</span></span></button>
-      <a class="small" href="https://www.ebay.ca/usr/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Page du vendeur (politique d’envoi)</a></div>`).join('')}
+      <div class="buy-links">${searches().map((q, i, all) => `<a class="buy-link" href="${esc(ebaySellerUrl(q, s.id))}" target="_blank" rel="noopener">Ces cartes chez lui sur eBay${all.length > 1 ? ` ${i + 1}/${all.length}` : ''}</a>`).join('')}
+      <a class="buy-link" href="https://www.ebay.ca/usr/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Profil (politique d’envoi)</a></div></div>`).join('')}
     <p class="small muted">Port groupé estimé = prix des cartes + le port le plus élevé d’entre elles. Vérifie sa politique d’envoi sur sa page. Tape un vendeur pour ne voir que ses cartes.</p></details>`;
 }
 

@@ -13,6 +13,16 @@ import { unseal } from './seal.js';
 import { sellerSearch, syncAlerts, alertsReady } from './alerts.js';
 import { getListingsPass } from './listings-tab.js';
 import { summarize, rank, newAgg, addListing } from './seller-stats.js';
+import { sellerNameQueries, ebaySellerUrl } from './links.js';
+import { trackedPokemon } from './allcards.js';
+import { getPokemon } from './data.js';
+
+// eBay search of this seller's listings of my Pokémon ("(Bulbasaur,Charmander,…)" + _ssn), cut like the others.
+function ebayLinks(id) {
+  const qs = sellerNameQueries(trackedPokemon().map(d => getPokemon(d)?.name).filter(Boolean), getState().settings.ebayMaxLen ?? 100);
+  return qs.map((q, i) => `<a class="buy-link" href="${esc(ebaySellerUrl(q, id))}" target="_blank" rel="noopener">Sur eBay${qs.length > 1 ? ` ${i + 1}/${qs.length}` : ''}</a>`).join('')
+    + `<a class="buy-link" href="https://www.ebay.ca/usr/${encodeURIComponent(id)}" target="_blank" rel="noopener">Profil</a>`;
+}
 loadRefStats();
 
 const MANUAL_KEY = 'pokecollect:seller-manual';
@@ -72,8 +82,8 @@ function card(s) {
     ${lines.map(l => `<div class="small">${l}</div>`).join('')}
     <div class="buy-links" style="margin-top:6px">
       <button class="buy-link" data-fav="${esc(s.id)}">${fav ? '★ Favori' : '☆ Favori'}</button>
-      <a class="buy-link" href="#/listings/@${encodeURIComponent(s.id)}">Chez ce vendeur</a>
-      <a class="buy-link" href="https://www.ebay.ca/usr/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Boutique eBay</a>
+      <a class="buy-link" href="#/listings/@${encodeURIComponent(s.id)}">Mes manquantes chez lui</a>
+      ${ebayLinks(s.id)}
     </div></div>`;
 }
 
@@ -97,8 +107,8 @@ function draw() {
   if (file.status === 'bad') { body.innerHTML = head + '<p class="empty">Mot de passe des annonces incorrect.</p>'; return; }
   const stats = allStats(), favs = favSellers();
   const favHtml = favs.map(id => stats.get(id) ? card(stats.get(id)) : `<div class="li-row se-seller"><b>${esc(id)}</b> <span class="muted small">pas encore de chiffres (prochaine collecte, ou « Ajouter » pour les calculer)</span>
-    <div class="buy-links"><button class="buy-link" data-fav="${esc(id)}">★ Favori</button><a class="buy-link" href="#/listings/@${encodeURIComponent(id)}">Chez ce vendeur</a>
-    <a class="buy-link" href="https://www.ebay.ca/usr/${encodeURIComponent(id)}" target="_blank" rel="noopener">Boutique eBay</a></div></div>`).join('');
+    <div class="buy-links"><button class="buy-link" data-fav="${esc(id)}">★ Favori</button><a class="buy-link" href="#/listings/@${encodeURIComponent(id)}">Mes manquantes chez lui</a>
+    ${ebayLinks(id)}</div></div>`).join('');
   const ranked = rank([...stats.values()].filter(s => !favs.includes(s.id)));
   const upd = file.updated ? `Repérés dans les annonces collectées (Canada, 30 jours) · mis à jour ${new Date(file.updated).toLocaleString('fr-CA', { dateStyle: 'short', timeStyle: 'short' })}` : 'Aucun vendeur repéré pour l’instant (après la prochaine collecte).';
   body.innerHTML = head
