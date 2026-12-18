@@ -299,6 +299,7 @@ function renderSettings() {
       <div id="bk-list"></div>
     </section>`;
   groupSettings();
+  app.insertAdjacentHTML('beforeend', `<p class="muted small" style="text-align:center">Version ${APP_VERSION}</p>`);
   isPersisted().then(ok => {
     const el = document.getElementById('persist');
     if (el) el.textContent = ok ? 'Stockage protégé : le navigateur ne l’effacera pas automatiquement.'
@@ -550,6 +551,7 @@ function renderListEditor(id) {
 // ---------- Tabs (bottom bar) ----------
 // Collection, Manquantes, Annonces, Listes, Réglages. Other pages (Pokémon, list editor, Dex import) stay under the tab
 // they were opened from. The last tab is reopened at launch.
+const APP_VERSION = 63; // same number as APP_CACHE in sw.js
 const TABS = ['home', 'lists', 'collection', 'buy', 'market', 'settings'];
 // Acheter: Manquantes, Session, eBay, Boutiques, Vendeurs (sub tabs in the top bar); the tab reopens the last one.
 const BUY = { missing: 'missing', listings: 'listings', shops: 'shops', sellers: 'sellers' };
