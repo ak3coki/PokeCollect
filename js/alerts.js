@@ -37,6 +37,25 @@ export const alertTest = () => call('/test', {});
 export const alertBlocked = () => call('/blocked');
 export const sellerSearch = seller => call('/seller', { seller });
 
+// What was pasted for a seller -> its eBay user ID (lower case). Accepted: the ID, a profile link (ebay.ca/usr/<id>),
+// a listing link or number (ebay.ca/itm/<n>: the Worker reads its seller, 1 eBay call). A store link (ebay.ca/str/…)
+// gives the store name, which is not the ID: refused with an explanation.
+export function parseSeller(text) {
+  const t = String(text ?? '').trim();
+  if (!t) return {};
+  const item = t.match(/\/itm\/(?:[^/?#]*\/)?(\d{9,15})/)?.[1] ?? (/^\d{9,15}$/.test(t) ? t : null);
+  if (item) return { item };
+  if (/ebay\.[a-z.]+\/str\//i.test(t)) return { error: 'C’est un lien de boutique : le nom de boutique n’est pas l’identifiant du vendeur. Colle plutôt le lien d’une de ses annonces (ebay.ca/itm/…) ou de son profil (ebay.ca/usr/…).' };
+  const id = (t.match(/ebay\.[a-z.]+\/usr\/([^/?#\s]+)/i)?.[1] ?? t).replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
+  return /^[\w.\-*]{1,64}$/.test(id) ? { id } : { error: 'Identifiant invalide.' };
+}
+export async function resolveSeller(text) {
+  const p = parseSeller(text);
+  if (p.error) throw new Error(p.error);
+  if (p.item) return (await call('/seller-id', { item: p.item })).seller;
+  return p.id ?? null;
+}
+
 const allCards = () => new Promise(resolve => {
   let last = null;
   loadAllCards(d => { last = d; if (d.complete) resolve(d); }).then(() => resolve(last), () => resolve(last));

@@ -10,7 +10,7 @@ import { versionOf, versionHints } from './listing-match.js';
 import { loadAllCards } from './allcards.js';
 import { app, setHeader, esc } from './ui.js';
 import { seal, unseal } from './seal.js';
-import { sellerSearch, syncAlerts, alertsReady } from './alerts.js';
+import { sellerSearch, syncAlerts, alertsReady, resolveSeller } from './alerts.js';
 import { getListingsPass } from './listings-tab.js';
 import { summarize, rank, newAgg, addListing } from './seller-stats.js';
 import { sellerNameQueries, ebaySellerUrl } from './links.js';
@@ -41,7 +41,6 @@ async function saveManual() {
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
 const pct = v => v == null ? '–' : Math.round(v) + ' %';
-const cleanSeller = s => s.trim().replace(/^.*ebay\.[a-z.]+\/(?:usr|str)\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
 
 let file = null, loading = null, token = 0, busy = '', msg = '';
 export const favSellers = () => getState().settings.favSellers ?? [];
@@ -112,8 +111,8 @@ function draw() {
   if (!body) return;
   const st = getState().settings;
   const head = `    <label class="small"><input type="checkbox" id="sl-alert" ${st.favAlert ? 'checked' : ''}> Alerte « ⭐ Vendeur favori » : nouvelle annonce d’un favori sur une de mes manquantes, au prix de référence ou moins (sans son)</label>
-    <form id="sl-add" class="filter-row"><input id="sl-id" type="text" placeholder="Identifiant ou lien ebay.ca/usr/…" autocapitalize="off" autocorrect="off">
-      <button class="btn-small" ${busy ? 'disabled' : ''}>${busy ? 'Recherche…' : 'Ajouter'}</button></form>${msg ? `<p class="small">${esc(msg)}</p>` : ''}`;
+    <form id="sl-add" class="filter-row"><input id="sl-id" type="text" placeholder="Lien d’une de ses annonces, de son profil, ou identifiant" autocapitalize="off" autocorrect="off">
+      <button class="btn-small" ${busy ? 'disabled' : ''}>${busy ? 'Recherche…' : 'Ajouter'}</button></form>${msg ? `<p class="small">${esc(msg)}</p>` : ''}${suggest.length ? `<p class="small">Vendeurs déjà repérés qui ressemblent : ${suggest.map(x => `<button class="buy-link" data-try="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>` : ''}`;
   if (file.status === 'nopass') { body.innerHTML = head + '<p class="empty">Entre le mot de passe des annonces dans Réglages.</p>'; return; }
   if (file.status === 'bad') { body.innerHTML = head + '<p class="empty">Mot de passe des annonces incorrect.</p>'; return; }
   const stats = allStats(), favs = favSellers();
@@ -130,9 +129,23 @@ function draw() {
 }
 
 // Figures of a seller added by hand, from the "chez ce vendeur" search (my cards only).
-async function addManual(id) {
-  busy = id; msg = ''; draw();
+// Sellers already spotted whose ID looks like what was typed ("PokeCanada" -> "pokecanada_ca"), no eBay call.
+const squash = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+function lookAlikes(typed) {
+  const q = squash(typed);
+  if (q.length < 4) return [];
+  const ids = new Set([...Object.values(file?.days ?? {}).flatMap(m => Object.keys(m)), ...Object.keys(manual)]);
+  return [...ids].filter(id => { const x = squash(id); return x !== q && (x.includes(q) || q.includes(x)); }).slice(0, 5);
+}
+let suggest = [];
+
+async function addManual(input) {
+  busy = String(input); msg = ''; suggest = []; draw();
+  let id = null;
   try {
+    id = await resolveSeller(input);
+    if (!id) throw new Error('Identifiant vide.');
+    busy = id; draw();
     const d = await sellerSearch(id);
     const data = await new Promise(res => loadAllCards(x => { if (x.complete) res(x); }));
     const s = getState().settings, coefs = s.conditionCoefficients, rate = s.usdToCad, a = newAgg();
@@ -152,12 +165,17 @@ async function addManual(id) {
     manual[id] = { at: new Date().toISOString(), agg: a }; await saveManual();
     if (!isFavSeller(id)) setFav(id, true);
     msg = `${id} : ${d.read ?? 0} annonces lues, ${a.s} de tes cartes.${d.warn ? ' ' + d.warn : ''}`;
-  } catch (err) { msg = err.message; }
+  } catch (err) {
+    msg = err.message;
+    suggest = lookAlikes(id ?? String(input));
+  }
   busy = ''; draw();
 }
 
 function bind() {
   app.onclick = e => {
+    const g = e.target.closest('[data-try]');
+    if (g) { if (!busy) addManual(g.dataset.try); return; }
     const b = e.target.closest('[data-fav]');
     if (b) { setFav(b.dataset.fav, !isFavSeller(b.dataset.fav)); draw(); }
   };
@@ -165,7 +183,7 @@ function bind() {
   app.onsubmit = e => {
     if (e.target.id !== 'sl-add') return;
     e.preventDefault();
-    const id = cleanSeller(document.getElementById('sl-id').value);
-    if (id && !busy) addManual(id);
+    const v = document.getElementById('sl-id').value.trim();
+    if (v && !busy) addManual(v);
   };
 }

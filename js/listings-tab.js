@@ -14,7 +14,7 @@ import { app, setHeader, esc } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
 import { unseal } from './seal.js';
 import { resetAuctionSales, auctionSalesReady } from './auction-sales.js';
-import { alertsReady, sellerSearch } from './alerts.js';
+import { alertsReady, sellerSearch, resolveSeller } from './alerts.js';
 
 const SEEN_KEY = 'pokecollect:listings-seen', HIDDEN_KEY = 'pokecollect:listings-hidden';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -130,9 +130,10 @@ let data = null, setNames = {}, list = [], seenAtOpen = null, token = 0, timer =
 // shown like the others and compared with the other eBay listings in Canada. Kept in memory only, never saved.
 let sellerMode = null, live = null; // live: { name, loading, items, read, error }
 // eBay user ID (lower case, as in ebay.ca/usr/<id>); a pasted profile or store address is accepted.
-const cleanSeller = s => s.trim().replace(/^.*ebay\.[a-z.]+\/(?:usr|str)\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
-function goSeller(name) {
-  name = cleanSeller(name);
+// ID, profile link or listing link (js/alerts.js parseSeller); a store link is refused with an explanation.
+async function goSeller(input) {
+  let name;
+  try { name = await resolveSeller(input); } catch (err) { alert(err.message); return; }
   if (!name) return;
   const recent = getState().settings.ebaySellers ?? [];
   updateSettings({ ebaySellers: [name, ...recent.filter(x => x.toLowerCase() !== name.toLowerCase())].slice(0, 10) });
@@ -219,7 +220,7 @@ function draw(cardId) {
   const active = ['dex', 'q', 'type', 'grade', 'cond', 'tier'].filter(k => filters[k] && filters[k] !== 'all').length + (filters.max != null ? 1 : 0);
   const recent = getState().settings.ebaySellers ?? [];
   const sellerBox = cardId ? '' : `<form class="mi-seller" id="li-seller-form">
-      <input id="li-seller" type="text" placeholder="Chez un vendeur eBay…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(seller ?? '')}">
+      <input id="li-seller" type="text" placeholder="Vendeur : lien d’une annonce, profil ou identifiant" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(seller ?? '')}">
       <button class="btn-small" type="submit">Chercher</button></form>
     <p class="muted small mi-seller-help">Identifiant de l’adresse ebay.ca/usr/… , pas le nom de la boutique.</p>
     ${recent.length && !seller ? `<div class="chips mi-sellers">${recent.map(n => `<span class="chip"><button data-goseller="${esc(n)}">${esc(n)}</button></span>`).join('')}</div>` : ''}`;
@@ -354,7 +355,7 @@ function bind(cardId) {
     if (e.target.id !== 'li-seller-form') return;
     e.preventDefault();
     const name = document.getElementById('li-seller').value;
-    if (cleanSeller(name)) goSeller(name); else location.hash = '#/listings';
+    if (name.trim()) goSeller(name); else location.hash = '#/listings';
   };
   app.onchange = e => {
     if (e.target.id === 'li-dex') { filters.dex = Number(e.target.value); draw(cardId); }

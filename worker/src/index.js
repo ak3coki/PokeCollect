@@ -443,6 +443,22 @@ async function startCollection(env) {
 }
 
 // ---------- "chez ce vendeur" (live, nothing stored but the call count) ----------
+// Seller ID from one of its listings (store names and display names are not IDs): one getItem call, counted with
+// the seller searches. Nothing logged but numbers.
+async function sellerOfItem(env, item) {
+  if (!/^\d{9,15}$/.test(item)) return { status: 400, body: { error: 'Numéro d’annonce invalide.' } };
+  const counter = await env.STATE.get('seller', 'json') ?? {};
+  const used = counter[today()] ?? 0, s = await loadState(env);
+  if (s.calls + used + 1 > CAP_TOTAL) return { status: 429, body: { error: 'Plafond d’appels du jour atteint, réessaie demain.' } };
+  const tok = await token(env, { ...s });
+  const r = await ebay(tok, `/item/${encodeURIComponent(`v1|${item}|0`)}`);
+  await env.STATE.put('seller', JSON.stringify({ ...counter, [today()]: used + 1 }));
+  console.log(`Identifiant vendeur depuis une annonce : HTTP ${r.status}.`);
+  const id = (r.d?.seller?.username ?? '').toLowerCase();
+  if (!r.ok || !id) return { status: 404, body: { error: 'Annonce introuvable chez eBay (terminée ou mauvais numéro).' } };
+  return { status: 200, body: { seller: id } };
+}
+
 async function sellerSearch(env, seller) {
   seller = String(seller ?? '').trim().replace(/^@/, '').toLowerCase(); // eBay user IDs are lower case
   if (!/^[\w.\-*]{1,64}$/.test(seller)) return { status: 400, body: { error: 'Nom de vendeur invalide.' } };
@@ -499,7 +515,7 @@ async function sellerSearch(env, seller) {
   }
   await env.STATE.put('seller', JSON.stringify({ [today()]: used + calls, n: { [today()]: searches + 1 } }));
   console.log(`Vendeur : ${calls} appels, ${total} annonces lues, ${out.length} à moi, ${errors.length} erreurs.`);
-  if (!total && foreign) return { status: 404, body: { error: `eBay ne connaît pas l’identifiant « ${seller} ». Prends celui de l’adresse de sa page : ebay.ca/usr/… (souvent différent du nom affiché de la boutique).` } };
+  if (!total && foreign) return { status: 404, body: { notFound: true, error: `eBay ne connaît pas l’identifiant « ${seller} ». Le nom de la boutique ou le nom affiché n’est souvent pas l’identifiant : colle plutôt le lien d’une de ses annonces (ebay.ca/itm/…).` } };
   if (errors.length && !total) return { status: 502, body: { error: `eBay a refusé la recherche (${errors[0]}).` } };
   const warn = [errors.length ? `${errors.length} recherche${errors.length > 1 ? 's' : ''} refusée${errors.length > 1 ? 's' : ''} par eBay (${errors[0]}) : résultats incomplets.` : '',
     missed ? 'Ce vendeur a beaucoup d’annonces : toutes n’ont pas pu être lues (plafond par recherche).' : ''].filter(Boolean).join(' ');
@@ -583,6 +599,11 @@ export default {
         const v = await env.STATE.get(key, 'arrayBuffer');
         if (!v) return json({ error: 'Sauvegarde introuvable.' }, 404, origin);
         return new Response(v, { headers: { 'Content-Type': 'application/octet-stream', ...cors(origin) } });
+      }
+      if (path === '/seller-id' && req.method === 'POST') {
+        const { item } = await req.json();
+        const r = await sellerOfItem(env, String(item ?? '').trim());
+        return json(r.body, r.status, origin);
       }
       if (path === '/seller' && req.method === 'POST') {
         const { seller } = await req.json();

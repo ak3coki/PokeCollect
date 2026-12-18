@@ -8,7 +8,7 @@ import { getSetNames, imageUrls } from './api.js';
 import { app, setHeader, esc, money, toDisplay, cardImg, artwork, fold } from './ui.js';
 import { openCardSheet } from './pokemon-page.js';
 import { searchNumber, groupedQueries, ebayUrl, isDistinctive, lengthTestQuery, sellerNameQueries, ebaySellerUrl, tcgMassUrls } from './links.js';
-import { alertsReady } from './alerts.js';
+import { alertsReady, resolveSeller } from './alerts.js';
 
 const filters = { tier: 'all', maxPrice: null, gen: 0 };
 let data = null, setNames = {}, items = [], token = 0, buyOpen = false, copied = '', toggleBound = false;
@@ -107,9 +107,10 @@ function drawBody(status = '') {
 const sellers = () => opt('ebaySellers', []);
 const maxLen = () => opt('ebayMaxLen', 100); // longest eBay search that works (length test below)
 const TEST_LENGTHS = [100, 200, 300, 400, 500, 700, 1000];
-const cleanSeller = s => s.trim().replace(/^@/, '').replace(/\s+/g, '');
-function useSeller(name) {
-  name = cleanSeller(name);
+// ID, profile link or listing link (js/alerts.js parseSeller); a listing link needs my Worker (1 eBay call).
+async function useSeller(input) {
+  let name;
+  try { name = await resolveSeller(input); } catch (err) { alert(err.message); return; }
   if (!name) return;
   updateSettings({ ebaySellers: [name, ...sellers().filter(x => x.toLowerCase() !== name.toLowerCase())].slice(0, 10) });
 }
@@ -138,7 +139,7 @@ function buyPanel() {
     <summary>🛒 Acheter plusieurs cartes d’un coup</summary>
     <h3>Chez un vendeur eBay</h3>
     <form class="mi-seller" id="mi-seller-form">
-      <input id="mi-seller" type="text" placeholder="Nom du vendeur eBay" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="">
+      <input id="mi-seller" type="text" placeholder="Vendeur : lien d’une annonce, profil ou identifiant" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="">
       <button class="btn-small" type="submit">OK</button>
     </form>
     ${list.length ? `<div class="chips mi-sellers">${list.map((n, i) => `<span class="chip ${i === 0 ? 'on' : ''}"><button data-seller="${esc(n)}">${esc(n)}</button><button class="chip-x" data-unseller="${esc(n)}" aria-label="Retirer">×</button></span>`).join('')}</div>` : ''}
@@ -236,7 +237,7 @@ function bind() {
     if (e.target.dataset.maxlen) { updateSettings({ ebayMaxLen: Number(e.target.dataset.maxlen) }); drawBody(); return; }
     const sb = e.target.closest('[data-seller],[data-unseller]');
     if (sb) {
-      if (sb.dataset.seller) useSeller(sb.dataset.seller);
+      if (sb.dataset.seller) { useSeller(sb.dataset.seller).then(() => drawBody()); return; }
       else updateSettings({ ebaySellers: sellers().filter(x => x !== sb.dataset.unseller) });
       drawBody(); return;
     }
@@ -263,8 +264,7 @@ function bind() {
   app.onsubmit = e => {
     if (e.target.id !== 'mi-seller-form') return;
     e.preventDefault();
-    useSeller(document.getElementById('mi-seller').value);
-    drawBody();
+    useSeller(document.getElementById('mi-seller').value).then(() => drawBody());
   };
   if (!toggleBound) { toggleBound = true; app.addEventListener('toggle', e => { if (e.target.id === 'mi-buy') buyOpen = e.target.open; }, true); }
 }
