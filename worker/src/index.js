@@ -445,6 +445,24 @@ async function startCollection(env) {
 // ---------- "chez ce vendeur" (live, nothing stored but the call count) ----------
 // Seller ID from one of its listings (store names and display names are not IDs): one getItem call, counted with
 // the seller searches. Nothing logged but numbers.
+// Share link of the eBay app ("https://ebay.io/m/dRWIa1") -> listing number: only the redirect's address is read
+// (one request to eBay's link shortener, no page content), never logged.
+async function itemOfShortLink(link) {
+  let url = link.trim();
+  if (!/^https:\/\/(?:ebay\.io|ebay\.us|ebay\.to)\/m\/[A-Za-z0-9_-]{3,24}$/.test(url)) return null;
+  for (let hop = 0; hop < 3; hop++) {
+    const r = await fetch(url, { redirect: 'manual', headers: { 'User-Agent': UA } }).catch(() => null);
+    await r?.body?.cancel().catch(() => {}); // the page itself is never read
+    const loc = r?.headers.get('Location');
+    if (!loc) return null;
+    const n = loc.match(/^https:\/\/[a-z.]*ebay\.[a-z.]+\/itm\/(?:[^/?#]*\/)?(\d{9,15})/i)?.[1];
+    if (n) return n;
+    if (!/^https:\/\/(?:[a-z]+\.)*ebay\.(?:io|us|to|ca|com)\//i.test(loc)) return null;
+    url = loc;
+  }
+  return null;
+}
+
 async function sellerOfItem(env, item) {
   if (!/^\d{9,15}$/.test(item)) return { status: 400, body: { error: 'Numéro d’annonce invalide.' } };
   const counter = await env.STATE.get('seller', 'json') ?? {};
@@ -601,8 +619,10 @@ export default {
         return new Response(v, { headers: { 'Content-Type': 'application/octet-stream', ...cors(origin) } });
       }
       if (path === '/seller-id' && req.method === 'POST') {
-        const { item } = await req.json();
-        const r = await sellerOfItem(env, String(item ?? '').trim());
+        const { item, link } = await req.json();
+        let it = String(item ?? '').trim();
+        if (link) { it = await itemOfShortLink(String(link)); if (!it) return json({ error: 'Lien court eBay illisible : ouvre l’annonce et copie plutôt son adresse (ebay.ca/itm/…).' }, 400, origin); }
+        const r = await sellerOfItem(env, it);
         return json(r.body, r.status, origin);
       }
       if (path === '/seller' && req.method === 'POST') {

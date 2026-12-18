@@ -111,7 +111,7 @@ function draw() {
   if (!body) return;
   const st = getState().settings;
   const head = `    <label class="small"><input type="checkbox" id="sl-alert" ${st.favAlert ? 'checked' : ''}> Alerte « ⭐ Vendeur favori » : nouvelle annonce d’un favori sur une de mes manquantes, au prix de référence ou moins (sans son)</label>
-    <form id="sl-add" class="filter-row"><input id="sl-id" type="text" placeholder="Lien d’une de ses annonces, de son profil, ou identifiant" autocapitalize="off" autocorrect="off">
+    <form id="sl-add" class="filter-row"><input id="sl-id" type="text" placeholder="Lien d’une de ses annonces (Partager › Copier), profil ou identifiant" autocapitalize="off" autocorrect="off">
       <button class="btn-small" ${busy ? 'disabled' : ''}>${busy ? 'Recherche…' : 'Ajouter'}</button></form>${msg ? `<p class="small">${esc(msg)}</p>` : ''}${suggest.length ? `<p class="small">Vendeurs déjà repérés qui ressemblent : ${suggest.map(x => `<button class="buy-link" data-try="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>` : ''}`;
   if (file.status === 'nopass') { body.innerHTML = head + '<p class="empty">Entre le mot de passe des annonces dans Réglages.</p>'; return; }
   if (file.status === 'bad') { body.innerHTML = head + '<p class="empty">Mot de passe des annonces incorrect.</p>'; return; }

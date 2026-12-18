@@ -45,6 +45,8 @@ export function parseSeller(text) {
   if (!t) return {};
   const item = t.match(/\/itm\/(?:[^/?#]*\/)?(\d{9,15})/)?.[1] ?? (/^\d{9,15}$/.test(t) ? t : null);
   if (item) return { item };
+  const short = t.match(/https:\/\/(?:ebay\.io|ebay\.us|ebay\.to)\/m\/[A-Za-z0-9_-]{3,24}/)?.[0];
+  if (short) return { short }; // share link of the eBay app: my Worker reads where it leads
   if (/ebay\.[a-z.]+\/str\//i.test(t)) return { error: 'C’est un lien de boutique : le nom de boutique n’est pas l’identifiant du vendeur. Colle plutôt le lien d’une de ses annonces (ebay.ca/itm/…) ou de son profil (ebay.ca/usr/…).' };
   const id = (t.match(/ebay\.[a-z.]+\/usr\/([^/?#\s]+)/i)?.[1] ?? t).replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
   return /^[\w.\-*]{1,64}$/.test(id) ? { id } : { error: 'Identifiant invalide.' };
@@ -53,6 +55,7 @@ export async function resolveSeller(text) {
   const p = parseSeller(text);
   if (p.error) throw new Error(p.error);
   if (p.item) return (await call('/seller-id', { item: p.item })).seller;
+  if (p.short) return (await call('/seller-id', { link: p.short })).seller;
   return p.id ?? null;
 }
 
