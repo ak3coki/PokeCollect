@@ -14,8 +14,13 @@ import { ebayRef } from './alert-levels.js';
 
 let stats = null, loading = null;
 export function loadRefStats() {
-  loading ??= fetch(new URL('../data/ref-stats.json', import.meta.url)).then(r => r.ok ? r.json() : { s: {} })
-    .then(d => (stats = d.s ?? {})).catch(() => (stats = {}));
+  const get = f => fetch(new URL('../data/' + f, import.meta.url)).then(r => r.ok ? r.json() : { s: {} }).catch(() => ({ s: {} }));
+  // References fixed by hand (data/ref-overrides.json, US $ NM) win over the TCGplayer statistics.
+  loading ??= Promise.all([get('ref-stats.json'), get('ref-overrides.json')]).then(([d, o]) => {
+    stats = d.s ?? {};
+    for (const [k, v] of Object.entries(o.s ?? {})) if (v?.nm > 0) stats[k] = [Math.round(v.nm * 100), null, 0];
+    return stats;
+  });
   return loading;
 }
 export const refStatsReady = () => stats != null;

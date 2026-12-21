@@ -126,6 +126,9 @@ async function loadRefStats() {
   try {
     const r = await fetch(SITE + 'data/ref-stats.json', { cf: { cacheTtl: 3600 } });
     if (r.ok) { refStats = (await r.json()).s ?? {}; refAt = Date.now(); }
+    // References fixed by hand (data/ref-overrides.json, US $ NM), also merged by tools/market.mjs every night.
+    const o = await fetch(SITE + 'data/ref-overrides.json', { cf: { cacheTtl: 3600 } }).then(x => x.ok ? x.json() : {}).catch(() => ({}));
+    if (refStats) for (const [k, v] of Object.entries(o.s ?? {})) if (v?.nm > 0) refStats[k] = [Math.round(v.nm * 100), null, 0];
   } catch {}
   return refStats ?? {};
 }

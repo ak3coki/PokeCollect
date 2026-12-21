@@ -1,0 +1,6 @@
+{
+  "note": "Prix de référence NM corrigés à la main (US $), quand le prix TCGplayer ne suit pas les ventes réelles. Clé = produit TCGplayer|finition.",
+  "s": {
+    "520796|Reverse Holofoil": { "nm": 55, "why": "Carapuce 151 007/165 tampon Pokémon Center : TCGplayer ~92 $, ventes eBay et PriceCharting ~50-75 $ (déc. 2026)" }
+  }
+}

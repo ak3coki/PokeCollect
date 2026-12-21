@@ -262,6 +262,9 @@ console.log(`Marché : ${rows.length} séries avec un mouvement, ${out.length} g
       stats[k] = [med, lo, fragile ? 1 : 0];
     }
   }
+  // Reference fixed by hand (data/ref-overrides.json, US $ NM): used as a solid 30-day median.
+  for (const [k, o] of Object.entries((await json('data/ref-overrides.json', { s: {} })).s ?? {}))
+    if (o?.nm > 0) stats[k] = [Math.round(o.nm * 100), null, 0];
   await writeFile('data/ref-stats.json', JSON.stringify({ date: today, s: stats }));
   console.log(`Fiabilité des prix : ${Object.keys(stats).length} séries, ${Object.values(stats).filter(x => x[2]).length} fragiles`);
 }
